@@ -130,6 +130,7 @@ Plain-language PDFs are in [`docs/pdf`](docs/pdf):
 
 | File | For |
 |---|---|
+| `Mobius-Step-1` to `Mobius-Step-8` | Start here: the project in eight short steps (what it is, the three parts, how they talk, the loop, Red, Blue, GRC, how to run it). One or two pages each |
 | `Mobius-1-Platform-Guide` | What Mobius is, how to run it, and a click-by-click ten-minute demo script |
 | `Mobius-3-Blue-Team-CNC411-Explained` | The Blue subsystem explained step by step, with likely questions and answers |
 | `Mobius-4-GRC-CNC419-Explained` | The GRC subsystem, same format |

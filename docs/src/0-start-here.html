@@ -1,0 +1,271 @@
+<!-- file: Mobius-0-Start-Here | title: Mobius: Start Here | subtitle: What the course asks from us, where we stand, and the project explained step by step | course: CNC 418, CNC 411, CNC 419 -->
+
+<p><b>How to read this.</b> Part 1 is what we must deliver and how it is graded. Part 2 explains the project in eight short steps. Read Part 2 slowly, in order. For more detail on any point, the other PDFs in <span class="mono">docs/pdf</span> go deeper.</p>
+
+<h1>Part 1. What is asked from us</h1>
+
+<h2>1.1 The project in one line</h2>
+<p>One platform for three courses: CNC 418 (Red), CNC 411 (Blue) and CNC 419 (GRC), built to the SRS written by Dr. Hataba. Our platform is called <b>Mobius</b>. Each course is graded <b>out of 100</b>, plus a shared <b>100-point bonus</b> for joining the three.</p>
+
+<h2>1.2 What we must hand in (the five gates)</h2>
+<table>
+<tr><th>Gate</th><th>When</th><th>What it asks</th><th>Us</th></tr>
+<tr><td>0. Kickoff</td><td>Weeks 1–2</td><td>One team. GitHub repo with branch protection, PR template, .gitignore, secret scanning (gitleaks)</td><td>Done, except <b>branch protection</b> (still off)</td></tr>
+<tr><td>1. Design review</td><td>Week 4</td><td>The SRS with our design for every feature, a 1-page Business Model Canvas, frozen API schemas, a 10-minute review with the doctor</td><td>Done</td></tr>
+<tr><td>2. Integration test</td><td>Week 9</td><td>Each part builds with <span class="mono">docker-compose</span> using mock data; messages flow API-01 → API-03 → API-04 with no errors</td><td>Done, tested on every push</td></tr>
+<tr><td>3. Pre-release</td><td>Week 12</td><td>Fault tests, a <b>3–5 min narrated video per course</b>, an <b>8–10 page PDF report per course</b> with 3–4 decision records (ADRs)</td><td>Reports done. <b>Course videos not done</b></td></tr>
+<tr><td>4. Final</td><td>Final week</td><td>A <b>5–7 min live presentation per course</b>, a joint Purple Team demo (optional bonus evasion round), and an <b>individual oral code defense</b></td><td>To do, by you two</td></tr>
+</table>
+
+<h2>1.3 The doctor's rule on Docker (notice of 15 Dec)</h2>
+<p>All Red, Blue AI/SOAR and GRC services, and all application and LLM targets, must run from <span class="mono">docker-compose.yml</span>. EVE-NG is allowed only as a network lab for CNC 411. Skipping microservices is penalised. <b>Us:</b> compliant. <span class="mono">docker compose up</span> starts GRC, Red, Blue and the lab as four separate services. We do not use EVE-NG.</p>
+
+<h2>1.4 How each course is graded</h2>
+<p>The same five dimensions for each course, each with its own focus:</p>
+<table>
+<tr><th>Dimension</th><th>Points</th><th>Red 418</th><th>Blue 411</th><th>GRC 419</th></tr>
+<tr><td>1. Core engineering</td><td class="n">30</td><td>Testing depth: web, business logic, LLM, mobile</td><td>Log collection from Fortinet, Cisco, Windows AD, Linux; detection rules</td><td>Regulations, framework mapping, risk engine</td></tr>
+<tr><td>2. AI and guardrails</td><td class="n">20</td><td>Attack chains, proof of every finding, target allowlist</td><td>ML with explanations and confusion matrix; SOAR with human approval</td><td>Budget optimiser, BIA maths, after-action reports, CISO sign-off</td></tr>
+<tr><td>3. Working with the other two</td><td class="n">20</td><td>Uses GRC's asset list; tags traffic; sends findings</td><td>Uses asset list; matches Red's traffic; sends incidents</td><td>Publishes assets; risk moves with findings and incidents</td></tr>
+<tr><td>4. Live demo + oral</td><td class="n">15</td><td>Attack an unseen target live</td><td>Detect, explain and contain 3+ attacks live</td><td>Live risk updates, upload a new regulation</td></tr>
+<tr><td>5. Report and repo</td><td class="n">15</td><td colspan="3">8–10 page report with ADRs, 3–5 min video, reproducible Docker/GitHub repo, <b>balanced team contribution</b></td></tr>
+</table>
+<p><b>Bonus (100 points, shared):</b> the closed loop (25), data integrity (20), the live evasion round (15), handling failures (15), AI safety (10), one trace view (5), architecture and logs (10).</p>
+
+<h2>1.5 Where we stand</h2>
+<p>These are estimates of what the doctor would give today. Dimension 4 is a guess until you present.</p>
+<table>
+<tr><th>Dimension</th><th class="n">Red</th><th class="n">Blue</th><th class="n">GRC</th></tr>
+<tr><td>1. Core engineering (30)</td><td class="n">26</td><td class="n">25</td><td class="n">26</td></tr>
+<tr><td>2. AI and guardrails (20)</td><td class="n">16</td><td class="n">17</td><td class="n">18</td></tr>
+<tr><td>3. Working together (20)</td><td class="n">19</td><td class="n">19</td><td class="n">19</td></tr>
+<tr><td>4. Demo + oral (15)</td><td class="n">11</td><td class="n">12</td><td class="n">12</td></tr>
+<tr><td>5. Report and repo (15)</td><td class="n">11</td><td class="n">11</td><td class="n">11</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>≈ 83</b></td><td class="n"><b>≈ 84</b></td><td class="n"><b>≈ 86</b></td></tr>
+</table>
+<p>Bonus: about <b>89 / 100</b>.</p>
+
+<h2>1.6 Done</h2>
+<ul>
+<li>All 59 features of the SRS built and tested (145 automated tests pass).</li>
+<li>Three technical reports with decision records (Red, Blue, GRC).</li>
+<li>Business Model Canvas, API schemas, and answers to the SRS's open design questions.</li>
+<li>Docker: four separate services, plus a standalone mode for each course. Checked automatically on every push.</li>
+<li>GitHub: CI, secret scanning, PR template.</li>
+<li>Defence material: this document, the A-to-Z explainer, and the question bank.</li>
+<li>One long walkthrough video (16.5 min).</li>
+</ul>
+
+<h2>1.7 Still to do, most points first</h2>
+<table>
+<tr><th>#</th><th>Task</th><th>Who</th><th>Worth</th></tr>
+<tr><td>1</td><td>Three narrated videos, 3–5 min each, one per course</td><td>Claude makes them; you plug in headphones</td><td>2–3 points per course</td></tr>
+<tr><td>2</td><td>Balanced team contribution: your partner pushes their own commits</td><td>Your partner</td><td>1–2 points per course</td></tr>
+<tr><td>3</td><td>Practise the 5–7 min live demo per course, the joint Purple demo, and the oral</td><td>Both of you</td><td>Most of the 15 demo points</td></tr>
+<tr><td>4</td><td>Turn on branch protection: GitHub → Settings → Branches → add rule for <span class="mono">main</span></td><td>You (2 minutes)</td><td>Gate 0</td></tr>
+</table>
+
+<h2>1.8 Splitting the work between two students</h2>
+<p>Split who <b>presents</b>, not who <b>understands</b>. In the oral, each of you can be asked about any part.</p>
+<table>
+<tr><th></th><th>Student A</th><th>Student B</th></tr>
+<tr><td>Presents</td><td>Red (418) and GRC (419)</td><td>Blue (411) and the joint loop</td></tr>
+<tr><td>Must also know</td><td colspan="2">Everything in Part 2 of this document</td></tr>
+</table>
+
+<h1 class="newpage">Part 2. The project, step by step</h1>
+
+<h2>Step 1. What is Mobius?</h2>
+<h3>The problem</h3>
+<p>A company's security work is usually done by three groups that do not talk to each other:</p>
+<table>
+<tr><th>Group</th><th>Their job</th><th>The problem today</th></tr>
+<tr><td><b>Red team</b></td><td>Attack the company's own systems to find weaknesses</td><td>Their tools report many weaknesses that are not real</td></tr>
+<tr><td><b>Blue team</b></td><td>Watch the logs and stop attacks</td><td>Their alarms are hard to explain and slow to act on</td></tr>
+<tr><td><b>GRC team</b></td><td>Track risk and the laws the company must follow</td><td>Their risk list is updated by hand, so it is always out of date</td></tr>
+</table>
+
+<h3>The idea</h3>
+<p><b>Mobius joins the three into one loop.</b> What one team produces is the next team's input, automatically.</p>
+<pre>   GRC says what matters
+        |
+        v
+   Red proves what is weak
+        |
+        v
+   Blue catches the attack and stops it
+        |
+        v
+   GRC updates the risk  ---> back to the start</pre>
+
+<h3>In one sentence</h3>
+<p class="a">Mobius is one platform where Red <b>proves</b> weaknesses, Blue <b>detects, explains and contains</b> the attack, and GRC <b>recalculates risk</b> from that evidence.</p>
+
+<h3>Three courses, one platform</h3>
+<table>
+<tr><th>Course</th><th>Part of Mobius</th></tr>
+<tr><td>CNC 418</td><td>Red</td></tr>
+<tr><td>CNC 411</td><td>Blue</td></tr>
+<tr><td>CNC 419</td><td>GRC</td></tr>
+</table>
+<p>Everything is synthetic: a made-up bank, made-up people, a safe lab. Nothing touches a real system.</p>
+
+<h2>Step 2. The three parts</h2>
+<h3>Red (CNC 418)</h3>
+<p><b>What it does:</b> tests the lab's applications for weaknesses, like a hired attacker.</p>
+<p><b>What makes it special:</b> it only reports a weakness after it has <b>proven</b> it. A guess that cannot be proven is thrown away.</p>
+<p><b>Output:</b> a list of proven findings, sent to GRC.</p>
+
+<h3>Blue (CNC 411)</h3>
+<p><b>What it does:</b> reads the logs from firewalls and computers, spots attacks, and stops them.</p>
+<p><b>What makes it special:</b> every alarm comes with a reason ("flagged because of these signals"). It blocks low-risk machines automatically but <b>asks a human</b> before touching important ones.</p>
+<p><b>Output:</b> incidents with timings (how fast it detected and contained), sent to GRC.</p>
+
+<h3>GRC (CNC 419)</h3>
+<p><b>What it does:</b> keeps the list of assets, risks and laws (ISO 27001, GDPR, Egypt PDPL and others).</p>
+<p><b>What makes it special:</b> the risk list <b>updates itself</b>. Red's proof raises a risk; Blue's response lowers it.</p>
+<p><b>Output:</b> the asset list that tells Red and Blue what matters most, and reports for the CISO.</p>
+
+<h3>Side by side</h3>
+<table>
+<tr><th></th><th>Red</th><th>Blue</th><th>GRC</th></tr>
+<tr><td>Question it answers</td><td>Is this really weak?</td><td>Is an attack happening, and why do we think so?</td><td>How much risk do we have now?</td></tr>
+<tr><td>Who uses it</td><td>Red operator</td><td>SOC analyst</td><td>CISO</td></tr>
+<tr><td>Its rule</td><td>No proof, no finding</td><td>No silent block on important assets</td><td>Risk follows evidence</td></tr>
+</table>
+
+<h2>Step 3. How the parts talk</h2>
+<h3>The four contracts</h3>
+<p>The parts never read each other's code or database. They only send each other <b>four kinds of message</b>, each with a fixed format. These are called contracts (API-01 to API-04).</p>
+<table>
+<tr><th>Contract</th><th>From → To</th><th>What it carries</th></tr>
+<tr><td><b>API-01</b></td><td>GRC → Red and Blue</td><td>The asset list: how important each system is</td></tr>
+<tr><td><b>API-02</b></td><td>Red → lab → Blue</td><td>A label on Red's traffic: the exercise ID</td></tr>
+<tr><td><b>API-03</b></td><td>Red → GRC</td><td>Proven findings</td></tr>
+<tr><td><b>API-04</b></td><td>Blue → GRC</td><td>Incidents, with detection and containment times</td></tr>
+</table>
+
+<h3>The exercise ID</h3>
+<p>Every exercise gets one ID, like <span class="mono">run-20261215-s0ti5i</span>. It is written on everything that exercise creates: the finding, the log line, the incident, the risk change. That is how you can follow one attack from start to end.</p>
+<p><b>Important rule:</b> Blue's detector never sees this ID. It is only used to match records afterwards, so Blue cannot "cheat" by looking for it.</p>
+
+<h3>Why fixed formats matter</h3>
+<ul>
+<li>A message in the wrong format is refused (error 422) and nothing is stored.</li>
+<li>The same message sent twice is stored once.</li>
+<li>If GRC is down, findings wait in a queue and are delivered later.</li>
+</ul>
+
+<h2>Step 4. The loop in seven steps</h2>
+<table>
+<tr><th>#</th><th>What happens</th><th>Who</th></tr>
+<tr><td>1</td><td>GRC publishes the asset list. The target is the payments portal (very important, Tier 1).</td><td>GRC</td></tr>
+<tr><td>2</td><td>Red tests the portal and proves its findings. They are sent to GRC.</td><td>Red</td></tr>
+<tr><td>3</td><td>GRC raises the risk of the portal because of the proven findings.</td><td>GRC</td></tr>
+<tr><td>4</td><td>The lab's firewall and web logs reach Blue. Blue detects the attack and explains why.</td><td>Blue</td></tr>
+<tr><td>5</td><td>Containment. Low-importance machines are blocked automatically; the portal waits for a human to approve.</td><td>Blue + analyst</td></tr>
+<tr><td>6</td><td>Blue adds a "virtual patch" (a firewall rule) and replays Red's attack to check it is now blocked.</td><td>Blue</td></tr>
+<tr><td>7</td><td>GRC lowers the risk again and writes an after-action report for the CISO to sign.</td><td>GRC</td></tr>
+</table>
+
+{{FIG:02-mission-control|Mission control: the four boxes light up as the loop moves.}}
+
+<h3>The result you show</h3>
+<p>Risk goes <b>up</b> after Red's proof and <b>down</b> after Blue's response. Each number on the screen comes from a real message between the parts.</p>
+
+<h2>Step 5. Red, a closer look</h2>
+<h3>What Red does, in four steps</h3>
+<table>
+<tr><th>#</th><th>Step</th><th>In plain words</th></tr>
+<tr><td>1</td><td>Rank targets</td><td>Reads GRC's asset list and starts with the most important system</td></tr>
+<tr><td>2</td><td>Explore</td><td>Maps the application's pages and inputs</td></tr>
+<tr><td>3</td><td>Guess</td><td>Raises "this might be weak" ideas, called hypotheses</td></tr>
+<tr><td>4</td><td>Prove</td><td>Checks each guess. Proven → finding. Not proven → thrown away, with the reason</td></tr>
+</table>
+
+<h3>The proof gate</h3>
+<p>The proof gate is the only way a finding can be created. "Proof" means a real effect that a separate check can see, for example a value changed on the server, or a real browser confirming something ran. A guess with no proof never reaches the report.</p>
+<p><b>Measured:</b> on the payments portal, 35 guesses → <b>25 proven</b>, 10 thrown away, <b>0 unproven reported</b>.</p>
+{{FIG:07-red-proof-gate|The proof gate tab: guesses, proven, thrown away, and unproven exported (always 0).}}
+
+<h3>Two safety controls</h3>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>Allowlist</b></td><td>Red can only reach the lab's addresses. This list is written into the code and cannot be changed from the screen.</td></tr>
+<tr><td><b>Governor</b></td><td>Limits on the number of requests, speed and repeats, so Red cannot loop or flood.</td></tr>
+</table>
+
+<h3>Chains</h3>
+<p>Some small weaknesses only matter together. Red can link several proven steps into a <b>chain</b> (for example, four steps that end in administrator access), and the chain counts only if its last step is proven too.</p>
+
+<h2>Step 6. Blue, a closer look</h2>
+<h3>What Blue does, in five steps</h3>
+<table>
+<tr><th>#</th><th>Step</th><th>In plain words</th></tr>
+<tr><td>1</td><td>Collect</td><td>Receives logs from FortiGate, Cisco, Windows/Active Directory, Linux and web servers</td></tr>
+<tr><td>2</td><td>Normalise</td><td>Rewrites every vendor's log into one common shape</td></tr>
+<tr><td>3</td><td>Detect</td><td>Two detectors: fixed <b>rules</b> for known patterns, and a <b>machine-learning model</b> for unusual behaviour</td></tr>
+<tr><td>4</td><td>Explain</td><td>Every alert lists the signals that caused it and how much each one counted</td></tr>
+<tr><td>5</td><td>Respond</td><td>Blocks the attacker or isolates the machine through the device's own commands</td></tr>
+</table>
+
+<h3>The human gate</h3>
+<p>Low-importance machines (Tier 3/4) are contained automatically. Important ones (Tier 1/2) <b>wait for an analyst to approve</b>, after reading the explanation. There is also a protected list (domain controllers, gateways, the SIEM) that automation will never cut off.</p>
+{{FIG:18-blue-xai|An alert with its explanation: which signals pushed the decision, and by how much.}}
+
+<h3>How good is the model?</h3>
+<p>Tested on 433 time windows it never saw while learning:</p>
+<table>
+<tr><th>Caught attacks</th><th>Missed attacks</th><th>False alarms</th></tr>
+<tr><td class="n">228</td><td class="n">9</td><td class="n">1</td></tr>
+</table>
+
+<h3>Virtual patch</h3>
+<p>After an attack, Blue adds a firewall rule for Red's finding and replays Red's own attack to confirm the rule blocks it.</p>
+
+<h2>Step 7. GRC, a closer look</h2>
+<h3>What GRC does, in five parts</h3>
+<table>
+<tr><th>Part</th><th>In plain words</th></tr>
+<tr><td><b>Assets</b></td><td>The list of systems, each with an importance tier and the laws that apply to it. Sent to Red and Blue (API-01).</td></tr>
+<tr><td><b>Regulations</b></td><td>Eight frameworks stored clause by clause (ISO 27001, ISO 42001, PCI-DSS, GDPR, NIST 800-53, NIST 800-30, Egypt PDPL, Egypt AML). It can also read a new regulation from a PDF.</td></tr>
+<tr><td><b>Risk register</b></td><td>Each risk has an inherent score (before controls) and a residual score (after controls). Red's findings raise them; Blue's incidents lower them.</td></tr>
+<tr><td><b>Business continuity (BIA)</b></td><td>Checks one rule for every asset: recovery time + work recovery time must fit inside the maximum tolerable downtime.</td></tr>
+<tr><td><b>Decisions</b></td><td>An optimiser picks the best fixes for a given budget; after-action reports wait for the CISO's signature.</td></tr>
+</table>
+
+{{FIG:14-grc-risk-register|The risk register: scores move when Red proves something and when Blue responds.}}
+
+<h3>The AI rule</h3>
+<p>The AI helps write and explain (answers with clause citations, report drafts). It <b>never</b> decides the risk numbers, the BIA maths or the approvals. Those are fixed formulas and human signatures.</p>
+
+<h2>Step 8. How to run it</h2>
+<h3>Two ways to start</h3>
+<table>
+<tr><th>Way</th><th>Command</th><th>Then open</th></tr>
+<tr><td>On a laptop (easiest)</td><td><span class="mono">py mobius.py</span></td><td>http://127.0.0.1:8418</td></tr>
+<tr><td>Docker, the official way</td><td><span class="mono">docker compose up --build -d</span></td><td>GRC :8419 · Red :8420 · Blue :8421</td></tr>
+</table>
+<p>In Docker, GRC, Red, Blue and the lab are <b>four separate services</b> that talk only through the four contracts. <span class="mono">docker compose run --rm purple</span> runs the whole loop across them.</p>
+
+<h3>Sign in</h3>
+<p>The first page has one-click demo users:</p>
+<table>
+<tr><th>User</th><th>Sees</th></tr>
+<tr><td>Red Team Operator</td><td>Red console</td></tr>
+<tr><td>SOC Analyst</td><td>Blue workbench</td></tr>
+<tr><td>CISO / Risk Owner</td><td>GRC portal</td></tr>
+<tr><td>Platform Administrator</td><td>Everything, plus admin and costs</td></tr>
+<tr><td>Auditor</td><td>Read-only</td></tr>
+</table>
+
+<h3>A 3-minute demo</h3>
+<ol>
+<li>Sign in as the Administrator. Open <b>Mission control</b>.</li>
+<li>Press <b>Run the loop</b>. Watch the four boxes fill in.</li>
+<li>Open the <b>trace timeline</b>: one exercise, from asset to after-action report.</li>
+<li>Show the risk going up after Red and down after Blue.</li>
+</ol>
+
+<h3>That is the whole project</h3>
+<p>Red proves. Blue detects, explains and contains. GRC recalculates. One loop, four messages, one exercise ID that ties it all together.</p>

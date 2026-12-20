@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius: What We Must Hand In</title>
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root {
+  --ink: #0f1424; --muted: #5b6478; --faint: #8a92a6; --line: #e6e8ef; --soft: #f6f7fb;
+  --accent: #4f54e0; --accent-soft: #eceefe;
+  --done: #157347; --done-bg: #e3f5ea; --part: #a15c07; --part-bg: #fdf1d8; --todo: #b42318; --todo-bg: #fde7e4;
+}
+html, body { margin: 0; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); font-size: 9.4pt; line-height: 1.4; }
+.page { width: 210mm; height: 297mm; padding: 12mm 15mm 10mm; overflow: hidden; }
+
+/* header */
+.top { display: flex; justify-content: space-between; align-items: flex-start; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 9pt; color: var(--muted); letter-spacing: .02em; }
+.mark { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; }
+.mark svg { width: 13px; height: 13px; }
+.courses { font-family: Mono, monospace; font-size: 7.8pt; color: var(--faint); text-align: right; }
+h1 { font-size: 23pt; line-height: 1.1; letter-spacing: -.02em; font-weight: 750; margin: 10px 0 3px; }
+.lede { color: var(--muted); font-size: 10.5pt; margin: 0; }
+
+/* summary */
+.summary { margin-top: 12px; display: grid; grid-template-columns: 1.55fr 1fr 1fr 1fr; gap: 8px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.card .k { font-size: 7.6pt; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; }
+.card .v { font-size: 16pt; font-weight: 750; letter-spacing: -.02em; margin-top: 2px; }
+.card .v small { font-size: 9pt; color: var(--faint); font-weight: 500; letter-spacing: 0; }
+.bar { height: 6px; border-radius: 99px; background: var(--soft); margin-top: 8px; display: flex; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.c-done .v { color: var(--done); } .c-part .v { color: var(--part); } .c-todo .v { color: var(--todo); }
+
+/* sections */
+.section { margin-top: 11px; }
+.sh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.sh .n { font-family: Mono, monospace; font-size: 8pt; color: var(--accent); font-weight: 600; }
+.sh h2 { font-size: 11.5pt; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+.sh .hint { color: var(--faint); font-size: 8.5pt; }
+.list { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 22px 1fr 178px; gap: 10px; align-items: start; padding: 5.5px 12px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .id { font-family: Mono, monospace; font-size: 8pt; color: var(--faint); padding-top: 1px; }
+.row .t { font-weight: 620; }
+.row .d { color: var(--muted); font-size: 8.8pt; margin-top: 1px; }
+.st { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 7.4pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px 2px 7px; border-radius: 99px; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.done { color: var(--done); background: var(--done-bg); }
+.pill.part { color: var(--part); background: var(--part-bg); }
+.pill.todo { color: var(--todo); background: var(--todo-bg); }
+.st .note { color: var(--muted); font-size: 8.3pt; line-height: 1.35; }
+code { font-family: Mono, monospace; font-size: 8pt; background: var(--soft); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
+
+/* next steps */
+.next { margin-top: 12px; background: var(--ink); color: #fff; border-radius: 12px; padding: 11px 14px 12px; }
+.next .sh h2 { color: #fff; } .next .sh .n { color: #a9b0ff; } .next .sh .hint { color: #a3abc0; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
+.step { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 9px; padding: 9px 10px; }
+.step .num { font-family: Mono, monospace; font-size: 8pt; color: #a9b0ff; }
+.step .t { font-weight: 650; margin-top: 3px; line-height: 1.3; }
+.step .who { margin-top: 6px; font-size: 7.6pt; color: #c6cbe0; }
+.step .who b { color: #fff; font-weight: 600; }
+.foot { margin-top: 8px; display: flex; justify-content: space-between; color: var(--faint); font-size: 7.8pt; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 8.5c-3 0-4 2-4 3.5s1 3.5 4 3.5c3.5 0 7.5-7 11-7 3 0 4 2 4 3.5s-1 3.5-4 3.5c-3.5 0-7.5-7-11-7z"/></svg></span>MOBIUS · CAPSTONE</div>
+    <div class="courses">CNC 418 RED · CNC 411 BLUE · CNC 419 GRC<br>FALL 2026 · DR. HATABA</div>
+  </div>
+
+  <h1>What we must hand in</h1>
+  <p class="lede">Every deliverable the SRS asks for, and where each one stands today.</p>
+
+  <div class="summary">
+    <div class="card">
+      <div class="k">Progress</div>
+      <div class="v">5 of 11 <small>done</small></div>
+      <div class="bar"><i style="width:45.5%;background:var(--done)"></i><i style="width:9%;background:#e9a23b"></i><i style="width:45.5%;background:#f3b7ae"></i></div>
+    </div>
+    <div class="card c-done"><div class="k">Done</div><div class="v">5</div></div>
+    <div class="card c-part"><div class="k">Partly done</div><div class="v">1</div></div>
+    <div class="card c-todo"><div class="k">To do</div><div class="v">5</div></div>
+  </div>
+
+  <div class="section">
+    <div class="sh"><span class="n">01</span><h2>Files for each course</h2><span class="hint">three of each: Red, Blue, GRC</span></div>
+    <div class="list">
+      <div class="row"><div class="id">1</div><div><div class="t">8–10 page technical report with 3–4 ADRs</div><div class="d">Red adds cost (FinOps) figures, Blue a confusion matrix, GRC the BIA proofs</div></div><div class="st"><span class="pill done">Done</span><span class="note">All three written</span></div></div>
+      <div class="row"><div class="id">2</div><div><div class="t">3–5 minute narrated demo video</div><div class="d">One per course</div></div><div class="st"><span class="pill todo">To do</span><span class="note">Long walkthrough does not count</span></div></div>
+      <div class="row"><div class="id">3</div><div><div class="t">Reproducible Docker / GitHub repo</div><div class="d"><code>docker compose up</code> runs GRC, Red, Blue and the lab as four services</div></div><div class="st"><span class="pill done">Done</span><span class="note">Tested on every push</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sh"><span class="n">02</span><h2>Shared team files</h2><span class="hint">one set for the team</span></div>
+    <div class="list">
+      <div class="row"><div class="id">4</div><div><div class="t">The SRS</div><div class="d">Our design for all 59 features and answers to its open questions</div></div><div class="st"><span class="pill done">Done</span><span class="note">In the defence pack</span></div></div>
+      <div class="row"><div class="id">5</div><div><div class="t">1-page Business Model Canvas</div><div class="d">Customers, value, costs, revenue</div></div><div class="st"><span class="pill done">Done</span><span class="note">A section of the defence pack</span></div></div>
+      <div class="row"><div class="id">6</div><div><div class="t">Frozen API schemas</div><div class="d">The four contracts, API-01 to API-04</div></div><div class="st"><span class="pill done">Done</span><span class="note">JSON Schema files</span></div></div>
+      <div class="row"><div class="id">7</div><div><div class="t">GitHub setup</div><div class="d">Branch protection, PR template, .gitignore, secret scanning</div></div><div class="st"><span class="pill part">Partly</span><span class="note">Branch protection still off</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sh"><span class="n">03</span><h2>Done live</h2><span class="hint">no file, final week</span></div>
+    <div class="list">
+      <div class="row"><div class="id">8</div><div><div class="t">5–7 minute live presentation per course</div><div class="d">Red: unseen target · Blue: 3+ attacks contained · GRC: live risk, new regulation</div></div><div class="st"><span class="pill todo">To do</span><span class="note">Prepare and rehearse</span></div></div>
+      <div class="row"><div class="id">9</div><div><div class="t">Joint Purple Team demo</div><div class="d">The closed loop, plus the optional bonus evasion round</div></div><div class="st"><span class="pill todo">To do</span><span class="note">Prepare and rehearse</span></div></div>
+      <div class="row"><div class="id">10</div><div><div class="t">Individual oral code defense</div><div class="d">Each of us can be asked about any part</div></div><div class="st"><span class="pill todo">To do</span><span class="note">Study the Start Here PDF</span></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sh"><span class="n">04</span><h2>Judged from the repo</h2></div>
+    <div class="list">
+      <div class="row"><div class="id">11</div><div><div class="t">Balanced team contribution</div><div class="d">The doctor checks who committed</div></div><div class="st"><span class="pill todo">To do</span><span class="note">Partner needs own commits</span></div></div>
+    </div>
+  </div>
+
+  <div class="next">
+    <div class="sh"><span class="n">NEXT</span><h2>What is left, in order</h2><span class="hint">all written work is done</span></div>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><div class="t">Make the three course videos</div><div class="who"><b>Claude</b> · we plug in headphones</div></div>
+      <div class="step"><div class="num">02</div><div class="t">Partner pushes their own commits</div><div class="who"><b>Partner</b></div></div>
+      <div class="step"><div class="num">03</div><div class="t">Turn on branch protection for <span style="font-family:Mono">main</span></div><div class="who"><b>Us</b> · 2 minutes in GitHub settings</div></div>
+      <div class="step"><div class="num">04</div><div class="t">Rehearse the demos and the oral</div><div class="who"><b>Both of us</b></div></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Prepared by lumidren</span><span>Status as of 20 December 2026</span></div>
+</div>
+</body>
+</html>

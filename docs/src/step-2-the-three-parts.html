@@ -1,0 +1,26 @@
+<!-- file: Mobius-Step-2-The-Three-Parts | title: Step 2. The three parts | subtitle: What Red, Blue and GRC each do, in plain words | course: CNC 418, CNC 411, CNC 419 -->
+
+<h1>Red (CNC 418)</h1>
+<p><b>What it does:</b> tests the lab's applications for weaknesses, like a hired attacker.</p>
+<p><b>What makes it special:</b> it only reports a weakness after it has <b>proven</b> it. A guess that cannot be proven is thrown away.</p>
+<p><b>Output:</b> a list of proven findings, sent to GRC.</p>
+
+<h1>Blue (CNC 411)</h1>
+<p><b>What it does:</b> reads the logs from firewalls and computers, spots attacks, and stops them.</p>
+<p><b>What makes it special:</b> every alarm comes with a reason ("flagged because of these signals"). It blocks low-risk machines automatically but <b>asks a human</b> before touching important ones.</p>
+<p><b>Output:</b> incidents with timings (how fast it detected and contained), sent to GRC.</p>
+
+<h1>GRC (CNC 419)</h1>
+<p><b>What it does:</b> keeps the list of assets, risks and laws (ISO 27001, GDPR, Egypt PDPL and others).</p>
+<p><b>What makes it special:</b> the risk list <b>updates itself</b>. Red's proof raises a risk; Blue's response lowers it.</p>
+<p><b>Output:</b> the asset list that tells Red and Blue what matters most, and reports for the CISO.</p>
+
+<h1>Side by side</h1>
+<table>
+<tr><th></th><th>Red</th><th>Blue</th><th>GRC</th></tr>
+<tr><td>Question it answers</td><td>Is this really weak?</td><td>Is an attack happening, and why do we think so?</td><td>How much risk do we have now?</td></tr>
+<tr><td>Who uses it</td><td>Red operator</td><td>SOC analyst</td><td>CISO</td></tr>
+<tr><td>Its rule</td><td>No proof, no finding</td><td>No silent block on important assets</td><td>Risk follows evidence</td></tr>
+</table>
+
+<p><b>Next:</b> Step 3, how the three parts talk to each other.</p>

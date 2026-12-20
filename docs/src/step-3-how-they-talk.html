@@ -1,0 +1,24 @@
+<!-- file: Mobius-Step-3-How-They-Talk | title: Step 3. How the parts talk | subtitle: Four messages connect everything | course: CNC 418, CNC 411, CNC 419 -->
+
+<h1>The four contracts</h1>
+<p>The parts never read each other's code or database. They only send each other <b>four kinds of message</b>, each with a fixed format. These are called contracts (API-01 to API-04).</p>
+<table>
+<tr><th>Contract</th><th>From → To</th><th>What it carries</th></tr>
+<tr><td><b>API-01</b></td><td>GRC → Red and Blue</td><td>The asset list: how important each system is</td></tr>
+<tr><td><b>API-02</b></td><td>Red → lab → Blue</td><td>A label on Red's traffic: the exercise ID</td></tr>
+<tr><td><b>API-03</b></td><td>Red → GRC</td><td>Proven findings</td></tr>
+<tr><td><b>API-04</b></td><td>Blue → GRC</td><td>Incidents, with detection and containment times</td></tr>
+</table>
+
+<h1>The exercise ID</h1>
+<p>Every exercise gets one ID, like <span class="mono">run-20261215-s0ti5i</span>. It is written on everything that exercise creates: the finding, the log line, the incident, the risk change. That is how you can follow one attack from start to end.</p>
+<p><b>Important rule:</b> Blue's detector never sees this ID. It is only used to match records afterwards, so Blue cannot "cheat" by looking for it.</p>
+
+<h1>Why fixed formats matter</h1>
+<ul>
+<li>A message in the wrong format is refused (error 422) and nothing is stored.</li>
+<li>The same message sent twice is stored once.</li>
+<li>If GRC is down, findings wait in a queue and are delivered later.</li>
+</ul>
+
+<p><b>Next:</b> Step 4, the whole loop in seven steps.</p>

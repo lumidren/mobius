@@ -1,0 +1,27 @@
+<!-- file: Mobius-Step-6-Blue | title: Step 6. Blue, a closer look | subtitle: Read logs, detect, explain, contain | course: CNC 411 Blue Team -->
+
+<h1>What Blue does, in five steps</h1>
+<table>
+<tr><th>#</th><th>Step</th><th>In plain words</th></tr>
+<tr><td>1</td><td>Collect</td><td>Receives logs from FortiGate, Cisco, Windows/Active Directory, Linux and web servers</td></tr>
+<tr><td>2</td><td>Normalise</td><td>Rewrites every vendor's log into one common shape</td></tr>
+<tr><td>3</td><td>Detect</td><td>Two detectors: fixed <b>rules</b> for known patterns, and a <b>machine-learning model</b> for unusual behaviour</td></tr>
+<tr><td>4</td><td>Explain</td><td>Every alert lists the signals that caused it and how much each one counted</td></tr>
+<tr><td>5</td><td>Respond</td><td>Blocks the attacker or isolates the machine through the device's own commands</td></tr>
+</table>
+
+<h1>The human gate</h1>
+<p>Low-importance machines (Tier 3/4) are contained automatically. Important ones (Tier 1/2) <b>wait for an analyst to approve</b>, after reading the explanation. There is also a protected list (domain controllers, gateways, the SIEM) that automation will never cut off.</p>
+{{FIG:18-blue-xai|An alert with its explanation: which signals pushed the decision, and by how much.}}
+
+<h1>How good is the model?</h1>
+<p>Tested on 433 time windows it never saw while learning:</p>
+<table>
+<tr><th>Caught attacks</th><th>Missed attacks</th><th>False alarms</th></tr>
+<tr><td class="n">228</td><td class="n">9</td><td class="n">1</td></tr>
+</table>
+
+<h1>Virtual patch</h1>
+<p>After an attack, Blue adds a firewall rule for Red's finding and replays Red's own attack to confirm the rule blocks it.</p>
+
+<p><b>Next:</b> Step 7, GRC.</p>

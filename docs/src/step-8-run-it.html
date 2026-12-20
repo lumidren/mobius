@@ -1,0 +1,32 @@
+<!-- file: Mobius-Step-8-How-to-Run-It | title: Step 8. How to run it | subtitle: Start it, sign in, run the loop | course: CNC 418, CNC 411, CNC 419 -->
+
+<h1>Two ways to start</h1>
+<table>
+<tr><th>Way</th><th>Command</th><th>Then open</th></tr>
+<tr><td>On a laptop (easiest)</td><td><span class="mono">py mobius.py</span></td><td>http://127.0.0.1:8418</td></tr>
+<tr><td>Docker, the official way</td><td><span class="mono">docker compose up --build -d</span></td><td>GRC :8419 · Red :8420 · Blue :8421</td></tr>
+</table>
+<p>In Docker, GRC, Red, Blue and the lab are <b>four separate services</b> that talk only through the four contracts. <span class="mono">docker compose run --rm purple</span> runs the whole loop across them.</p>
+
+<h1>Sign in</h1>
+<p>The first page has one-click demo users:</p>
+<table>
+<tr><th>User</th><th>Sees</th></tr>
+<tr><td>Red Team Operator</td><td>Red console</td></tr>
+<tr><td>SOC Analyst</td><td>Blue workbench</td></tr>
+<tr><td>CISO / Risk Owner</td><td>GRC portal</td></tr>
+<tr><td>Platform Administrator</td><td>Everything, plus admin and costs</td></tr>
+<tr><td>Auditor</td><td>Read-only</td></tr>
+</table>
+
+<h1>A 3-minute demo</h1>
+<ol>
+<li>Sign in as the Administrator. Open <b>Mission control</b>.</li>
+<li>Press <b>Run the loop</b>. Watch the four boxes fill in.</li>
+<li>Open the <b>trace timeline</b>: one exercise, from asset to after-action report.</li>
+<li>Show the risk going up after Red and down after Blue.</li>
+</ol>
+
+<h1>That is the whole project</h1>
+<p>Red proves. Blue detects, explains and contains. GRC recalculates. One loop, four messages, one exercise ID that ties it all together.</p>
+<p>Ask for more detail on any step and it will get its own deeper PDF.</p>

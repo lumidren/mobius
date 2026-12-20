@@ -131,7 +131,7 @@ Plain-language PDFs are in [`docs/pdf`](docs/pdf):
 | File | For |
 |---|---|
 | `Mobius-0-Start-Here` | Read first: what the course asks from us (gates, grading, status, what is left), then the project in eight short steps |
-| `Mobius-0b-Hand-In-Checklist` | Every deliverable the SRS asks for, with its status, on two pages |
+| `Mobius-0b-Hand-In-Checklist` | Every deliverable the SRS asks for and its status, on one page (source: `docs/design/hand-in-checklist.html`, build with `py tools/html2pdf.py`) |
 | `Mobius-1-Platform-Guide` | What Mobius is, how to run it, and a click-by-click ten-minute demo script |
 | `Mobius-3-Blue-Team-CNC411-Explained` | The Blue subsystem explained step by step, with likely questions and answers |
 | `Mobius-4-GRC-CNC419-Explained` | The GRC subsystem, same format |

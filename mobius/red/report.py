@@ -224,7 +224,7 @@ def to_sarif(findings: list[dict], run_id: str) -> dict:
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
         "runs": [{
-            "tool": {"driver": {"name": "Mobius Red", "version": "1.0.0", "informationUri": "https://github.com/lumidren/uni",
+            "tool": {"driver": {"name": "Mobius Red", "version": "1.0.0", "informationUri": "https://github.com/lumidren/mobius",
                                 "rules": rules,
                                 "supportedTaxonomies": [{"name": "CWE"}]}},
             "taxonomies": [{"name": "CWE", "organization": "MITRE", "shortDescription": {"text": "Common Weakness Enumeration"}}],

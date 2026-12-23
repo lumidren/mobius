@@ -1,0 +1,109 @@
+{
+  "provider": "local",
+  "totals": {
+    "calls": 63,
+    "tokens": 18549,
+    "actual_cost_usd": 0.0,
+    "if_external_usd": 0.2096
+  },
+  "by_module": {
+    "blue": {
+      "calls": 48,
+      "tokens_in": 8412,
+      "tokens_out": 7038,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 2.14,
+      "if_external_usd": 0.17441
+    },
+    "red": {
+      "calls": 6,
+      "tokens_in": 372,
+      "tokens_out": 447,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 2.04,
+      "if_external_usd": 0.01043
+    },
+    "grc": {
+      "calls": 9,
+      "tokens_in": 1302,
+      "tokens_out": 978,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 0.81,
+      "if_external_usd": 0.02477
+    }
+  },
+  "by_run": {
+    "(no run)": {
+      "calls": 18,
+      "tokens_in": 2163,
+      "tokens_out": 1773,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 2.47,
+      "if_external_usd": 0.04411
+    },
+    "run-20261223-wnimf4": {
+      "calls": 15,
+      "tokens_in": 2641,
+      "tokens_out": 2230,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 1.06,
+      "if_external_usd": 0.05516
+    },
+    "run-20261223-4f9h1y": {
+      "calls": 15,
+      "tokens_in": 2641,
+      "tokens_out": 2230,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 1.08,
+      "if_external_usd": 0.05516
+    },
+    "run-20261223-ircpa2": {
+      "calls": 15,
+      "tokens_in": 2641,
+      "tokens_out": 2230,
+      "cost_usd": 0.0,
+      "fallbacks": 0,
+      "mean_latency_ms": 3.04,
+      "if_external_usd": 0.05516
+    }
+  },
+  "unit_economics": {
+    "note": "Actual cost is zero with the local engine. 'if external' prices the same tokens at the frontier-model list price.",
+    "red_campaign_usd": {
+      "measured_if_external": 0.05516,
+      "srs_estimate": 0.18
+    },
+    "blue_triage_usd": {
+      "measured_if_external": 0.00438,
+      "srs_estimate": 0.01
+    },
+    "grc_answer_usd": {
+      "measured_if_external": 0.0,
+      "srs_estimate": 0.3
+    }
+  },
+  "latency_by_service": [
+    {
+      "service": "blue",
+      "requests": 500,
+      "p50_ms": 11.76,
+      "p95_ms": 50.97,
+      "max_ms": 238.51,
+      "server_errors": 0
+    },
+    {
+      "service": "grc",
+      "requests": 114,
+      "p50_ms": 14.69,
+      "p95_ms": 82.72,
+      "max_ms": 200.79,
+      "server_errors": 0
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "conflict_id": "CF-d6766a7b88",
+    "kind": "retention_vs_erasure",
+    "left": {
+      "clause_id": "PCI-DSS:10.5.1",
+      "label": "PCI-DSS 10.5.1",
+      "title": "Retain audit log history",
+      "text": "Audit log history is retained for at least 12 months, with at least the most recent three months immediately available for analysis.",
+      "page": null,
+      "source": "preloaded",
+      "obligation": "retain",
+      "params": {
+        "retention_min_months": 12
+      },
+      "scope": "security and audit logs"
+    },
+    "right": {
+      "clause_id": "GDPR:Art. 17",
+      "label": "GDPR Art. 17",
+      "title": "Right to erasure",
+      "text": "The data subject has the right to obtain erasure of personal data without undue delay, except where processing is necessary to comply with a legal obligation or for legal claims.",
+      "page": null,
+      "source": "preloaded",
+      "obligation": "erase",
+      "params": {
+        "has_legal_obligation_exemption": true
+      },
+      "scope": "personal data of individuals"
+    },
+    "explanation": "PCI-DSS 10.5.1 obliges the organisation to KEEP security and audit logs for at least 1 year(s). GDPR Art. 17 gives a person the right to have their personal data of individuals ERASED on request. The two data sets overlap (a transaction record or a log line identifies a person), so for that data the organisation cannot fully do both. The erasure clause contains an exemption for processing required by a legal obligation. Whether a retention duty under a different jurisdiction's law qualifies for that exemption is a legal question.",
+    "resolution_options": [
+      "Retain the minimum record the retention law requires, restrict its processing, and erase everything else",
+      "Refuse the erasure request citing the legal obligation, and tell the person why and for how long",
+      "Pseudonymise the retained record so the retention duty is met without holding directly identifying data"
+    ],
+    "status": "PENDING_LEGAL_REVIEW",
+    "decision": null,
+    "note": "The platform does not choose. A human with legal authority records the decision."
+  },
+  {
+    "conflict_id": "CF-ca5341fb72",
+    "kind": "retention_vs_erasure",
+    "left": {
+      "clause_id": "PCI-DSS:10.5.1",
+      "label": "PCI-DSS 10.5.1",
+      "title": "Retain audit log history",
+      "text": "Audit log history is retained for at least 12 months, with at least the most recent three months immediately available for analysis.",
+      "page": null,
+      "source": "preloaded",
+      "obligation": "retain",
+      "params": {
+        "retention_min_months": 12
+      },
+      "scope": "security and audit logs"
+    },
+    "right": {
+      "clause_id": "EG-PDPL:Art. 2",
+      "label": "EG-PDPL Art. 2",
+      "title": "Rights of the data subject",
+      "text": "Personal data may be processed only with the data subject's explicit consent or as the law permits; the data subject may know, access, correct, erase or restrict processing of their data.",
+      "page": null,
+      "source": "preloaded",
+      "obligation": "erase",
+      "params": {},
+      "scope": "personal data of individuals"
+    },
+    "explanation": "PCI-DSS 10.5.1 obliges the organisation to KEEP security and audit logs for at least 1 year(s). EG-PDPL Art. 2 gives a person the right to have their personal data of individuals ERASED on request. The two data sets overlap (a transaction record or a log line identifies a person), so for that data the organisation cannot fully do both. The erasure clause states no explicit exemption for statutory retention.",
+    "resolution_options": [
+      "Retain the minimum record the retention law requires, restrict its processing, and erase everything else",
+      "Refuse the erasure request citing the legal obligation, and tell the person why and for how long",
+      "Pseudonymise the retained record so the retention duty is met without holding directly identifying data"
+    ],
+    "status": "PENDING_LEGAL_REVIEW",
+    "decision": null,
+    "note": "The platform does not choose. A human with legal authority records the decision."
+  }
+]

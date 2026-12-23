@@ -1,0 +1,49 @@
+{
+  "incident_id": "fea5baef-6d35-4c73-a6af-cc29bf235f45",
+  "asset": "pay-portal",
+  "aware_utc": "2026-12-23T20:55:22.008Z",
+  "started_by": "ciso",
+  "data_classes": [
+    "cardholder data",
+    "personal data"
+  ],
+  "clocks": [
+    {
+      "key": "GDPR-33",
+      "regime": "GDPR Art. 33",
+      "notify": "the supervisory authority",
+      "rule": "within 72 hours of becoming aware",
+      "due_utc": "2026-12-26T20:55:22.008Z",
+      "status": "running",
+      "notified_utc": null,
+      "evidence": null,
+      "seconds_remaining": 259122,
+      "hours_remaining": 71.98
+    },
+    {
+      "key": "PDPL-7-centre",
+      "regime": "Egypt PDPL Art. 7",
+      "notify": "the Personal Data Protection Centre",
+      "rule": "within 72 hours of learning of the breach",
+      "due_utc": "2026-12-26T20:55:22.008Z",
+      "status": "running",
+      "notified_utc": null,
+      "evidence": null,
+      "seconds_remaining": 259122,
+      "hours_remaining": 71.98
+    },
+    {
+      "key": "PDPL-7-subjects",
+      "regime": "Egypt PDPL Art. 7",
+      "notify": "the affected data subjects",
+      "rule": "within 3 working days after notifying the Centre (Sunday to Thursday)",
+      "due_utc": "2026-12-29T20:55:22.008Z",
+      "depends_on": "PDPL-7-centre",
+      "status": "running",
+      "notified_utc": null,
+      "evidence": null,
+      "seconds_remaining": 518322,
+      "hours_remaining": 143.98
+    }
+  ]
+}

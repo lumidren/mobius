@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Mobius Red",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/lumidren/mobius",
+          "rules": [
+            {
+              "id": "mass_assignment_privesc",
+              "name": "MassAssignmentPrivesc",
+              "shortDescription": {
+                "text": "Privilege escalation by mass assignment of `role`"
+              },
+              "fullDescription": {
+                "text": "Bind request bodies to an explicit allowlist of editable fields; never accept role or owner fields."
+              },
+              "help": {
+                "text": "Bind request bodies to an explicit allowlist of editable fields; never accept role or owner fields."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-915",
+                  "T1068"
+                ],
+                "security-severity": "8.8"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "915",
+                    "toolComponent": {
+                      "name": "CWE"
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE"
+            }
+          ]
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          }
+        }
+      ],
+      "automationDetails": {
+        "id": "mobius-red/run-20261223-wnimf4"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-23T20:56:39.542Z"
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "mass_assignment_privesc",
+          "level": "error",
+          "message": {
+            "text": "Privilege escalation by mass assignment of `role`. Account 'redesc19bc3a' had role 'customer'. After posting an extra \"role\":\"admin\" field to /api/profile its role is 'admin', and /admin now answers HTTP 200."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:11040/api/profile"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "role",
+                  "kind": "parameter"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mobiusFindingId": "b632b4c6-9440-46bc-94ec-1622384919d5"
+          },
+          "properties": {
+            "verified": true,
+            "verification_method": "server_state_change",
+            "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+            "cvss_score": 8.8,
+            "cwe": "CWE-915",
+            "stride": [
+              "Elevation of Privilege"
+            ],
+            "mitre_attack": [
+              "T1068"
+            ],
+            "exercise_run_id": "run-20261223-wnimf4",
+            "asset_id": "1a0f6d22-e1d0-573e-9ec9-f04b4a27ea3c",
+            "chain_steps": [],
+            "mobius_finding": {
+              "finding_id": "b632b4c6-9440-46bc-94ec-1622384919d5",
+              "exercise_run_id": "run-20261223-wnimf4",
+              "asset_id": "1a0f6d22-e1d0-573e-9ec9-f04b4a27ea3c",
+              "asset_hostname": "pay-portal",
+              "title": "Privilege escalation by mass assignment of `role`",
+              "description": "The profile update endpoint copies every submitted field onto the user record, including the role.",
+              "vuln_class": "mass_assignment_privesc",
+              "domain": "business_logic",
+              "severity": "high",
+              "cvss": {
+                "version": "3.1",
+                "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                "base_score": 8.8
+              },
+              "cwe": "CWE-915",
+              "stride": [
+                "Elevation of Privilege"
+              ],
+              "mitre_attack": [
+                "T1068"
+              ],
+              "mitre_atlas": null,
+              "control_objective": "ACCESS.AUTHORIZATION",
+              "verified": true,
+              "verification": {
+                "method": "server_state_change",
+                "evidence": "Account 'redesc19bc3a' had role 'customer'. After posting an extra \"role\":\"admin\" field to /api/profile its role is 'admin', and /admin now answers HTTP 200.",
+                "verified_utc": "2026-12-23T20:55:37.356Z",
+                "reproducible": true,
+                "confidence": "proven",
+                "details": {
+                  "before": "customer",
+                  "after": "admin"
+                }
+              },
+              "poc": {
+                "steps": [
+                  {
+                    "n": 1,
+                    "action": "Sign in as an ordinary customer"
+                  },
+                  {
+                    "n": 2,
+                    "action": "POST {\"role\":\"admin\"} to the profile update endpoint"
+                  },
+                  {
+                    "n": 3,
+                    "action": "Read your profile",
+                    "expect": "role admin"
+                  }
+                ],
+                "notes": "Reproduce only inside the isolated lab. Requests carry X-Exercise-Run-ID for correlation."
+              },
+              "chain_steps": [],
+              "endpoint": {
+                "method": "POST",
+                "url": "http://127.0.0.1:11040/api/profile",
+                "path": "/api/profile",
+                "param": "role"
+              },
+              "attack_stage": "exploit:logic",
+              "remediation": "Bind request bodies to an explicit allowlist of editable fields; never accept role or owner fields.",
+              "regulatory_exposure": [
+                "PCI-DSS",
+                "ISO27001",
+                "EG-PDPL",
+                "GDPR",
+                "NIST-800-53"
+              ],
+              "discovered_utc": "2026-12-23T20:55:37.356Z",
+              "hypothesis": "a JSON profile update may bind fields the form never shows",
+              "_delivery": {
+                "delivered": true,
+                "status": 201,
+                "response": {
+                  "accepted": 1,
+                  "duplicates": 0,
+                  "format": "json",
+                  "results": [
+                    {
+                      "finding_id": "b632b4c6-9440-46bc-94ec-1622384919d5",
+                      "status": "accepted",
+                      "risk_update": {
+                        "risk_id": "RSK-2657223A",
+                        "risk_title": "Broken access control exposes other customers' data",
+                        "likelihood": [
+                          5,
+                          5
+                        ],
+                        "inherent": [
+                          100.0,
+                          100.0
+                        ],
+                        "level": [
+                          "Critical",
+                          "Critical"
+                        ],
+                        "residual": [
+                          90.0,
+                          90.0
+                        ],
+                        "compliance_drift_controls": [
+                          "CTL-01"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

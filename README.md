@@ -138,7 +138,7 @@ Plain-language PDFs are in [`docs/pdf`](docs/pdf):
 | `Mobius-5-Defence-Questions-and-Traceability` | Cross-cutting question bank, SRS traceability for all 59 features, rubric map, business canvas |
 | `Mobius-6-Video-Scripts` | Narration scripts for the Blue and GRC videos and the joint purple demo |
 | `Mobius-7-Explained-A-to-Z` | The study document for presenting: a pitch, the architecture, the closed loop in seven steps, all 59 features (how each works, where to show it, the likely question and an answer), the code, and a live test plan |
-| `Report-CNC418-Red`, `Report-CNC411-Blue`, `Report-CNC419-GRC` | The three technical reports, each with decision records: Red's proof methods and safety controls, Blue's confusion matrix, GRC's BIA proofs |
+| `Team_Mobius_CNC418_Report`, `Team_Mobius_CNC411_Report`, `Team_Mobius_CNC419_Report` | The three submitted technical reports (8 pages each): roster, architecture, tools, SRS module answers, open questions, ADRs, course evidence (chain trace; confusion matrix, XAI and drift; mapping, conflict, optimiser, BIA, AAR and breach clocks), FinOps, samples, deployment, division of work. Built by `py tools/build_reports.py` from `docs/reports` |
 
 Rebuild them with `py tools/build_docs.py`.
 

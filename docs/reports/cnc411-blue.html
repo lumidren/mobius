@@ -1,0 +1,134 @@
+<!-- file: Team_Mobius_CNC411_Report | title: Mobius Blue: Explainable Detection and Safe Response | subtitle: Technical report for CNC 411 (Blue Team) — the SOC subsystem of the Mobius platform | course: CNC 411 · Blue Team -->
+{{COVER}}
+{{ROSTER}}
+
+<h1><span class="n">01</span>Summary</h1>
+<p class="lede">Mobius Blue collects logs from FortiGate, Cisco, Windows/Active Directory, Linux and web servers, normalises them into one schema, detects attacks with ten correlation rules and a behaviour model, explains every alert with exact numbers, and responds through vendor-neutral actions protected by guardrails and human approval. It reads asset criticality from GRC (API-01) and reports incidents with MTTD, MTTC and MTTR to GRC (API-04).</p>
+<div class="kpis">
+<div><b>0.979</b><span>F1 on 433 held-out windows (accuracy 0.977)</span></div>
+<div><b>0 missed</b><span>of 160 unseen attack variants: alerted or escalated</span></div>
+<div><b>1.0 s</b><span>MTTD of Red's tagged attack in the closed loop</span></div>
+<div><b>11</b><span>virtual patches validated by replaying Red's PoC</span></div>
+</div>
+<p>All figures are measurements of the submitted code on the project's simulated lab (23 December 2026), not claims about a production network.</p>
+
+<h1><span class="n">02</span>System architecture</h1>
+{{ARCH}}
+<pre>FortiGate · Cisco · Windows/AD · Linux · nginx  →  API or UDP syslog  →  normaliser (5 parsers)  →  canonical events
+events → ml_view (allowlisted fields, no labels) → rules (10)  +  features (22) → model  +  novelty check
+     → incident (explained: SHAP + rule + evidence + brief) → decision order (guardrails, tier, confidence)
+     → SOAR intents → drivers (FortiGate REST · Cisco CLI · iptables · PowerShell · AD) → lab devices
+asset profiles from GRC (API-01) shape severity and approval · incident updates to GRC (API-04)</pre>
+
+<h1><span class="n">03</span>Tools, models and frameworks</h1>
+{{TOOLS}}
+
+<h1><span class="n">04</span>SRS module requirements (M05, M06, M07, E02)</h1>
+{{MODULES:M05,M06,M07,E02}}
+<h2>Open architectural questions</h2>
+{{OPENQ}}
+
+<h1><span class="n">05</span>Detection and response design</h1>
+<h2>Normalisation (M05)</h2>
+<p>Five parsers (FortiGate key=value syslog, Cisco ASA/IOS syslog, Windows Security/Sysmon, Linux auth/auditd, nginx access) return one canonical event: UTC time, vendor, category, action, source and destination, host, user, process and details. The event ID is a hash of the raw line, so the same line delivered twice is stored once; windows are built from the time <i>inside</i> the event, so late delivery does not distort behaviour. Unknown lines are counted, not silently dropped.</p>
+<h2>Correlation rules (M06-01), each mapped to MITRE ATT&amp;CK</h2>
+<table><tr><th>Rule</th><th>ATT&amp;CK</th><th>Sources</th><th>Fires when</th></tr>
+<tr><td class="id">R-KERB-001</td><td class="mono">T1558.003</td><td>Windows</td><td>≥ 5 Kerberos service tickets (4769) with RC4 for ≥ 4 services from one source in 120 s</td></tr>
+<tr><td class="id">R-SPRAY-001</td><td class="mono">T1110.003</td><td>Windows</td><td>Logon failures (4625) for ≥ 8 accounts from one source in 300 s, ≤ 3 attempts each</td></tr>
+<tr><td class="id">R-ARP-001</td><td class="mono">T1557.002</td><td>Network</td><td>≥ 2 Dynamic ARP Inspection violations in 120 s claiming a protected gateway's IP</td></tr>
+<tr><td class="id">R-DNS-001</td><td class="mono">T1071.004</td><td>Network</td><td>≥ 25 queries under one parent domain in 120 s, mean label ≥ 24 chars, entropy ≥ 3.5 bits/char</td></tr>
+<tr><td class="id">R-LAT-001</td><td class="mono">T1021.002</td><td>Windows + network</td><td>Type-3 logons to ≥ 4 hosts from one source in 120 s (not an expected fan-out server)</td></tr>
+<tr><td class="id">R-LNX-001</td><td class="mono">T1053.003</td><td>Linux</td><td><b>Sequence:</b> sudo root shell by a non-admin, then a cron/systemd write on the same host within 300 s</td></tr>
+<tr><td class="id">R-LNX-002</td><td class="mono">T1059.004</td><td>Linux + network</td><td><b>Two sources agree:</b> auditd outbound connection from a shell and a matching firewall log</td></tr>
+<tr><td class="id">R-WMI-001</td><td class="mono">T1546.003</td><td>Windows</td><td>Sysmon 19 + 20 + 21 (filter, consumer, binding) on one host in 120 s</td></tr>
+<tr><td class="id">R-WEB-001</td><td class="mono">T1190</td><td>Web + network</td><td>≥ 5 requests with injection patterns or ≥ 3 WAF blocks from one source in 60 s (authorised scanners excluded)</td></tr>
+<tr><td class="id">R-SSRF-001</td><td class="mono">T1552.005</td><td>Web</td><td>The web server requests an <code>/internal</code> path on itself and receives HTTP 200</td></tr></table>
+<h2>Response decision order (M07-02, M07-03)</h2>
+<div class="cols"><div>
+<ol>
+<li>Target on the protected list (domain controller, gateways, SIEM, GRC): <b>refused</b>.</li>
+<li>Detector uncertain: escalated to a person, no action.</li>
+<li>Six automatic actions already in the last ten minutes: approval required (rate guard).</li>
+<li>Asset is Tier 1 or Tier 2 (from API-01): approval required, with the XAI rationale shown.</li>
+<li>Confidence below 0.85: approval required.</li>
+<li>Otherwise: automatic containment.</li>
+</ol></div><div>
+<p>Rule 1 prevents a self-inflicted outage: an attacker who spoofs the gateway cannot make Blue block the gateway. Every action has an inverse, so containment can be rolled back from the console.</p>
+<p><b>No-cheating rule (DEP-02):</b> rules and features receive only <code>ml_view(event)</code>; the exercise tag lives in <code>labels</code>, which is not on the list. <code>TestNoCheating</code> proves identical features with and without tags.</p>
+</div></div>
+<h2>Virtual patching validated by replay (M07-04)</h2>
+<p>For each verified Red finding read back from GRC, Blue writes a WAF rule for the affected parameter, replays Red's proof of concept from a dedicated probe address, then sends a normal request. A patch counts as <i>validated</i> only if the PoC changes from HTTP 200 to 403 <b>and</b> the normal request still returns 200. Business-logic and access-control findings are reported as <i>not patchable</i>, because a content filter cannot tell them from valid requests. On one campaign of 25 findings: 11 validated, 9 not patchable. In the evasion round, patches from rounds 1–2 cut Red's verified findings from 16 to 9.</p>
+
+<h1><span class="n">06</span>Architecture decision records</h1>
+<div class="adr"><div class="t">ADR B-1 · Rules and a model, not one or the other</div>Rules are precise but blind to anything not written; models generalise but are harder to trust. <b>Decision:</b> run both independently, record which fired, and add a novelty check. <b>Consequence:</b> the model's weakest area, web traffic (F1 0.81), is covered by a rule; rule gaps are covered by the model; two code paths to maintain.</div>
+<div class="adr"><div class="t">ADR B-2 · A linear model with exact explanations</div>The SRS makes an explanation mandatory for every alert. <b>Decision:</b> logistic regression written in the project; explanations are exact linear SHAP values, <code>contribution = weight × (value − training mean)</code>, which sum with the base value to the raw score. <b>Consequence:</b> an analyst can check an explanation by hand; complex feature interactions are not learned, accepted because each feature is engineered to be meaningful.</div>
+<div class="adr"><div class="t">ADR B-3 · Escalate when unsure, never act</div>Under drift a model can be confidently wrong or quietly miss a slow variant. <b>Decision:</b> a window is uncertain if its score is between 0.30 and 0.75, any feature is over six standard deviations from training, or volume is 1.5× the highest benign level while the score is low; uncertain incidents go to a person and block automation. <b>Consequence:</b> no stealth variant passed silently; 14 of 196 benign windows were sent for review.</div>
+<div class="adr"><div class="t">ADR B-4 · Intents and drivers (OQ-03)</div><b>Decision:</b> decision logic speaks only in five intents; each vendor is one driver class; guardrails run once, before driver selection. <b>Consequence:</b> adding a vendor touches neither detection nor guardrails, and no driver can bypass them.</div>
+
+<h1><span class="n">07</span>Detection results: confusion matrix, XAI and drift</h1>
+<h2>Labelled confusion matrix (held-out test set)</h2>
+<div class="cols"><div>
+<table><tr><th>433 windows · threshold 0.5</th><th>Predicted attack</th><th>Predicted normal</th></tr>
+<tr><th>Actual attack (237)</th><td><b>TP = 228</b></td><td>FN = 9</td></tr>
+<tr><th>Actual normal (196)</th><td>FP = 1</td><td><b>TN = 195</b></td></tr></table>
+<table><tr><th>Platform</th><th class="n">Windows</th><th class="n">Linux</th><th class="n">Network</th><th class="n">Web</th></tr>
+<tr><td>F1</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">0.81</td></tr></table>
+</div><div>
+<table><tr><th>Metric</th><th>Calculation</th><th class="n">Value</th></tr>
+<tr><td>Precision</td><td>228 / (228 + 1)</td><td class="n">0.9956</td></tr>
+<tr><td>Recall</td><td>228 / (228 + 9)</td><td class="n">0.9620</td></tr>
+<tr><td>F1-score</td><td>2PR / (P + R)</td><td class="n">0.9785</td></tr>
+<tr><td>Accuracy</td><td>(228 + 195) / 433</td><td class="n">0.9769</td></tr>
+<tr><td>False-alarm rate</td><td>1 / (1 + 195)</td><td class="n">0.0051</td></tr>
+<tr><td>ROC AUC</td><td></td><td class="n">0.9925</td></tr></table>
+</div></div>
+<p class="small">1,007 training windows, 433 held out, balanced across Windows, Linux, network and web; fixed seed, and a test asserts two training runs give identical weights. Stored with the model: <code>docs/samples/blue_confusion_matrix.json</code>.</p>
+
+<h2>XAI explanation sample (closed-loop incident on the Tier 1 payments portal)</h2>
+<p><b>Exploit Public-Facing Application (T1190) from 203.0.113.66</b> — severity critical, confidence 0.9999, detection source <i>hybrid</i> (rule and model agree). Rule R-WEB-001: 5 requests carrying injection patterns from one source within 60 s. The model scored the window 0.59.</p>
+<table><tr><th>Feature (meaning)</th><th class="n">Value</th><th class="n">SHAP contribution</th></tr>
+<tr><td>web_signature_hits (web requests containing injection patterns)</td><td class="n">5.0</td><td class="n">+4.527</td></tr>
+<tr><td>web_req_count (web requests)</td><td class="n">37.0</td><td class="n">−1.424</td></tr>
+<tr><td>web_error_ratio (share of requests returning an error)</td><td class="n">0.297</td><td class="n">−0.826</td></tr>
+<tr><td>kerb_rc4_ratio (share of tickets using weak RC4)</td><td class="n">0.0</td><td class="n">−0.704</td></tr>
+<tr><td>auth_fail_distinct_users (different usernames that failed)</td><td class="n">0.0</td><td class="n">−0.559</td></tr></table>
+<p>The incident carries the evidence events with their raw log lines, an analyst brief built from the asset's business context, and the three most similar ATT&amp;CK techniques retrieved by TF-IDF. Because the portal is Tier 1, containment waited for an analyst: detected 1.0 s after the attack began, contained 18.2 s after detection on approval, recovered at 18.8 s — all inside the Tier 1 SLA (5 / 15 / 60 minutes).</p>
+
+<h2>Concept drift: unseen variants (E02)</h2>
+<div class="cols"><div>
+<table><tr><th>Attack type (20 stealth windows each)</th><th class="n">Alerted</th><th class="n">Escalated</th><th class="n">Missed</th></tr>
+<tr><td>Kerberoasting</td><td class="n">0</td><td class="n">20</td><td class="n">0</td></tr>
+<tr><td>Password spraying</td><td class="n">0</td><td class="n">20</td><td class="n">0</td></tr>
+<tr><td>DNS tunnelling</td><td class="n">0</td><td class="n">20</td><td class="n">0</td></tr>
+<tr><td>ARP spoofing · lateral movement · Linux privesc · WMI persistence</td><td class="n">80</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Web application attack</td><td class="n">19</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><th>Total (160)</th><th class="n">99</th><th class="n">61</th><th class="n">0</th></tr></table>
+</div><div>
+<p>Three slow, low-volume variants fall below the alert threshold but are caught by the novelty check and sent to a person instead of passing silently. That is the intended behaviour of ADR B-3: under drift, the system admits uncertainty rather than guessing.</p>
+<p><b>Response:</b> Tier 3/4 assets are contained automatically in 0.02–0.1 s; a spoofed-gateway attack is detected but containment is <i>refused</i> by the protected-asset guardrail (no self-inflicted outage).</p>
+</div></div>
+
+<h1><span class="n">08</span>AI FinOps metrics</h1>
+{{FINOPS:blue}}
+<p>Blue's two language tasks (alert sentence and analyst brief) are marked sensitive (log content, account names) and <b>always</b> run locally (OQ-01); detection itself uses no language model. The SRS planning figure was USD 0.01 per triage; the measured external-equivalent is about USD 0.004.</p>
+
+<h1><span class="n">09</span>Screenshots and sample artifacts</h1>
+<div class="cols">
+<figure><img src="../img/18-blue-xai.png" alt=""><figcaption>Figure B. An incident with exact feature contributions, analyst brief and retrieved context.</figcaption></figure>
+<figure><img src="../img/10-blue-model.png" alt=""><figcaption>Figure C. The confusion matrix in the console with the adjustable threshold.</figcaption></figure>
+</div>
+<figure class="half"><img src="../img/11-blue-virtual-patch.png" alt=""><figcaption>Figure D. Virtual patches: Red's PoC returns 200 before and 403 after; a normal request still returns 200.</figcaption></figure>
+{{JSON:api04_incident.json|incident_id,exercise_run_id,asset_id,title,technique,tactic,severity,confidence,detection_source,timeline,kpi,status,sequence|34}}
+
+<h1><span class="n">10</span>Deployment and user guide</h1>
+{{DEPLOY}}
+<p><b>Blue in the console:</b> sign in as SOC Analyst → SOC workbench. <i>Incidents</i> lists alerts with their explanation; <i>Simulator</i> replays Kerberoasting, spraying, DNS tunnelling and more; <i>Detection and model</i> shows the confusion matrix; <i>SOAR and guardrails</i> shows every vendor command sent and lets you approve or roll back.</p>
+
+<h1><span class="n">11</span>Division of work</h1>
+{{WORK}}
+
+<h1><span class="n">12</span>Limits</h1>
+<ul>
+<li>Logs and devices are simulated in the lab container; real FortiGate/Cisco/AD logs (e.g. from EVE-NG) would be the next validation step and only change addresses, not code.</li>
+<li>Web detection is the weakest area (F1 0.81); per-session features would help. Virtual patches buy time; the code fix in each finding is still required.</li>
+</ul>

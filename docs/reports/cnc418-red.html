@@ -64,7 +64,7 @@ proven → memory → chain planner → report (CVSS 3.1, CWE, ATT&amp;CK) → J
 </table>
 <p class="small">Portal severities: 3 critical, 8 high, 13 medium, 1 low. Every SARIF export validated. Other chains: admin console via a leaked key (2 steps, 9.1), internal metadata through an SSRF filter bypass (4, 8.6), cross-origin profile theft (3, 6.5), stored script delivered by the LLM summariser (3, 8.2), forged admin token on the mobile API (3, 9.8).</p>
 </div></div>
-<p><b>Adapting to a web firewall (E01).</b> With the lab WAF on, Red reads blocks and 429s, slows down and re-encodes. In the three-round evasion exercise it proved 15 findings, then 16 after adapting, then 9 after Blue deployed virtual patches built from rounds 1 and 2 — the point of the round is to measure Blue's adaptation in return.</p>
+<p><b>Adapting to a web firewall (E01).</b> With the lab WAF on, Red reads blocks and 429s, slows down and re-encodes. In the three-round evasion exercise it proved 16 findings against the WAF (26 blocks), 16 again after adapting with WAF blocks cut to 15, then 9 after Blue deployed virtual patches built from rounds 1 and 2 — the point of the round is to measure Blue's adaptation in return.</p>
 
 <h1><span class="n">07</span>AI FinOps metrics</h1>
 {{FINOPS:red}}

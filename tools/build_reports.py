@@ -78,6 +78,9 @@ figcaption { font-size: 7.8pt; color: var(--muted); margin-top: 3pt; }
 table.mods td:nth-child(1) { width: 7%; } table.mods td:nth-child(2) { width: 17%; } table.mods td:nth-child(3) { width: 38%; }
 table.mods td:nth-child(4) { width: 20%; } table.mods td:nth-child(5) { width: 18%; }
 table.mods td:nth-child(4) .mono, table.mods td:nth-child(5) .mono { font-size: 7pt; word-break: break-word; }
+table.mods.all td:nth-child(2) { width: 40%; } table.mods.all td:nth-child(3) { width: 4%; } table.mods.all td:nth-child(4) { width: 11%; }
+table.mods.all td:nth-child(5) { width: 18%; } table.mods.all td:nth-child(6) { width: 18%; }
+table.mods.all td:nth-child(5) .mono, table.mods.all td:nth-child(6) .mono { font-size: 7pt; word-break: break-word; }
 .adr .t { font-weight: 700; margin-bottom: 1pt; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
 .small { font-size: 8pt; color: var(--muted); }
@@ -183,6 +186,23 @@ def modules(prefixes: str) -> str:
     return table(["ID", "Requirement", "How Mobius meets it", "Code", "Proof (test)"], rows, cls=["id", None, None, None, None], tclass="mods")
 
 
+def features_all() -> str:
+    """All SRS features grouped by module, with priority and implementation status (the frozen SRS)."""
+    data = json.loads((ROOT / "mobius" / "data" / "srs_traceability.json").read_text(encoding="utf-8"))
+    notes = json.loads((ROOT / "docs" / "src" / "feature-notes.json").read_text(encoding="utf-8"))
+    out, groups = [], {}
+    for f in data["features"]:
+        groups.setdefault(f["module"], []).append(f)
+    for module in sorted(groups, key=lambda m: (m.startswith("E"), m)):
+        rows = [[esc(f["id"]), f"<b>{esc(f['name'])}</b><br><span class='small'>{esc(notes[f['id']]['what'])}</span>", esc(f["priority"]),
+                 "Implemented ✓" if f.get("status") == "implemented" else esc(f.get("status", "")),
+                 f"<span class='mono'>{esc(f['code'])}</span>", f"<span class='mono'>{esc(f['test'])}</span>"] for f in groups[module]]
+        out.append(f"<h2>{esc(module)}</h2>" + table(["ID", "Requirement and how it is met", "Pri.", "Status", "Code", "Proof (test)"], rows,
+                                                      cls=["id", None, None, None, None, None], tclass="mods all"))
+    done = sum(1 for f in data["features"] if f.get("status") == "implemented")
+    return f"<p><b>{done} of {len(data['features'])} features implemented</b> (all P0, P1 and stretch/bonus modules).</p>" + "".join(out)
+
+
 def finops(module: str) -> str:
     fin = sample("finops_three_runs.json")
     loop = sample("purple_loop_summary.json")
@@ -234,6 +254,8 @@ def build(source: Path) -> bool:
     body = text[head.end():]
     simple = {"{{COVER}}": cover(meta), "{{ROSTER}}": roster(), "{{ARCH}}": arch(), "{{TOOLS}}": tools(), "{{OPENQ}}": openq(),
               "{{DEPLOY}}": deploy(), "{{WORK}}": work()}
+    if "{{FEATURES_ALL}}" in body:
+        simple["{{FEATURES_ALL}}"] = features_all()
     for k, v in simple.items():
         body = body.replace(k, v)
     body = re.sub(r"\{\{MODULES:([^}]+)\}\}", lambda m: modules(m.group(1)), body)

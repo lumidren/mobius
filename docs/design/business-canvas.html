@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius: Business Model Canvas</title>
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root { --ink: #0f1424; --muted: #4d5569; --faint: #7d859a; --line: #dfe2ea; --soft: #f6f7fb; --accent: #4f54e0; }
+html, body { margin: 0; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); font-size: 8.2pt; line-height: 1.42; }
+.page { width: 297mm; height: 210mm; padding: 10mm 11mm 8mm; display: flex; flex-direction: column; overflow: hidden; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.top img { height: 26px; }
+.top .meta { text-align: right; font-family: Mono, monospace; font-size: 7.2pt; color: var(--faint); line-height: 1.5; }
+.top .meta b { color: var(--accent); font-weight: 600; }
+h1 { font-size: 18pt; letter-spacing: -.02em; margin: 2px 0 2px; }
+.lede { color: var(--muted); font-size: 9pt; margin: 0 0 8px; }
+.grid { flex: 1; display: grid; gap: 7px; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; grid-template-rows: 1fr 1fr 0.78fr;
+        grid-template-areas: "prob sol uvp adv cust" "prob met uvp ai cust" "cost cost cost rev rev"; min-height: 0; }
+.b { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; overflow: hidden; background: #fff; }
+.b .h { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.b .h .n { font-family: Mono, monospace; font-size: 7pt; color: var(--accent); font-weight: 600; }
+.b .h b { font-size: 9pt; letter-spacing: -.01em; }
+.b ul { margin: 0; padding-left: 12px; } .b li { margin-bottom: 2px; }
+.b p { margin: 0 0 4px; }
+.uvp { background: var(--ink); color: #fff; border-color: var(--ink); }
+.uvp .h b { color: #fff; } .uvp .h .n { color: #a9b0ff; }
+.uvp .big { font-size: 12.5pt; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; margin: 6px 0 8px; }
+.uvp .loop { font-family: Mono, monospace; font-size: 7.4pt; color: #c6cbe0; line-height: 1.7; }
+.uvp .loop b { color: #fff; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; }
+.kv span:nth-child(odd) { color: var(--faint); }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+.plans div { border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; background: var(--soft); }
+.plans b { display: block; font-size: 10.5pt; }
+.foot { margin-top: 6px; display: flex; justify-content: space-between; color: var(--faint); font-size: 7pt; }
+.prob { grid-area: prob; } .sol { grid-area: sol; } .uvp { grid-area: uvp; } .adv { grid-area: adv; } .cust { grid-area: cust; }
+.met { grid-area: met; } .ai { grid-area: ai; } .cost { grid-area: cost; } .rev { grid-area: rev; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><img src="../brand/mobius-lockup.svg" alt="Mobius">
+    <div class="meta"><b>BUSINESS MODEL CANVAS</b><br>Team Mobius · Mustafa Ahmed Gomaa 320230077 · Omar Mohamed Ali 320230069<br>CNC 418 · 411 · 419 · Fall 2026 · Dr. Muhammad Hataba</div></div>
+  <h1>One closed loop for offence, defence and governance</h1>
+  <p class="lede">For regulated mid-size organisations that run separate scanner, SIEM and GRC tools that never share evidence.</p>
+
+  <div class="grid">
+    <div class="b prob"><div class="h"><span class="n">01</span><b>Problem and status quo</b></div>
+      <ul><li>Scanners miss logic flaws and flood teams with unproven findings.</li>
+      <li>Multi-vendor SOCs drown in alerts and cannot see <i>why</i> a model fired.</li>
+      <li>Risk registers go stale the moment something is exploited.</li>
+      <li>Today: three tool families (scanner, SIEM, GRC suite) that do not share evidence, joined by spreadsheets.</li></ul></div>
+
+    <div class="b sol"><div class="h"><span class="n">02</span><b>Solution</b></div>
+      <ul><li><b>Red:</b> autonomous agent that reports only what it can prove.</li>
+      <li><b>Blue:</b> vendor-neutral detection with exact explanations and guarded response.</li>
+      <li><b>GRC:</b> standard-neutral compliance with risk that recalculates itself.</li></ul></div>
+
+    <div class="b uvp"><div class="h"><span class="n">03</span><b>Unique value proposition</b></div>
+      <div class="big">Prove what is exploitable, contain it with alerts a person can check, and update risk and compliance from that evidence — with no re-typing.</div>
+      <div class="loop"><b>GRC</b> says what matters → <b>Red</b> proves it is weak → <b>Blue</b> contains it → <b>GRC</b> recalculates risk → back to the start</div></div>
+
+    <div class="b adv"><div class="h"><span class="n">04</span><b>Unfair advantage</b></div>
+      <p>The closed loop itself: a verified exploit moves a risk score and a budget decision automatically. Point tools cannot copy it without the other two halves.</p>
+      <p>Explainability by construction: every finding has proof, every alert has exact contributions.</p></div>
+
+    <div class="b cust"><div class="h"><span class="n">05</span><b>Customers and users</b></div>
+      <p><b>Buyer:</b> CISO / head of information security at a regulated mid-size organisation — banks, payment providers, insurers, health.</p>
+      <p><b>Daily users:</b> AppSec engineers, SOC analysts, risk and compliance officers, internal audit.</p>
+      <p><b>Region first:</b> Egypt and MENA (PDPL, AML), then GDPR markets.</p></div>
+
+    <div class="b met"><div class="h"><span class="n">06</span><b>Key metrics (measured)</b></div>
+      <div class="kv"><span>Red</span><span>0 unverified findings; chains up to 4 steps</span>
+      <span>Blue</span><span>F1 0.979, precision 0.996; detect in ~1 s</span>
+      <span>GRC</span><span>risk recalculated in the same second; 17/17 BIA valid</span>
+      <span>Platform</span><span>13/13 chaos tests; 8/8 quality gates</span></div></div>
+
+    <div class="b ai"><div class="h"><span class="n">07</span><b>AI governance and trust</b></div>
+      <p>Synthetic data only. Sensitive tasks never leave the machine. A model never decides a finding, a score or an approval. ISO 42001-style registry; signed approvals; tamper-evident audit log.</p></div>
+
+    <div class="b cost"><div class="h"><span class="n">08</span><b>Cost structure (FinOps)</b></div>
+      <div class="kv"><span>AI per closed-loop run</span><span>USD 0.00 on the default local engine · ~4,900 tokens · USD 0.055 if priced on an external frontier model (SRS plan: 0.18 per Red campaign, 0.01 per triage, 0.30 per regulation)</span>
+      <span>Infrastructure</span><span>One small container per subsystem and a SQLite file; no licences, no third-party packages</span>
+      <span>People</span><span>Engineering, a security content analyst for frameworks and rules, customer success for onboarding</span></div></div>
+
+    <div class="b rev"><div class="h"><span class="n">09</span><b>Revenue and pricing</b></div>
+      <p>Annual subscription by monitored assets and enabled modules; enforced in the product (Admin → FinOps and licensing).</p>
+      <div class="plans"><div>Starter<b>USD 18k</b>10 assets · 3 campaigns/day</div><div>Professional<b>USD 60k</b>50 assets · 20 campaigns/day</div><div>Enterprise<b>USD 150k</b>unlimited · all connectors</div></div>
+      <p style="margin-top:4px">Add-ons: extra Red campaigns, external-model tokens, onboarding.</p></div>
+  </div>
+  <div class="foot"><span>All figures measured on the submitted code on 23 December 2026, on a synthetic lab.</span><span>github.com/lumidren/mobius</span></div>
+</div>
+</body>
+</html>

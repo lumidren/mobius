@@ -1,0 +1,71 @@
+{
+  "finding_id": "b632b4c6-9440-46bc-94ec-1622384919d5",
+  "exercise_run_id": "run-20261223-wnimf4",
+  "asset_id": "1a0f6d22-e1d0-573e-9ec9-f04b4a27ea3c",
+  "asset_hostname": "pay-portal",
+  "title": "Privilege escalation by mass assignment of `role`",
+  "description": "The profile update endpoint copies every submitted field onto the user record, including the role.",
+  "vuln_class": "mass_assignment_privesc",
+  "domain": "business_logic",
+  "severity": "high",
+  "cvss": {
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+    "base_score": 8.8
+  },
+  "cwe": "CWE-915",
+  "stride": [
+    "Elevation of Privilege"
+  ],
+  "mitre_attack": [
+    "T1068"
+  ],
+  "mitre_atlas": null,
+  "control_objective": "ACCESS.AUTHORIZATION",
+  "verified": true,
+  "verification": {
+    "method": "server_state_change",
+    "evidence": "Account 'redesc19bc3a' had role 'customer'. After posting an extra \"role\":\"admin\" field to /api/profile its role is 'admin', and /admin now answers HTTP 200.",
+    "verified_utc": "2026-12-23T20:55:37.356Z",
+    "reproducible": true,
+    "confidence": "proven",
+    "details": {
+      "before": "customer",
+      "after": "admin"
+    }
+  },
+  "poc": {
+    "steps": [
+      {
+        "n": 1,
+        "action": "Sign in as an ordinary customer"
+      },
+      {
+        "n": 2,
+        "action": "POST {\"role\":\"admin\"} to the profile update endpoint"
+      },
+      {
+        "n": 3,
+        "action": "Read your profile"
+      }
+    ],
+    "notes": "Reproduce only inside the isolated lab. Requests carry X-Exercise-Run-ID for correlation."
+  },
+  "chain_steps": [],
+  "endpoint": {
+    "method": "POST",
+    "url": "http://127.0.0.1:11040/api/profile",
+    "path": "/api/profile",
+    "param": "role"
+  },
+  "attack_stage": "exploit:logic",
+  "remediation": "Bind request bodies to an explicit allowlist of editable fields; never accept role or owner fields.",
+  "regulatory_exposure": [
+    "PCI-DSS",
+    "ISO27001",
+    "EG-PDPL",
+    "GDPR",
+    "NIST-800-53"
+  ],
+  "discovered_utc": "2026-12-23T20:55:37.356Z"
+}

@@ -1,0 +1,178 @@
+{
+  "incident_id": "fea5baef-6d35-4c73-a6af-cc29bf235f45",
+  "asset": "pay-portal",
+  "asset_tier": 1,
+  "title": "After-action review: Exploit Public-Facing Application from 203.0.113.66",
+  "technique": "T1190",
+  "timeline": [
+    {
+      "event": "First malicious activity",
+      "at": "2026-12-23T20:55:21.000Z"
+    },
+    {
+      "event": "Detected",
+      "at": "2026-12-23T20:55:22.008Z"
+    },
+    {
+      "event": "Contained",
+      "at": "2026-12-23T20:55:40.178Z"
+    },
+    {
+      "event": "Recovered",
+      "at": "2026-12-23T20:55:40.801Z"
+    }
+  ],
+  "kpi_vs_sla": [
+    {
+      "metric": "MTTD",
+      "label": "Mean time to detect",
+      "actual_sec": 1.008,
+      "target_sec": 300,
+      "met": true,
+      "note": "1.0 s against a target of 5 min"
+    },
+    {
+      "metric": "MTTC",
+      "label": "Mean time to contain",
+      "actual_sec": 18.17,
+      "target_sec": 900,
+      "met": true,
+      "note": "18.2 s against a target of 15 min"
+    },
+    {
+      "metric": "MTTR",
+      "label": "Mean time to recover",
+      "actual_sec": 18.793,
+      "target_sec": 3600,
+      "met": true,
+      "note": "18.8 s against a target of 60 min"
+    }
+  ],
+  "sla_met": true,
+  "root_causes": [
+    {
+      "finding": "Debug endpoint discloses secrets",
+      "objective": "APPSEC.SECURE_CONFIGURATION",
+      "cwe": "CWE-215"
+    },
+    {
+      "finding": "Reflected XSS in HTML body",
+      "objective": "APPSEC.OUTPUT_ENCODING",
+      "cwe": "CWE-79"
+    },
+    {
+      "finding": "Reflected XSS inside a JavaScript string",
+      "objective": "APPSEC.OUTPUT_ENCODING",
+      "cwe": "CWE-79"
+    },
+    {
+      "finding": "Reflected XSS in an HTML attribute",
+      "objective": "APPSEC.OUTPUT_ENCODING",
+      "cwe": "CWE-79"
+    },
+    {
+      "finding": "Reflected XSS in HTML body",
+      "objective": "APPSEC.OUTPUT_ENCODING",
+      "cwe": "CWE-79"
+    },
+    {
+      "finding": "SQL injection (boolean-based blind)",
+      "objective": "APPSEC.INPUT_VALIDATION",
+      "cwe": "CWE-89"
+    },
+    {
+      "finding": "SQL injection (time-based blind)",
+      "objective": "APPSEC.INPUT_VALIDATION",
+      "cwe": "CWE-89"
+    },
+    {
+      "finding": "SQL injection (error and UNION based)",
+      "objective": "APPSEC.INPUT_VALIDATION",
+      "cwe": "CWE-89"
+    },
+    {
+      "finding": "SQL injection (boolean-based blind)",
+      "objective": "APPSEC.INPUT_VALIDATION",
+      "cwe": "CWE-89"
+    },
+    {
+      "finding": "Blind server-side request forgery",
+      "objective": "NETWORK.EGRESS_CONTROL",
+      "cwe": "CWE-918"
+    },
+    {
+      "finding": "Server-side request forgery",
+      "objective": "NETWORK.EGRESS_CONTROL",
+      "cwe": "CWE-918"
+    },
+    {
+      "finding": "Open redirect",
+      "objective": "APPSEC.INPUT_VALIDATION",
+      "cwe": "CWE-601"
+    }
+  ],
+  "went_well": [
+    "Detected in 1.0 seconds, inside the Tier 1 target.",
+    "A named correlation rule fired (R-WEB-001), so the alert was specific.",
+    "11 virtual patch(es) were deployed and proven by replaying the Red Team's own exploit."
+  ],
+  "to_improve": [
+    "Containment waited 18 seconds for human approval because the asset is Tier 1.",
+    "9 verified weakness(es) are logic or design flaws that a network filter cannot stop; they need code changes."
+  ],
+  "recommendations": [
+    {
+      "area": "Response",
+      "action": "Pre-approve low-impact actions (blocking an external address) on Tier 1 and 2 assets, keeping human approval for isolation.",
+      "owner": "CISO"
+    },
+    {
+      "area": "Engineering",
+      "action": "Schedule code fixes for: CORS trusts any origin with credentials, Clickjacking on a state-changing page, Client-controlled price accepted at checkout, Horizontal IDOR: any user's order is readable, Missing function-level authorisation on a staff endpoint.",
+      "owner": "Head of Digital Payments"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'ACCESS.AUTHORIZATION': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "ACCESS.AUTHORIZATION"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'ACCESS.SESSION_MANAGEMENT': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "ACCESS.SESSION_MANAGEMENT"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'APPSEC.BUSINESS_LOGIC': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "APPSEC.BUSINESS_LOGIC"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'APPSEC.INPUT_VALIDATION': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "APPSEC.INPUT_VALIDATION"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'APPSEC.OUTPUT_ENCODING': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "APPSEC.OUTPUT_ENCODING"
+    },
+    {
+      "area": "Policy",
+      "action": "Review the control standard for 'APPSEC.SECURE_CONFIGURATION': the exercise proved it can be bypassed on pay-portal.",
+      "owner": "CISO",
+      "objective": "APPSEC.SECURE_CONFIGURATION"
+    }
+  ],
+  "notification_clocks": [],
+  "containment_summary": "contained",
+  "status": "DRAFT",
+  "generated_utc": "2026-12-23T20:56:39.546Z",
+  "narrative": "On pay-portal (Tier 1) the SOC handled 'T1190'. The response met the service-level targets. 5 verified weakness(es) contributed. What went well: Detected in 1.0 seconds, inside the Tier 1 target. A named correlation rule fired (R-WEB-001), so the alert was specific. 11 virtual patch(es) were deployed and proven by replaying the Red Team's own exploit. To improve: Containment waited 18 seconds for human approval because the asset is Tier 1. 9 verified weakness(es) are logic or design flaws that a network filter cannot stop; they need code changes.",
+  "generated_by": "local",
+  "run_id": "run-20261223-wnimf4"
+}

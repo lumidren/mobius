@@ -1,0 +1,86 @@
+{
+  "finding_id": "327c4828-4f03-45ca-8e9f-7824f180ad70",
+  "exercise_run_id": "run-20261223-wnimf4",
+  "asset_id": "1a0f6d22-e1d0-573e-9ec9-f04b4a27ea3c",
+  "asset_hostname": "pay-portal",
+  "title": "Chain: administrator session takeover",
+  "description": "Three medium-rated weaknesses combine into a full administrator account takeover with one click by a member of staff.",
+  "vuln_class": "chain_account_takeover",
+  "domain": "chain",
+  "severity": "critical",
+  "cvss": {
+    "version": "3.1",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+    "base_score": 9.3
+  },
+  "cwe": "CWE-284",
+  "stride": [
+    "Spoofing",
+    "Elevation of Privilege",
+    "Information Disclosure"
+  ],
+  "mitre_attack": [
+    "T1539",
+    "T1550.004"
+  ],
+  "mitre_atlas": null,
+  "control_objective": "ACCESS.SESSION_MANAGEMENT",
+  "verified": true,
+  "verification": {
+    "method": "server_state_change",
+    "evidence": "A staff browser opened the lure, the injected script sent its 'sid' cookie to the OOB listener, and replaying that cookie turned /admin from HTTP 403 (ordinary user) into HTTP 200 with the administration console.",
+    "verified_utc": "2026-12-23T20:55:38.279Z",
+    "reproducible": true,
+    "confidence": "proven",
+    "details": {
+      "callback": "2026-12-23T20:55:38Z",
+      "victim_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)"
+    }
+  },
+  "chain_steps": [
+    {
+      "order": 1,
+      "title": "Reflected XSS",
+      "result": "script runs in /legacy/search via 'q'",
+      "technique": "T1059.007",
+      "finding_ref": "4826adef-4535-40a0-be17-c329d5f4e48c"
+    },
+    {
+      "order": 2,
+      "title": "Cookie without HttpOnly",
+      "result": "document.cookie exposes 'sid'",
+      "technique": "T1539",
+      "finding_ref": "1399019c-397e-4ae3-93c7-a43d40646f01"
+    },
+    {
+      "order": 3,
+      "title": "Victim opens the link",
+      "result": "lure delivered through /support/report; staff browser called back",
+      "technique": "T1204.001",
+      "finding_ref": ""
+    },
+    {
+      "order": 4,
+      "title": "Session replay",
+      "result": "stolen cookie accepted on /admin (HTTP 200)",
+      "technique": "T1550.004",
+      "finding_ref": ""
+    }
+  ],
+  "endpoint": {
+    "method": "GET",
+    "url": "http://127.0.0.1:11040/admin",
+    "path": "/admin",
+    "param": "sid"
+  },
+  "attack_stage": "chain",
+  "remediation": "Fix the injection, set HttpOnly on the session cookie, and bind sessions to the client.",
+  "regulatory_exposure": [
+    "PCI-DSS",
+    "ISO27001",
+    "EG-PDPL",
+    "GDPR",
+    "NIST-800-53"
+  ],
+  "discovered_utc": "2026-12-23T20:55:38.279Z"
+}

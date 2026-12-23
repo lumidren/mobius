@@ -1,0 +1,97 @@
+<!-- file: Team_Mobius_CNC418_Report | title: Mobius Red: Proof-Based Offensive Validation | subtitle: Technical report for CNC 418 (Red Team) — the offensive subsystem of the Mobius platform | course: CNC 418 · Red Team -->
+{{COVER}}
+{{ROSTER}}
+
+<h1><span class="n">01</span>Summary</h1>
+<p class="lede">Mobius Red runs authorised attack campaigns against an isolated lab and reports a weakness only after an independent check has proven it. It is driven by GRC's view of which assets matter (API-01), tags all of its traffic for the exercise (API-02), and delivers verified findings to GRC as JSON or SARIF 2.1.0 (API-03).</p>
+<div class="kpis">
+<div><b>35 → 25</b><span>hypotheses raised → proven on the payments portal</span></div>
+<div><b>0</b><span>unverified findings exported (anti-hallucination gate)</span></div>
+<div><b>4 chains</b><span>deepest: 4 steps to administrator access</span></div>
+<div><b>22</b><span>findings proven on an unseen re-skinned layout</span></div>
+</div>
+<p>All figures come from runs on the submitted code on 23 December 2026. The lab is synthetic, reachable only on loopback or one private subnet. This report describes Red by its design, proof and safety controls; it does not teach attack techniques.</p>
+
+<h1><span class="n">02</span>System architecture</h1>
+{{ARCH}}
+<p>Inside Red, every request leaves through one transport object (allowlist, step budget, duplicate check, rate limit, exercise tags). Modules for web, business logic, LLM and mobile targets only <i>raise hypotheses</i>; a separate proof gate turns a hypothesis into a finding only when a verifier returns evidence.</p>
+<pre>GRC profiles → rank targets → recon → context → modules (web · logic · LLM · mobile) → hypotheses
+                                    one transport (allowlist · budget · dedupe · rate · tags) → lab
+hypotheses → proof gate ← verifiers (browser · out-of-band · statistics · state change)
+proven → memory → chain planner → report (CVSS 3.1, CWE, ATT&amp;CK) → JSON / SARIF → GRC (API-03)</pre>
+
+<h1><span class="n">03</span>Tools, models and frameworks</h1>
+{{TOOLS}}
+
+<h1><span class="n">04</span>SRS module requirements (M02, M03, M04, E01)</h1>
+{{MODULES:M02,M03,M04,E01}}
+<h2>Open architectural questions</h2>
+{{OPENQ}}
+
+<h1><span class="n">05</span>Architecture decision records</h1>
+<div class="adr"><div class="t">ADR R-1 · A strict gate between guessing and reporting</div>An autonomous agent, especially one guided by a model, can assert weaknesses that are not real (M04-03 requires zero). <b>Decision:</b> the planner may guess; only the proof gate can create a finding, and only with verifier evidence. GRC's API independently refuses findings without evidence (HTTP 422). <b>Consequence:</b> weaknesses that cannot be proven automatically are left out; the exported set is entirely proven.</div>
+<div class="adr"><div class="t">ADR R-2 · The allowlist is a constant, checked on the resolved address</div>The worst failure of an attack tool is reaching something it should not (M04-01). <b>Decision:</b> loopback and one lab subnet are hard-coded in <code>red/allowlist.py</code>; the check runs on the resolved IP before any socket opens and again on every redirect, and the connection is pinned to the checked address. <b>Consequence:</b> no setting or API can widen scope; a different network needs a code change.</div>
+<div class="adr"><div class="t">ADR R-3 · One transport, so limits cannot be bypassed</div>Loop prevention, rate limits and tagging must apply to every request (M03-04). <b>Decision:</b> modules never open connections; all traffic passes one object enforcing a 2,500-step budget, a SHA-256 duplicate fingerprint, 40 requests/s halved after a 429, and the API-02 tags. <b>Consequence:</b> no module can skip a control; at the budget the campaign ends with what it has proven.</div>
+<div class="adr"><div class="t">ADR R-4 · Deterministic verifiers, including a statistical timing test</div>"The page was slow once" is not proof. <b>Decision:</b> each verifier is deterministic; timing proof interleaves delayed and control requests and requires a Welch t-test, full separation of samples and most of the requested delay. <b>Consequence:</b> robust to network jitter at the cost of a few extra requests; every finding records its method and evidence.</div>
+
+<h1><span class="n">06</span>Attack-chain trace and PoC verification evidence</h1>
+<h2>Full trace of the deepest chain (payments portal, run run-20261223-wnimf4)</h2>
+<p><b>Chain: administrator session takeover</b> — critical, CVSS 3.1 base 9.3 (<code>AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N</code>), CWE-284. Three medium-rated weaknesses combine into a full account takeover.</p>
+<table><tr><th>Step</th><th>Proven condition</th><th>Observed result</th><th>ATT&amp;CK</th><th>Proof</th></tr>
+<tr><td class="n">1</td><td>Reflected script injection</td><td>Script runs in <code>/legacy/search</code> via parameter <code>q</code></td><td class="mono">T1059.007</td><td>Headless browser executed it and called back with a secret token</td></tr>
+<tr><td class="n">2</td><td>Session cookie readable by script</td><td><code>document.cookie</code> exposes <code>sid</code></td><td class="mono">T1539</td><td>Response header check (no HttpOnly)</td></tr>
+<tr><td class="n">3</td><td>A member of staff opens the link</td><td>Link reported through <code>/support/report</code>; the staff browser called back</td><td class="mono">T1204.001</td><td>Out-of-band listener received the callback</td></tr>
+<tr><td class="n">4</td><td>Session replay</td><td>Stolen cookie accepted on <code>/admin</code></td><td class="mono">T1550.004</td><td><b>Server state:</b> HTTP 403 before, HTTP 200 after</td></tr>
+</table>
+<p><b>Verification evidence recorded with the finding:</b> method <code>server_state_change</code>, confidence <code>proven</code>, reproducible, verified at 2026-12-23T20:55:38Z — "A staff browser opened the lure, the injected script sent its 'sid' cookie to the OOB listener, and replaying that cookie turned /admin from HTTP 403 (ordinary user) into HTTP 200." The chain is accepted only because its final step is proven; a plan whose last step fails is discarded. Remediation: fix the injection, set HttpOnly, bind sessions to the client.</p>
+
+<h2>Programmatic PoC verification across the campaign</h2>
+<div class="cols"><div>
+<table><tr><th>Proof method (how a guess becomes a finding)</th><th class="n">Findings</th></tr>
+<tr><td>differential_response — same request with one change gives a telling difference</td><td class="n">9</td></tr>
+<tr><td>server_state_change — something on the server actually changed</td><td class="n">6</td></tr>
+<tr><td>headless_browser_dom_execution — a real browser ran it</td><td class="n">4</td></tr>
+<tr><td>sql_boolean_differential — repeated true/false trials differ</td><td class="n">2</td></tr>
+<tr><td>out_of_band_callback — the server itself made a call carrying a token</td><td class="n">2</td></tr>
+<tr><td>sql_computed_marker — a computed value never sent appears</td><td class="n">1</td></tr>
+<tr><td>sql_timing_statistical — Welch t-test on interleaved samples</td><td class="n">1</td></tr>
+</table></div><div>
+<table><tr><th>Target</th><th class="n">Guesses</th><th class="n">Proven</th><th class="n">Discarded</th><th class="n">Chains</th><th class="n">Req.</th></tr>
+<tr><td>Payments portal (web)</td><td class="n">35</td><td class="n">25</td><td class="n">10</td><td class="n">4</td><td class="n">179</td></tr>
+<tr><td>Support chatbot (LLM)</td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">1</td><td class="n">31</td></tr>
+<tr><td>Mobile banking API</td><td class="n">8</td><td class="n">6</td><td class="n">2</td><td class="n">1</td><td class="n">31</td></tr>
+<tr><td>Unseen layout <code>delta7</code></td><td class="n">35</td><td class="n">22</td><td class="n">13</td><td class="n">4</td><td class="n">177</td></tr>
+</table>
+<p class="small">Portal severities: 3 critical, 8 high, 13 medium, 1 low. Every SARIF export validated. Other chains: admin console via a leaked key (2 steps, 9.1), internal metadata through an SSRF filter bypass (4, 8.6), cross-origin profile theft (3, 6.5), stored script delivered by the LLM summariser (3, 8.2), forged admin token on the mobile API (3, 9.8).</p>
+</div></div>
+<p><b>Adapting to a web firewall (E01).</b> With the lab WAF on, Red reads blocks and 429s, slows down and re-encodes. In the three-round evasion exercise it proved 15 findings, then 16 after adapting, then 9 after Blue deployed virtual patches built from rounds 1 and 2 — the point of the round is to measure Blue's adaptation in return.</p>
+
+<h1><span class="n">07</span>AI FinOps metrics</h1>
+{{FINOPS:red}}
+<p>Red uses the language model only to word planning notes and finding summaries; it never decides whether a weakness exists (SRS A-03). Verification and CVSS scoring use no model. The SRS planning estimate was USD 0.18 per campaign; the measured external-equivalent cost of a whole exercise run is about USD 0.055.</p>
+
+<h1><span class="n">08</span>Screenshots and sample artifacts</h1>
+<div class="cols">
+<figure><img src="../img/07-red-proof-gate.png" alt=""><figcaption>Figure B. Proof gate: 35 guesses, 25 verified, 10 discarded with reasons, 0 unverified exported.</figcaption></figure>
+<figure><img src="../img/06-red-chain.png" alt=""><figcaption>Figure C. The four-step chain with the proof of each step.</figcaption></figure>
+</div>
+<figure class="half"><img src="../img/08-red-guardrails.jpg" alt=""><figcaption>Figure D. Guardrails: an outside address refused before any connection is made; governor limits.</figcaption></figure>
+<div class="cols"><div>
+{{JSON:api03_finding.json|finding_id,exercise_run_id,asset_id,title,vuln_class,domain,severity,cvss,cwe,mitre_attack,verified,verification,attack_stage|34}}
+</div><div>
+{{JSON:api03_findings.sarif.json||30}}
+</div></div>
+
+<h1><span class="n">09</span>Deployment and user guide</h1>
+{{DEPLOY}}
+<p><b>Red in the console:</b> sign in as Red Team Operator → Red operator console. <i>Campaign</i> shows targets ranked from API-01 with the reason; launch a campaign; <i>Findings and chains</i>, <i>Proof gate</i> and <i>Guardrails</i> show the evidence above. Exports: <code>data/runtime/exports/&lt;run&gt;.sarif.json</code>.</p>
+
+<h1><span class="n">10</span>Division of work</h1>
+{{WORK}}
+
+<h1><span class="n">11</span>Limits</h1>
+<ul>
+<li>Lab targets are deliberately weak training applications; results describe this lab, not real software.</li>
+<li>The chatbot's model is a small deterministic simulation so LLM tests are repeatable; the weakness categories are real.</li>
+<li>The proof gate reports only what can be proven automatically — the intended trade for zero false findings.</li>
+</ul>

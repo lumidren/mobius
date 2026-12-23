@@ -1,0 +1,12 @@
+{
+  "threshold": 0.5,
+  "tp": 228,
+  "tn": 195,
+  "fp": 1,
+  "fn": 9,
+  "precision": 0.9956,
+  "recall": 0.962,
+  "f1": 0.9785,
+  "accuracy": 0.9769,
+  "false_alarm_rate": 0.0051
+}

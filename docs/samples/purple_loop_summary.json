@@ -1,0 +1,52 @@
+{
+  "run_id": "run-20261223-wnimf4",
+  "target": "pay-portal",
+  "started_by": "admin",
+  "finished_utc": "2026-12-23T20:55:40.844Z",
+  "red": {
+    "verified": 25,
+    "discarded": 10,
+    "chains": 4,
+    "max_chain_depth": 4,
+    "requests": 179
+  },
+  "blue": {
+    "incidents": 3,
+    "kpis": {
+      "incidents": 3,
+      "mttd_sec": 18.81,
+      "mttc_sec": 6.07,
+      "mttr_sec": 6.76,
+      "by_status": {
+        "auto_contained": 2,
+        "contained": 1
+      },
+      "by_source": {
+        "hybrid": 3
+      }
+    },
+    "patches_validated": 11,
+    "not_patchable": 9,
+    "attacker_after_containment": "blocked by firewall:fw-edge01"
+  },
+  "grc": {
+    "mean_inherent": [
+      40.1,
+      49.4,
+      50.1
+    ],
+    "mean_residual": [
+      21.7,
+      34.6,
+      21.5
+    ],
+    "residual_ale_usd": [
+      3256045,
+      12385795,
+      5836985
+    ],
+    "aars": 3,
+    "pending_signoffs": 0
+  },
+  "timeline_entries": 106
+}

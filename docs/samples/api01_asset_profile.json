@@ -1,0 +1,37 @@
+{
+  "asset_id": "1a0f6d22-e1d0-573e-9ec9-f04b4a27ea3c",
+  "hostname": "pay-portal",
+  "display_name": "Customer Payments Portal",
+  "ip_or_url": "http://127.0.0.1:11040",
+  "ip": "10.20.10.11",
+  "asset_type": "web_app",
+  "criticality_tier": 1,
+  "mtd_minutes": 240,
+  "rto_minutes": 120,
+  "wrt_minutes": 60,
+  "rpo_minutes": 15,
+  "applicable_standards": [
+    "PCI-DSS",
+    "ISO27001",
+    "EG-PDPL",
+    "GDPR",
+    "NIST-800-53"
+  ],
+  "business_owner": "Head of Digital Payments",
+  "business_service": "Online card payments",
+  "data_classes": [
+    "cardholder data",
+    "personal data"
+  ],
+  "depends_on": [
+    "5448f752-53b3-5b72-90ce-217a3052efc3",
+    "dd229d51-df85-5e21-9d2e-b097e739e02a",
+    "03deb1c1-ee88-582d-98f4-5253635be045",
+    "53eaa1bc-29fa-5fc9-a948-b74013a72bb4",
+    "11140403-7e1b-5b52-8001-6aa18627ae90"
+  ],
+  "protected_infrastructure": false,
+  "in_red_scope": true,
+  "synthetic": true,
+  "updated_utc": "2026-12-23T20:55:12.510Z"
+}

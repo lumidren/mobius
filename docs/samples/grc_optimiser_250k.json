@@ -1,0 +1,319 @@
+{
+  "budget_usd": 250000,
+  "method": "exact branch and bound over include/exclude decisions",
+  "selected": [
+    {
+      "safeguard_id": "SG-04",
+      "name": "Session hardening: HttpOnly/SameSite cookies, token rotation",
+      "annual_cost_usd": 9000,
+      "standalone_reduction_usd": 232407,
+      "addresses": [
+        "ACCESS.SESSION_MANAGEMENT"
+      ]
+    },
+    {
+      "safeguard_id": "SG-07",
+      "name": "Configuration compliance scanning and debug-endpoint removal",
+      "annual_cost_usd": 12000,
+      "standalone_reduction_usd": 224568,
+      "addresses": [
+        "APPSEC.SECURE_CONFIGURATION"
+      ]
+    },
+    {
+      "safeguard_id": "SG-05",
+      "name": "Egress proxy with destination allowlist for servers",
+      "annual_cost_usd": 18000,
+      "standalone_reduction_usd": 151488,
+      "addresses": [
+        "NETWORK.EGRESS_CONTROL"
+      ]
+    },
+    {
+      "safeguard_id": "SG-06",
+      "name": "Secrets vault and automated key rotation",
+      "annual_cost_usd": 24000,
+      "standalone_reduction_usd": 199248,
+      "addresses": [
+        "APPSEC.SECURE_CONFIGURATION",
+        "CRYPTO.KEY_MANAGEMENT"
+      ]
+    },
+    {
+      "safeguard_id": "SG-02",
+      "name": "Secure coding training and static analysis in CI",
+      "annual_cost_usd": 28000,
+      "standalone_reduction_usd": 178657,
+      "addresses": [
+        "ACCESS.AUTHORIZATION",
+        "APPSEC.BUSINESS_LOGIC",
+        "APPSEC.INPUT_VALIDATION",
+        "APPSEC.OUTPUT_ENCODING"
+      ]
+    },
+    {
+      "safeguard_id": "SG-03",
+      "name": "Central authorisation service with object-level checks",
+      "annual_cost_usd": 55000,
+      "standalone_reduction_usd": 328868,
+      "addresses": [
+        "ACCESS.AUTHORIZATION",
+        "APPSEC.BUSINESS_LOGIC"
+      ]
+    },
+    {
+      "safeguard_id": "SG-01",
+      "name": "Managed web application firewall with virtual patching",
+      "annual_cost_usd": 42000,
+      "standalone_reduction_usd": 225168,
+      "addresses": [
+        "APPSEC.INPUT_VALIDATION",
+        "APPSEC.OUTPUT_ENCODING",
+        "APPSEC.SECURE_CONFIGURATION",
+        "NETWORK.EGRESS_CONTROL"
+      ]
+    },
+    {
+      "safeguard_id": "SG-11",
+      "name": "Threat modelling programme for product teams",
+      "annual_cost_usd": 16000,
+      "standalone_reduction_usd": 78624,
+      "addresses": [
+        "APPSEC.BUSINESS_LOGIC"
+      ]
+    },
+    {
+      "safeguard_id": "SG-12",
+      "name": "Database encryption for all personal data",
+      "annual_cost_usd": 38000,
+      "standalone_reduction_usd": 154375,
+      "addresses": [
+        "CRYPTO.DATA_PROTECTION"
+      ]
+    }
+  ],
+  "not_selected": [
+    {
+      "safeguard_id": "SG-08",
+      "name": "LLM gateway: input/output filtering and tool-call limits",
+      "annual_cost_usd": 30000,
+      "standalone_reduction_usd": 14845,
+      "reason": "a different combination removes more risk for the money"
+    },
+    {
+      "safeguard_id": "SG-09",
+      "name": "Quarterly penetration testing and bug bounty",
+      "annual_cost_usd": 60000,
+      "standalone_reduction_usd": 107214,
+      "reason": "a different combination removes more risk for the money"
+    },
+    {
+      "safeguard_id": "SG-10",
+      "name": "24x7 managed detection and response retainer",
+      "annual_cost_usd": 85000,
+      "standalone_reduction_usd": 27166,
+      "reason": "a different combination removes more risk for the money"
+    },
+    {
+      "safeguard_id": "SG-13",
+      "name": "Hot standby for the core ledger database",
+      "annual_cost_usd": 110000,
+      "standalone_reduction_usd": 241570,
+      "reason": "a different combination removes more risk for the money"
+    },
+    {
+      "safeguard_id": "SG-14",
+      "name": "Phishing-resistant multi-factor authentication for all staff",
+      "annual_cost_usd": 34000,
+      "standalone_reduction_usd": 52686,
+      "reason": "a different combination removes more risk for the money"
+    }
+  ],
+  "total_cost_usd": 242000,
+  "unspent_usd": 8000,
+  "ale_before_usd": 2479013,
+  "ale_after_usd": 1029624,
+  "risk_reduction_usd": 1449389,
+  "risk_reduction_percent": 58.5,
+  "rosi": 4.99,
+  "rosi_formula": "(annual risk reduction - annual cost) / annual cost",
+  "per_risk": [
+    {
+      "risk_id": "RSK-619EE244",
+      "title": "Session theft or fixation leads to account takeover",
+      "asset": "pay-portal",
+      "ale_before_usd": 332010,
+      "ale_after_usd": 99603,
+      "reduction_usd": 232407,
+      "safeguards": [
+        "SG-04"
+      ]
+    },
+    {
+      "risk_id": "RSK-2657223A",
+      "title": "Broken access control exposes other customers' data",
+      "asset": "pay-portal",
+      "ale_before_usd": 314370,
+      "ale_after_usd": 88024,
+      "reduction_usd": 226346,
+      "safeguards": [
+        "SG-02",
+        "SG-03"
+      ]
+    },
+    {
+      "risk_id": "RSK-CF40F293",
+      "title": "Misconfiguration exposes secrets or debug functions",
+      "asset": "pay-portal",
+      "ale_before_usd": 276780,
+      "ale_after_usd": 57570,
+      "reduction_usd": 219210,
+      "safeguards": [
+        "SG-07",
+        "SG-06",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-B13D756B",
+      "title": "Server-side request forgery reaches internal services",
+      "asset": "pay-portal",
+      "ale_before_usd": 251580,
+      "ale_after_usd": 65411,
+      "reduction_usd": 186169,
+      "safeguards": [
+        "SG-05",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-A6843FB6",
+      "title": "Bulk disclosure of customer and card data",
+      "asset": "db01",
+      "ale_before_usd": 237500,
+      "ale_after_usd": 83125,
+      "reduction_usd": 154375,
+      "safeguards": [
+        "SG-12"
+      ]
+    },
+    {
+      "risk_id": "RSK-92F81ADC",
+      "title": "Business-logic abuse causes payment fraud",
+      "asset": "pay-portal",
+      "ale_before_usd": 174720,
+      "ale_after_usd": 46847,
+      "reduction_usd": 127873,
+      "safeguards": [
+        "SG-02",
+        "SG-03",
+        "SG-11"
+      ]
+    },
+    {
+      "risk_id": "RSK-9A6D4167",
+      "title": "Exposed management endpoints leak configuration",
+      "asset": "mobile-api",
+      "ale_before_usd": 97500,
+      "ale_after_usd": 20280,
+      "reduction_usd": 77220,
+      "safeguards": [
+        "SG-07",
+        "SG-06",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-8DFCE213",
+      "title": "API authorisation bypass exposes other users' accounts",
+      "asset": "mobile-api",
+      "ale_before_usd": 97500,
+      "ale_after_usd": 27300,
+      "reduction_usd": 70200,
+      "safeguards": [
+        "SG-02",
+        "SG-03"
+      ]
+    },
+    {
+      "risk_id": "RSK-06685741",
+      "title": "Forged access tokens grant administrator rights",
+      "asset": "mobile-api",
+      "ale_before_usd": 97500,
+      "ale_after_usd": 29250,
+      "reduction_usd": 68250,
+      "safeguards": [
+        "SG-06"
+      ]
+    },
+    {
+      "risk_id": "RSK-005C3961",
+      "title": "Injection attack on the public web application",
+      "asset": "pay-portal",
+      "ale_before_usd": 69930,
+      "ale_after_usd": 17308,
+      "reduction_usd": 52622,
+      "safeguards": [
+        "SG-02",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-DDD2A411",
+      "title": "Script injection into customers' browsers",
+      "asset": "pay-portal",
+      "ale_before_usd": 34965,
+      "ale_after_usd": 9615,
+      "reduction_usd": 25350,
+      "safeguards": [
+        "SG-02",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-EA25DAED",
+      "title": "Unsafe handling of model output runs script in customers' browsers",
+      "asset": "aya-chatbot",
+      "ale_before_usd": 12000,
+      "ale_after_usd": 3300,
+      "reduction_usd": 8700,
+      "safeguards": [
+        "SG-02",
+        "SG-01"
+      ]
+    },
+    {
+      "risk_id": "RSK-4ACBC594",
+      "title": "Traffic interception on the office network (ARP spoofing)",
+      "asset": "sw-access01",
+      "ale_before_usd": 900,
+      "ale_after_usd": 234,
+      "reduction_usd": 666,
+      "safeguards": [
+        "SG-05",
+        "SG-01"
+      ]
+    }
+  ],
+  "search": {
+    "safeguards_considered": 14,
+    "nodes_explored": 635,
+    "all_combinations": 16384
+  },
+  "greedy_baseline": {
+    "selected": [
+      "SG-04",
+      "SG-07",
+      "SG-05",
+      "SG-02",
+      "SG-06",
+      "SG-03",
+      "SG-12",
+      "SG-11",
+      "SG-01"
+    ],
+    "risk_reduction_usd": 1449389,
+    "cost_usd": 242000,
+    "exact_beats_greedy_by_usd": 0
+  }
+}

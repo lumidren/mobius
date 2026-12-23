@@ -261,3 +261,34 @@ class TestLlm(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOpenApi(unittest.TestCase):
+    """docs/openapi.json must describe routes that exist and point at the schemas the API validates with."""
+
+    def test_spec_matches_the_routes_and_schemas(self):
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        spec = json.loads((root / "docs" / "openapi.json").read_text(encoding="utf-8"))
+        self.assertTrue(spec["openapi"].startswith("3.0"))
+        registered = {(r.method, r.template) for r in app.router.routes}
+        for path, ops in spec["paths"].items():
+            for method in ops:
+                self.assertIn((method.upper(), path), registered, f"{method.upper()} {path} is in openapi.json but not served")
+        refs = set()
+
+        def walk(node):
+            if isinstance(node, dict):
+                ref = node.get("$ref")
+                if isinstance(ref, str) and not ref.startswith("#"):
+                    refs.add(ref)
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+        walk(spec)
+        self.assertEqual(len(refs), 3)
+        for ref in refs:
+            self.assertTrue((root / "docs" / ref).resolve().exists(), ref)

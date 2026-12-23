@@ -1,0 +1,127 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mobius cross-course contracts (API-01 to API-04)",
+    "version": "1.0.0",
+    "description": "The frozen contracts between GRC (CNC 419), Red (CNC 418) and Blue (CNC 411). Request and response bodies are the JSON Schemas in mobius/core/schemas, referenced here unchanged. All timestamps are UTC ISO-8601 with a trailing Z; all ids are UUIDs except the exercise run id (run-YYYYMMDD-xxxxxx). A body that fails its schema is rejected with HTTP 422 and nothing is stored. Writes are idempotent: the same Idempotency-Key with the same body returns 200 and is not processed again; the same key with a different body returns 409."
+  },
+  "servers": [
+    {"url": "http://127.0.0.1:8418", "description": "All-in-one (py mobius.py)"},
+    {"url": "http://127.0.0.1:8419", "description": "GRC service (docker-compose.yml)"}
+  ],
+  "security": [{"bearer": []}],
+  "tags": [
+    {"name": "API-01", "description": "GRC publishes asset criticality to Red and Blue"},
+    {"name": "API-02", "description": "Red tags every lab request; the lab writes the tags into the logs Blue ingests"},
+    {"name": "API-03", "description": "Red delivers verified findings to GRC"},
+    {"name": "API-04", "description": "Blue delivers incidents with KPIs to GRC"}
+  ],
+  "paths": {
+    "/api/v1/assets/profile": {
+      "get": {
+        "tags": ["API-01"],
+        "summary": "Machine-readable asset criticality profiles",
+        "parameters": [
+          {"name": "asset_id", "in": "query", "required": false, "schema": {"type": "string", "format": "uuid"}},
+          {"name": "hostname", "in": "query", "required": false, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Profiles",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["schema", "generated_utc", "count", "assets"],
+              "properties": {
+                "schema": {"type": "string", "example": "mobius/asset_profile/v1"},
+                "generated_utc": {"type": "string", "format": "date-time"},
+                "count": {"type": "integer"},
+                "assets": {"type": "array", "items": {"$ref": "../mobius/core/schemas/asset_profile.schema.json"}}
+              }
+            }}}
+          },
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "404": {"description": "No asset matches the filter"}
+        }
+      }
+    },
+    "/api/v1/findings": {
+      "post": {
+        "tags": ["API-03"],
+        "summary": "Deliver verified findings (JSON or SARIF 2.1.0)",
+        "description": "Accepts one finding, a list of findings, or a SARIF 2.1.0 document. Findings without verification evidence are refused (anti-hallucination at the API boundary). Each accepted finding raises inherent risk in the GRC register.",
+        "parameters": [
+          {"$ref": "#/components/parameters/IdempotencyKey"},
+          {"$ref": "#/components/parameters/ExerciseRunId"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"oneOf": [
+            {"$ref": "../mobius/core/schemas/finding.schema.json"},
+            {"type": "array", "items": {"$ref": "../mobius/core/schemas/finding.schema.json"}},
+            {"type": "object", "description": "SARIF 2.1.0 log; each result must carry a location and properties.verified = true", "required": ["version", "runs"], "properties": {"version": {"type": "string", "enum": ["2.1.0"]}, "runs": {"type": "array"}}}
+          ]}}}
+        },
+        "responses": {
+          "201": {"$ref": "#/components/responses/Accepted"},
+          "200": {"description": "Every item was a duplicate already processed"},
+          "409": {"description": "Same finding_id with different content"},
+          "422": {"$ref": "#/components/responses/Invalid"}
+        }
+      },
+      "get": {
+        "tags": ["API-03"],
+        "summary": "Read stored findings (Blue uses this for correlation and virtual patching)",
+        "parameters": [{"name": "run_id", "in": "query", "required": false, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Findings", "content": {"application/json": {"schema": {"type": "object", "properties": {"count": {"type": "integer"}, "findings": {"type": "array", "items": {"$ref": "../mobius/core/schemas/finding.schema.json"}}}}}}}}
+      }
+    },
+    "/api/v1/incidents": {
+      "post": {
+        "tags": ["API-04"],
+        "summary": "Deliver an incident update with MTTD/MTTC/MTTR",
+        "description": "Updates carry a sequence number. A late update with a lower sequence is accepted but does not overwrite newer state. Each incident recalculates residual risk and drafts an after-action review.",
+        "parameters": [
+          {"$ref": "#/components/parameters/IdempotencyKey"},
+          {"$ref": "#/components/parameters/ExerciseRunId"}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "../mobius/core/schemas/incident.schema.json"}}}},
+        "responses": {
+          "201": {"$ref": "#/components/responses/Accepted"},
+          "200": {"description": "Duplicate update ignored"},
+          "422": {"$ref": "#/components/responses/Invalid"}
+        }
+      },
+      "get": {
+        "tags": ["API-04"],
+        "summary": "Read stored incidents",
+        "parameters": [{"name": "run_id", "in": "query", "required": false, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "Incidents", "content": {"application/json": {"schema": {"type": "object", "properties": {"count": {"type": "integer"}, "incidents": {"type": "array", "items": {"$ref": "../mobius/core/schemas/incident.schema.json"}}}}}}}}
+      }
+    },
+    "/api/v1/telemetry/raw": {
+      "post": {
+        "tags": ["API-02"],
+        "summary": "Lab log shipper delivers raw vendor log lines to Blue",
+        "description": "Lines keep their original vendor format (FortiGate, Cisco, Windows, Linux, nginx). The X-Exercise-Run-ID and X-Attack-Stage values that Red sent appear inside the lines as labels; Blue stores them for correlation and strips them before feature extraction (DEP-02).",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {
+          "type": "object", "required": ["batches"],
+          "properties": {"batches": {"type": "array", "items": {"type": "object", "required": ["source_type", "lines"],
+            "properties": {"source_type": {"type": "string", "enum": ["fortigate", "cisco", "windows", "linux", "nginx"]}, "lines": {"type": "array", "items": {"type": "string"}}}}}}
+        }}}},
+        "responses": {"200": {"description": "Stored, duplicates ignored, incidents raised"}, "422": {"$ref": "#/components/responses/Invalid"}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer", "description": "HMAC-SHA256 signed token from the shared sign-on (users) or a service token (peers)"}},
+    "parameters": {
+      "IdempotencyKey": {"name": "Idempotency-Key", "in": "header", "required": false, "schema": {"type": "string"}, "description": "finding_id, or incident_id:sequence"},
+      "ExerciseRunId": {"name": "X-Exercise-Run-ID", "in": "header", "required": false, "schema": {"type": "string", "pattern": "^run-\\d{8}-[a-z0-9]{6}$"}, "description": "API-02 correlation tag. Red also sends X-Attack-Stage on every lab request."}
+    },
+    "responses": {
+      "Accepted": {"description": "Processed", "content": {"application/json": {"schema": {"type": "object", "properties": {"accepted": {"type": "integer"}, "duplicates": {"type": "integer"}, "results": {"type": "array", "items": {"type": "object"}}}}}}},
+      "Invalid": {"description": "Malformed JSON or schema violation; nothing stored", "content": {"application/json": {"schema": {"type": "object", "properties": {"error": {"type": "string"}, "details": {"type": "array", "items": {"type": "string"}}}}}}},
+      "Unauthorized": {"description": "Missing or invalid token"}
+    }
+  }
+}

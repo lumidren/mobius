@@ -130,6 +130,9 @@ Plain-language PDFs are in [`docs/pdf`](docs/pdf):
 
 | File | For |
 |---|---|
+| `Team_Mobius_SRS_Final` | The final frozen SRS: all 59 features with how each is met, code and test; assumptions; contracts; open questions |
+| `Team_Mobius_Business_Model_Canvas` | The one-page business model canvas (source `docs/design/business-canvas.html`) |
+| `Team_Mobius_Integration_Appendix` | Bonus evidence: end-to-end data flow with the real trace, 13 chaos tests, the evasion round logs, quality gates |
 | `Mobius-0-Start-Here` | Read first: what the course asks from us (gates, grading, status, what is left), then the project in eight short steps |
 | `Mobius-0b-Hand-In-Checklist` | Every deliverable the SRS asks for and its status, on one page (source: `docs/design/hand-in-checklist.html`, build with `py tools/html2pdf.py`) |
 | `Mobius-1-Platform-Guide` | What Mobius is, how to run it, and a click-by-click ten-minute demo script |

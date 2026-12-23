@@ -1,0 +1,71 @@
+{
+  "gates": [
+    {
+      "gate": "Citation validity",
+      "value": "1/1",
+      "threshold": "100% of answers cite clauses that exist",
+      "passed": true,
+      "measured_by": "every RAG answer is logged with its citation ids; each id is checked against the knowledge base"
+    },
+    {
+      "gate": "PoC precision (no hallucinated findings)",
+      "value": "66/66",
+      "threshold": "100% of stored findings carry deterministic proof",
+      "passed": true,
+      "measured_by": "the API rejects unverified findings; stored findings are re-checked here"
+    },
+    {
+      "gate": "PoC reproducibility",
+      "value": "12/12",
+      "threshold": ">= 90% of replayed PoCs reproduce before patching",
+      "passed": true,
+      "measured_by": "Blue replays each Red PoC before deploying its virtual patch"
+    },
+    {
+      "gate": "XAI completeness",
+      "value": "3/3",
+      "threshold": "100% of alerts have features, evidence and reasoning",
+      "passed": true,
+      "measured_by": "each incident is checked for contributing features, evidence event ids and a written rationale"
+    },
+    {
+      "gate": "Detector F1 on the held-out test set",
+      "value": 0.9785,
+      "threshold": ">= 0.90",
+      "passed": true,
+      "measured_by": "labelled mixed-OS test set, never used in training"
+    },
+    {
+      "gate": "SARIF 2.1.0 validity of the latest campaign",
+      "value": true,
+      "threshold": "valid",
+      "passed": true,
+      "measured_by": "structural validation of the exported document"
+    },
+    {
+      "gate": "Contract conformance of stored records",
+      "value": "0 violation(s)",
+      "threshold": "0 violations",
+      "passed": true,
+      "measured_by": "every stored finding and incident re-validated against the frozen schema"
+    },
+    {
+      "gate": "AI provider fallback",
+      "value": "1 fallback(s), 1 queued",
+      "threshold": "no call may fail without a local answer",
+      "passed": true,
+      "measured_by": "the router always returns the deterministic local answer when a provider errors or times out"
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "release_ready": true,
+  "checked_utc": "2026-12-23T21:15:47.318Z",
+  "ai_health": {
+    "provider_setting": "local",
+    "calls": 66,
+    "fallbacks": 1,
+    "queued_retries": 1,
+    "chaos_external_timeout": false
+  }
+}

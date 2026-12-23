@@ -1,0 +1,136 @@
+{
+  "evasion_id": "run-20261223-z4imc4",
+  "target": "pay-portal",
+  "rounds": [
+    {
+      "round": 1,
+      "title": "Round 1: plain attack against a signature WAF",
+      "run_id": "run-20261223-n5c5k9",
+      "attacker_ip": "198.18.0.11",
+      "profile": {},
+      "red": {
+        "verified": 16,
+        "chains": 1,
+        "requests": 165,
+        "waf_blocks": 26,
+        "rate_limited": 5,
+        "adaptations": 18,
+        "backoff_seconds": 5.0,
+        "adaptation_log": [
+          "429 received: waiting 1.0s and slowing to 20 req/s",
+          "429 received: waiting 1.0s and slowing to 13 req/s",
+          "429 received: waiting 1.0s and slowing to 8 req/s",
+          "[pay-portal] adapting: GET /search q: waf:WAF-941100 blocked the payload; rewriting it (evasion level 1)",
+          "[pay-portal] adapting: GET /search q: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /search q: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-941180 blocked the payload; rewriting it (evasion level 1)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-941180 blocked the payload; rewriting it (evasion level 1)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)"
+        ]
+      },
+      "blue": {
+        "detected": true,
+        "technique": "T1190",
+        "source": "hybrid",
+        "confidence": 1.0,
+        "mttd_sec": 0.985,
+        "mttc_sec": 45.268,
+        "containment": "contained",
+        "explanation": "1 request(s) carrying injection patterns and 3 WAF block(s) from one source within 60 seconds",
+        "uncertain": false
+      }
+    },
+    {
+      "round": 2,
+      "title": "Round 2: Red mutates (slower, encoded payloads) to evade the signatures",
+      "run_id": "run-20261223-z0hp17",
+      "attacker_ip": "198.18.0.22",
+      "profile": {
+        "min_evasion": 1,
+        "max_rps": 8
+      },
+      "red": {
+        "verified": 16,
+        "chains": 1,
+        "requests": 162,
+        "waf_blocks": 15,
+        "rate_limited": 0,
+        "adaptations": 6,
+        "backoff_seconds": 0.0,
+        "adaptation_log": [
+          "[pay-portal] adapting: GET /search q: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /search q: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)"
+        ]
+      },
+      "blue": {
+        "detected": true,
+        "technique": "T1190",
+        "source": "hybrid",
+        "confidence": 0.9999,
+        "mttd_sec": 1.089,
+        "mttc_sec": 45.051,
+        "containment": "contained",
+        "explanation": "5 request(s) carrying injection patterns and 2 WAF block(s) from one source within 60 seconds",
+        "uncertain": false,
+        "adaptation": "deployed virtual patches for the findings of rounds 1 and 2: 12 validated by PoC replay"
+      }
+    },
+    {
+      "round": 3,
+      "title": "Round 3: Red repeats the evasive attack after Blue adapted with virtual patches",
+      "run_id": "run-20261223-v7ng99",
+      "attacker_ip": "198.18.0.33",
+      "profile": {
+        "min_evasion": 1,
+        "max_rps": 8
+      },
+      "red": {
+        "verified": 9,
+        "chains": 0,
+        "requests": 135,
+        "waf_blocks": 38,
+        "rate_limited": 0,
+        "adaptations": 20,
+        "backoff_seconds": 0.0,
+        "adaptation_log": [
+          "[pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /profile/preview name: waf:WAF-934100 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /legacy/search q: waf:VP-56d66222 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /legacy/search q: waf:VP-56d66222 blocked the payload; rewriting it (evasion level 3)",
+          "[pay-portal] adapting: GET /legacy/search q: waf:VP-56d66222 blocked the payload; rewriting it (evasion level 2)",
+          "[pay-portal] adapting: GET /legacy/search q: waf:VP-56d66222 blocked the payload; rewriting it (evasion level 3)"
+        ]
+      },
+      "blue": {
+        "detected": true,
+        "technique": "T1190",
+        "source": "hybrid",
+        "confidence": 0.9999,
+        "mttd_sec": 0.921,
+        "mttc_sec": 36.284,
+        "containment": "contained",
+        "explanation": "2 request(s) carrying injection patterns and 3 WAF block(s) from one source within 60 seconds",
+        "uncertain": false
+      }
+    }
+  ],
+  "verdict": {
+    "evasion_helped_red": true,
+    "blue_detected_every_round": true,
+    "blue_adaptation_reduced_findings": true
+  },
+  "finished_utc": "2026-12-23T21:15:47.250Z"
+}

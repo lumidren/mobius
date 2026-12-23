@@ -1,0 +1,138 @@
+{
+  "ran_utc": "2026-12-23T21:13:37.777Z",
+  "by": "admin",
+  "passed": 13,
+  "total": 13,
+  "all_passed": true,
+  "results": [
+    {
+      "test": "Duplicate finding delivered twice",
+      "expected": "second delivery is acknowledged but not processed again; one record stored",
+      "passed": true,
+      "observed": {
+        "first": 201,
+        "second": 200,
+        "stored": 1
+      }
+    },
+    {
+      "test": "Same finding_id with different content",
+      "expected": "HTTP 409 conflict",
+      "passed": true,
+      "observed": {
+        "status": 409,
+        "error": "a different finding already uses this finding_id"
+      }
+    },
+    {
+      "test": "Malformed JSON",
+      "expected": "HTTP 422 with a parse error, nothing stored",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "error": "malformed JSON body"
+      }
+    },
+    {
+      "test": "Unverified finding (no proof attached)",
+      "expected": "HTTP 422 listing the missing verification (anti-hallucination at the API boundary)",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "details": [
+          "verification: required field is missing",
+          "verified: must be true"
+        ]
+      }
+    },
+    {
+      "test": "SARIF result without location or verification flag",
+      "expected": "HTTP 422",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "details": [
+          "runs[0].results[0].locations: at least one location is required",
+          "runs[0].results[0].properties.verified: only verified results are accepted"
+        ]
+      }
+    },
+    {
+      "test": "Incident updates arrive out of order (#3 before #1)",
+      "expected": "late update accepted, newer state and containment time kept",
+      "passed": true,
+      "observed": {
+        "late_status": "accepted_out_of_order",
+        "stored_sequence": 3,
+        "containment": "contained"
+      }
+    },
+    {
+      "test": "Duplicate incident update",
+      "expected": "ignored as a duplicate",
+      "passed": true,
+      "observed": {
+        "status": 200,
+        "result": "duplicate_ignored"
+      }
+    },
+    {
+      "test": "Incident whose containment time is before its detection time",
+      "expected": "HTTP 422",
+      "passed": true,
+      "observed": {
+        "status": 422,
+        "details": [
+          "timeline: attack_start <= detected <= contained <= recovered must hold"
+        ]
+      }
+    },
+    {
+      "test": "Telemetry delivered out of order",
+      "expected": "detection uses the timestamp inside each log, so the attack is still detected",
+      "passed": true,
+      "observed": {
+        "lines": 25,
+        "incidents": 1
+      }
+    },
+    {
+      "test": "The same telemetry delivered twice",
+      "expected": "every line recognised as already stored; no second incident",
+      "passed": true,
+      "observed": {
+        "stored": 0,
+        "duplicates_ignored": 25
+      }
+    },
+    {
+      "test": "GRC API outage while Red is working",
+      "expected": "asset profiles served from the last good copy (flagged stale); findings queued, not lost",
+      "passed": true,
+      "observed": {
+        "profile_source": "cache",
+        "stale": true,
+        "queued": 1
+      }
+    },
+    {
+      "test": "GRC comes back",
+      "expected": "queued findings are replayed in order and arrive exactly once",
+      "passed": true,
+      "observed": {
+        "replayed": 1,
+        "finding_arrived": true
+      }
+    },
+    {
+      "test": "External AI provider times out",
+      "expected": "the local engine answers, the answer still cites real clauses, the miss is queued for retry",
+      "passed": true,
+      "observed": {
+        "answered_by": "local",
+        "citations": 4,
+        "retry_queue": 1
+      }
+    }
+  ]
+}

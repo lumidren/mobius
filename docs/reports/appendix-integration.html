@@ -1,0 +1,66 @@
+<!-- file: Team_Mobius_Integration_Appendix | title: Integration Appendix: The Closed Loop, Chaos and Evasion | subtitle: Bonus challenge evidence (E04–E08) — end-to-end data flow, failure and chaos testing, and the closed-loop evasion round | course: CNC 418 · 411 · 419 · Bonus -->
+{{COVER}}
+{{ROSTER}}
+
+<h1><span class="n">A1</span>End-to-end data flow (E07-01)</h1>
+<p>One press of <i>Run the closed loop</i> (or <code>docker compose run --rm purple</code>) drives GRC → Red → GRC → Blue → GRC through the public APIs only. Every hand-over is a real HTTP call and leaves a timestamped trace entry joined by one exercise run ID.</p>
+<table><tr><th>#</th><th>Step</th><th>Contract</th><th>Measured result (run run-20261223-wnimf4)</th></tr>
+<tr><td class="n">1</td><td>GRC publishes asset criticality</td><td>API-01</td><td>17 profiles; target Customer Payments Portal, Tier 1, MTD 240 min, 5 standards</td></tr>
+<tr><td class="n">2</td><td>Red attacks and proves findings; traffic tagged</td><td>API-02, API-03</td><td>179 requests, 25 verified, 10 discarded, 4 chains (depth 4), all 25 delivered</td></tr>
+<tr><td class="n">3</td><td>GRC raises inherent risk from the evidence</td><td>API-03 webhook</td><td>Mean inherent 40.1 → 49.4; mean residual 21.7 → 34.6; 7 risks elevated</td></tr>
+<tr><td class="n">4</td><td>Lab logs reach Blue; Blue detects and explains</td><td>telemetry</td><td>3 incidents, all hybrid (rule + model); MTTD 18.8 s mean over the run</td></tr>
+<tr><td class="n">5</td><td>Containment: automatic on Tier 3/4, human on Tier 1/2</td><td>SOAR drivers</td><td>2 auto-contained, 1 contained on approval; Red's next request "blocked by firewall:fw-edge01"</td></tr>
+<tr><td class="n">6</td><td>Virtual patches validated by replaying Red's PoC</td><td>API-03 read</td><td>11 validated (200 → 403, normal request still 200), 9 need code fixes</td></tr>
+<tr><td class="n">7</td><td>GRC recalculates residual risk and drafts AARs</td><td>API-04 webhook</td><td>Mean residual back to 21.5; 3 after-action reviews drafted for CISO sign-off</td></tr></table>
+<h2>Reproducible timestamped trace (one run, 106 entries)</h2>
+<table><tr><th>Stage</th><th class="n">Entries</th><th>First at (UTC)</th><th>Actor</th><th>First entry</th></tr>
+<tr><td>asset</td><td class="n">1</td><td class="mono">21:16:26.507</td><td>mobius-grc</td><td>GRC published 17 asset profiles; exercise target is Customer Payments Portal</td></tr>
+<tr><td>red_exercise</td><td class="n">1</td><td class="mono">21:16:26.519</td><td>admin (operator)</td><td>Red campaign started against pay-portal</td></tr>
+<tr><td>finding</td><td class="n">25</td><td class="mono">21:16:27.503</td><td>mobius-red</td><td>Debug endpoint discloses secrets</td></tr>
+<tr><td>alert</td><td class="n">3</td><td class="mono">21:16:27.300</td><td>mobius-blue</td><td>Exploit Public-Facing Application from 203.0.113.66 (low confidence, needs review)</td></tr>
+<tr><td>soar</td><td class="n">18</td><td class="mono">21:16:27.303</td><td>mobius-soar</td><td>block_ip 203.0.113.66: escalated</td></tr>
+<tr><td>incident</td><td class="n">8</td><td class="mono">21:16:27.336</td><td>mobius-blue</td><td>Incident update #1: open / escalated_uncertain</td></tr>
+<tr><td>risk</td><td class="n">45</td><td class="mono">21:16:27.328</td><td>mobius-grc</td><td>Residual risk RSK-005C3961 29.1 → 27.7 (Medium)</td></tr>
+<tr><td>telemetry</td><td class="n">2</td><td class="mono">21:17:01.906</td><td>lab-simulator</td><td>Kerberoasting (classic) telemetry: 8 log lines from Windows</td></tr>
+<tr><td>aar</td><td class="n">3</td><td class="mono">21:17:03.113</td><td>mobius-grc</td><td>After-action review: Exploit Public-Facing Application from 203.0.113.66</td></tr></table>
+<p class="small">Full trace: <code>docs/samples/purple_trace.json</code>. In the console, <i>Purple loop and trace</i> shows the same chain as one timeline: Asset → Finding → Telemetry → Incident → Containment → Residual risk → AAR (E07-01). Interoperability (E08-01): UUIDs throughout, UTC timestamps with milliseconds, schema validation with HTTP 422, idempotency keys on every write.</p>
+
+<h1><span class="n">A2</span>Failure and chaos-testing evidence (E06-01, E08-01)</h1>
+<p><code>py mobius.py chaos</code> (or Admin → Chaos) injects faults through the real HTTP API and states what it did, what it expected and what happened. Result on 23 December 2026: <b>13 of 13 passed</b>.</p>
+<table><tr><th>Fault injected</th><th>Expected</th><th>Observed</th></tr>
+<tr><td>Same finding delivered twice</td><td>Processed once</td><td>201, then 200; 1 stored</td></tr>
+<tr><td>Same finding_id, different content</td><td>409 conflict</td><td>409 "a different finding already uses this finding_id"</td></tr>
+<tr><td>Malformed JSON</td><td>422, nothing stored</td><td>422 "malformed JSON body"</td></tr>
+<tr><td>Unverified finding (no proof)</td><td>422 at the API boundary</td><td>422 "verification: required field is missing; verified: must be true"</td></tr>
+<tr><td>SARIF result without location or verification</td><td>422</td><td>422 "at least one location is required"</td></tr>
+<tr><td>Incident updates out of order (#3 before #1)</td><td>Late update accepted, newer state kept</td><td>accepted_out_of_order; stored sequence 3, contained</td></tr>
+<tr><td>Duplicate incident update</td><td>Ignored</td><td>200 duplicate_ignored</td></tr>
+<tr><td>Containment time before detection time</td><td>422</td><td>422 "attack_start ≤ detected ≤ contained ≤ recovered must hold"</td></tr>
+<tr><td>Telemetry delivered out of order</td><td>Still detected (event time inside the log)</td><td>25 shuffled lines → 1 incident</td></tr>
+<tr><td>Same telemetry delivered twice</td><td>No second incident</td><td>0 stored, 25 duplicates ignored</td></tr>
+<tr><td>GRC API outage while Red works</td><td>Stale cache flagged; findings queued</td><td>profiles from cache (stale: true); 1 finding in the outbox</td></tr>
+<tr><td>GRC comes back</td><td>Queue replayed exactly once</td><td>1 replayed; finding arrived</td></tr>
+<tr><td>External AI provider times out</td><td>Local engine answers with valid citations</td><td>answered locally, 4 citations, 1 queued for retry</td></tr></table>
+<p><b>Release quality gates (E06): 8 of 8 passed</b> — citation validity 1/1; PoC precision 66/66 stored findings carry proof (no hallucinated findings); PoC reproducibility 12/12; XAI completeness 3/3; detector F1 0.9785 ≥ 0.90; SARIF 2.1.0 valid; 0 contract violations in stored records; AI fallback always answered.</p>
+
+<h1><span class="n">A3</span>Closed-loop evasion round logs (M03-03, E01-01, E02-01, E08-01)</h1>
+<p>The edge WAF and rate limiting are switched on for the target; Red runs three times from new addresses, mutating timing and encoding; Blue detects, explains, contains and adapts with virtual patches between rounds 2 and 3.</p>
+<table><tr><th>Round</th><th class="n">Red verified</th><th class="n">WAF blocks</th><th class="n">429s</th><th class="n">Adaptations</th><th>Blue</th><th class="n">MTTD</th><th>Containment</th></tr>
+<tr><td>1 · plain attack vs signature WAF</td><td class="n">16</td><td class="n">26</td><td class="n">5</td><td class="n">18</td><td>detected, hybrid, 1.0</td><td class="n">0.99 s</td><td>contained</td></tr>
+<tr><td>2 · Red slows down and re-encodes</td><td class="n">16</td><td class="n">15</td><td class="n">0</td><td class="n">6</td><td>detected, hybrid, 0.9999</td><td class="n">1.09 s</td><td>contained</td></tr>
+<tr><td>3 · same evasive attack after Blue adapted</td><td class="n">9</td><td class="n">38</td><td class="n">0</td><td class="n">20</td><td>detected, hybrid, 0.9999</td><td class="n">0.92 s</td><td>contained</td></tr></table>
+<p><b>Blue's adaptation after round 2:</b> "deployed virtual patches for the findings of rounds 1 and 2: 12 validated by PoC replay". <b>Verdict:</b> evasion helped Red (WAF blocks 26 → 15) · Blue detected every round · Blue's adaptation reduced Red's findings (16 → 9).</p>
+<pre>round 1  429 received: waiting 1.0s and slowing to 20 req/s
+round 1  429 received: waiting 1.0s and slowing to 13 req/s
+round 1  429 received: waiting 1.0s and slowing to 8 req/s
+round 2  [pay-portal] adapting: GET /search q: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)
+round 2  [pay-portal] adapting: GET /track ref: waf:WAF-934100 blocked the payload; rewriting it (evasion level 2)
+round 3  [pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 2)
+round 3  [pay-portal] adapting: GET /search q: waf:VP-10c6ffc0 blocked the payload; rewriting it (evasion level 3)</pre>
+<p class="small">In round 3 the blocks come from Blue's own virtual-patch rule (VP-…) rather than the vendor signature (WAF-934100) — the defence adapted to the attack. Full logs: <code>docs/samples/evasion_round.json</code>, <code>chaos_suite.json</code>, <code>quality_gates.json</code>.</p>
+
+<h1><span class="n">A4</span>How to reproduce</h1>
+<table><tr><th>What</th><th>Command</th></tr>
+<tr><td>Four services, then the closed loop across them</td><td><code>docker compose up --build -d</code> · <code>docker compose run --rm purple</code></td></tr>
+<tr><td>Chaos suite · evasion round (laptop)</td><td><code>py mobius.py chaos</code> · console → Purple loop and trace → Evasion round</td></tr>
+<tr><td>All automated tests (146, Linux and Windows CI)</td><td><code>py mobius.py test</code></td></tr></table>

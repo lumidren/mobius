@@ -1,0 +1,642 @@
+{
+  "run_id": "run-20261223-kfll1z",
+  "entries": 106,
+  "trace": [
+    {
+      "ts_utc": "2026-12-23T21:16:26.507Z",
+      "stage": "asset",
+      "actor": "mobius-grc",
+      "title": "GRC published 17 asset profiles; exercise target is Customer Payments Portal"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:26.519Z",
+      "stage": "red_exercise",
+      "actor": "admin",
+      "title": "Red campaign started against pay-portal"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.300Z",
+      "stage": "alert",
+      "actor": "mobius-blue",
+      "title": "Exploit Public-Facing Application from 203.0.113.66 (low confidence, needs review)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.303Z",
+      "stage": "soar",
+      "actor": "mobius-soar",
+      "title": "block_ip 203.0.113.66: escalated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.328Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-005C3961 29.1 -> 27.7 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.336Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #1: open / escalated_uncertain"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.496Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-CF40F293 58.3 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.503Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Debug endpoint discloses secrets"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.575Z",
+      "stage": "soar",
+      "actor": "mobius-soar",
+      "title": "block_ip 203.0.113.66: pending_approval"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.593Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-CF40F293 90 -> 85.5 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:27.608Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #2: open / pending_approval"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:31.875Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-DDD2A411 58.3 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:31.884Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Reflected XSS in HTML body"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:36.201Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-DDD2A411 79.2 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:36.207Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Reflected XSS inside a JavaScript string"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:40.232Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-DDD2A411 79.2 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:40.241Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Reflected XSS in an HTML attribute"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:44.378Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-DDD2A411 79.2 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:44.385Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Reflected XSS in HTML body"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:44.621Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-005C3961 58.3 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:44.646Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "SQL injection (boolean-based blind)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:46.883Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-005C3961 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:46.893Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "SQL injection (time-based blind)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:47.075Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-005C3961 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:47.084Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "SQL injection (error and UNION based)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.335Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-005C3961 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.368Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "SQL injection (boolean-based blind)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.448Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-B13D756B 58.3 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.457Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Blind server-side request forgery"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.511Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-B13D756B 79.2 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:48.526Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Server-side request forgery"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.412Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-005C3961 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.423Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Open redirect"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.522Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-619EE244 58.3 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.532Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Session cookie readable by script"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.790Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-619EE244 79.2 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.842Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Session fixation"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.948Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-CF40F293 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:51.958Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "CORS trusts any origin with credentials"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.022Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-CF40F293 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.031Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Clickjacking on a state-changing page"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.160Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-92F81ADC 58.3 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.188Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Client-controlled price accepted at checkout"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.430Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-92F81ADC 79.2 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.504Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Payment step can be skipped"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.634Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-2657223A 58.3 -> 79.2 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.644Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Horizontal IDOR: any user's order is readable"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.704Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-2657223A 79.2 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.712Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Missing function-level authorisation on a staff endpoint"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:52.974Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-2657223A 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:53.013Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Privilege escalation by mass assignment of `role`"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:56.752Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-619EE244 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:56.766Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Chain: administrator session takeover"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:57.115Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-B13D756B 79.2 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:57.135Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Chain: internal metadata read through SSRF filter bypass"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:57.223Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-CF40F293 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:16:57.289Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Chain: admin console reached with a leaked key"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.152Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Inherent risk RSK-CF40F293 100 -> 100 (Critical)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.177Z",
+      "stage": "finding",
+      "actor": "mobius-red",
+      "title": "Chain: cross-origin theft of a signed-in user's profile"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.830Z",
+      "stage": "alert",
+      "actor": "mobius-blue",
+      "title": "Kerberoasting from ws-fin-07"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.859Z",
+      "stage": "soar",
+      "actor": "mobius-soar",
+      "title": "isolate_host ws-fin-07: executed"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.872Z",
+      "stage": "soar",
+      "actor": "mobius-soar",
+      "title": "disable_user fin.analyst02: executed"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.897Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-DD4D7C0E 10.4 -> 14.9 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.905Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #1: contained / auto_contained"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.906Z",
+      "stage": "telemetry",
+      "actor": "lab-simulator",
+      "title": "Kerberoasting (classic) telemetry: 8 log line(s) from windows"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:01.994Z",
+      "stage": "alert",
+      "actor": "mobius-blue",
+      "title": "Application Layer Protocol: DNS from app-batch01"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.005Z",
+      "stage": "soar",
+      "actor": "mobius-soar",
+      "title": "isolate_host app-batch01: executed"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.027Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-76E7D982 10.4 -> 14.9 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.036Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #1: contained / auto_contained"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.038Z",
+      "stage": "telemetry",
+      "actor": "lab-simulator",
+      "title": "DNS tunnelling (classic) telemetry: 73 log line(s) from fortigate"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.057Z",
+      "stage": "soar",
+      "actor": "admin (exercise approver)",
+      "title": "approved by admin (exercise approver): block_ip 203.0.113.66 -> executed"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.078Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-005C3961 85.5 -> 58.5 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.082Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-DDD2A411 71.3 -> 46.3 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.085Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-2657223A 90 -> 58.5 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.089Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-619EE244 95 -> 61.7 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.093Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-CF40F293 85.5 -> 58.5 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.097Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-B13D756B 90 -> 58.5 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.100Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-92F81ADC 79.2 -> 51.5 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.111Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #3: contained / contained"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.204Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-2dac4e9f for 'SQL injection (error and UNION based)': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.598Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-b63925ab for 'SQL injection (time-based blind)': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.644Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-a96ee036 for 'Debug endpoint discloses secrets': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.689Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-cacc353b for 'SQL injection (boolean-based blind)': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.733Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-23207f41 for 'SQL injection (boolean-based blind)': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.781Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-14607447 for 'Reflected XSS in HTML body': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.821Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-3d6e494f for 'Reflected XSS inside a JavaScript string': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.880Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-21bdecf1 for 'Reflected XSS in an HTML attribute': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.919Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-ed8ec00e for 'Reflected XSS in HTML body': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.969Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-2800e749 for 'Open redirect': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:02.992Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-e4779a1d for 'Blind server-side request forgery': deployed_unverified"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.039Z",
+      "stage": "soar",
+      "actor": "admin (exercise)",
+      "title": "Virtual patch VP-e7614b5e for 'Server-side request forgery': validated"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.073Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-005C3961 58.5 -> 11 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.078Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-DDD2A411 46.3 -> 8.7 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.082Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-2657223A 58.5 -> 49.5 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.086Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-619EE244 61.7 -> 52.2 (High)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.089Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-CF40F293 58.5 -> 43.6 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.094Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-B13D756B 58.5 -> 39.6 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.098Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-92F81ADC 51.5 -> 43.6 (Medium)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.113Z",
+      "stage": "aar",
+      "actor": "mobius-grc",
+      "title": "After-action review: Exploit Public-Facing Application from 203.0.113.66"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.118Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #4: resolved / contained"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.154Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-76E7D982 14.9 -> 12.6 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.166Z",
+      "stage": "aar",
+      "actor": "mobius-grc",
+      "title": "After-action review: Application Layer Protocol: DNS from app-batch01"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.170Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #2: resolved / auto_contained"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.191Z",
+      "stage": "risk",
+      "actor": "mobius-grc",
+      "title": "Residual risk RSK-DD4D7C0E 14.9 -> 12.6 (Low)"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.204Z",
+      "stage": "aar",
+      "actor": "mobius-grc",
+      "title": "After-action review: Kerberoasting from ws-fin-07"
+    },
+    {
+      "ts_utc": "2026-12-23T21:17:03.208Z",
+      "stage": "incident",
+      "actor": "mobius-blue",
+      "title": "Incident update #2: resolved / auto_contained"
+    }
+  ]
+}

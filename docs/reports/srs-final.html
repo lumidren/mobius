@@ -1,0 +1,37 @@
+<!-- file: Team_Mobius_SRS_Final | title: Mobius: Final Frozen SRS | subtitle: Software requirements as implemented — CNC 418 · 411 · 419 Enterprise SRS v2.0, modules M01–M12 and E01–E08 | course: CNC 418 · 411 · 419 · Milestone 1 (final) -->
+{{COVER}}
+{{ROSTER}}
+
+<h1><span class="n">01</span>Purpose and scope</h1>
+<p>Mobius is one platform for the three capstone courses: <b>Red</b> (CNC 418) proves which weaknesses can be exploited, <b>Blue</b> (CNC 411) detects, explains and contains attacks, and <b>GRC</b> (CNC 419) recalculates risk and compliance from that evidence. This document freezes the requirements as submitted: every feature ID of the enterprise SRS, how it is met, where the code is and which automated test proves it. The interface contracts (Section 4) were frozen at the design review and are unchanged; the OpenAPI 3.0 description in <code>docs/openapi.json</code> is tested against the served routes.</p>
+
+<h1><span class="n">02</span>Assumptions and constraints (SRS §4.1)</h1>
+<table><tr><th>ID</th><th>Requirement</th><th>How it holds in Mobius</th></tr>
+<tr><td class="id">A-01</td><td>Synthetic data only</td><td>Fictional bank (17 assets, 13 identities); every record carries <code>synthetic: true</code>; a scrubber masks IPs, e-mails and secrets before any external model call.</td></tr>
+<tr><td class="id">A-02</td><td>Isolated lab sandbox</td><td>Red can reach only loopback and the lab subnet 172.28.0.0/24 (hard-coded allowlist checked on the resolved address); Blue's containment acts on lab device simulators only.</td></tr>
+<tr><td class="id">A-03</td><td>LLM is never the authority</td><td>Findings need deterministic proof; risk, BIA and optimiser are plain arithmetic; approvals are signed human decisions. Language models only word notes, briefs and answers.</td></tr>
+<tr><td class="id">A-04</td><td>Standalone and integrated modes</td><td><code>docker-compose.yml</code> runs GRC, Red, Blue and the lab as separate services over live HTTP; <code>docker-compose.standalone.yml</code> runs each course alone with mock peer JSON from <code>mobius/fixtures</code>.</td></tr>
+<tr><td class="id">EVE-NG</td><td>Instructor notice, 15 Dec</td><td>All Red, Blue AI/SOAR and GRC services and all application/LLM targets run from <code>docker-compose.yml</code>; EVE-NG is not used.</td></tr></table>
+
+<h1><span class="n">03</span>Architecture</h1>
+{{ARCH}}
+
+<h1><span class="n">04</span>Interface contracts (DEP-01, frozen)</h1>
+<table><tr><th>Item</th><th>Frozen value</th></tr>
+<tr><td>Schemas</td><td><code>mobius/core/schemas/</code>: asset_profile, finding, incident, event (JSON Schema); <code>docs/openapi.json</code> (OpenAPI 3.0.3) references them unchanged</td></tr>
+<tr><td>Identifiers and time</td><td>UUID strings (asset IDs are UUIDv5 of the host name); UTC ISO-8601 with milliseconds and trailing Z; run ID <code>run-YYYYMMDD-xxxxxx</code></td></tr>
+<tr><td>Errors and idempotency</td><td>Invalid body 422 (nothing stored); duplicate delivery 200 ignored; same ID with new content 409; out-of-order incident sequences merged without losing newer state</td></tr>
+<tr><td>Authentication</td><td><code>Authorization: Bearer</code> HMAC-SHA256 token from the shared sign-on; service tokens between peers</td></tr>
+<tr><td>Correlation tags (API-02)</td><td><code>X-Exercise-Run-ID</code>, <code>X-Attack-Stage</code>; stored as labels, never used as detection features (DEP-02)</td></tr></table>
+
+<h1><span class="n">05</span>Feature implementation status (M01–M12, E01–E08)</h1>
+{{FEATURES_ALL}}
+
+<h1><span class="n">06</span>Open design questions — resolutions</h1>
+{{OPENQ}}
+
+<h1><span class="n">07</span>Deployment</h1>
+{{DEPLOY}}
+
+<h1><span class="n">08</span>Team and division of work</h1>
+{{WORK}}

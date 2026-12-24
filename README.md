@@ -145,7 +145,7 @@ Dark and light themes, UTC everywhere, and every page and tab can be opened by l
 - **SQLite per service**, an append-only hash-chained audit log, and an outbox for peer outages.
 - **EVE-NG** is allowed only as the network lab under CNC 411. Everything graded runs from `docker-compose.yml`.
 
-Decisions are recorded in [`docs/adr`](docs/adr); more detail is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
+Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more detail is in [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) and [`CONTRACTS.md`](docs/architecture/CONTRACTS.md).
 
 ## Documents
 

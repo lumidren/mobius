@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Mobius: Defence Slides</title>
 <style>
-@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@font-face { font-family: Inter; src: url("../../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
 @page { size: 13.333in 7.5in; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 :root {
@@ -128,9 +128,9 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 1 TITLE -->
 <section class="slide dark">
-  <img class="knot" src="../brand/mobius-symbol-white.svg" alt="">
+  <img class="knot" src="../../brand/mobius-symbol-white.svg" alt="">
   <div class="title-wrap">
-    <img class="logo" src="../brand/mobius-lockup-on-dark.svg" alt="Mobius">
+    <img class="logo" src="../../brand/mobius-lockup-on-dark.svg" alt="Mobius">
     <h1>Red, Blue and GRC<br>as <em>one closed loop</em>.</h1>
     <div class="courses"><span class="cr">CNC 418 · RED</span><span class="cb">CNC 411 · BLUE</span><span class="cg">CNC 419 · GRC</span></div>
     <div class="team">
@@ -143,7 +143,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 2 AGENDA -->
 <section class="slide">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· DEFENCE</span><span>15 MIN LIVE · 30 MIN Q&amp;A</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· DEFENCE</span><span>15 MIN LIVE · 30 MIN Q&amp;A</span></div>
   <div class="eyebrow" style="color:var(--accent)">The next 15 minutes</div>
   <h2>Everything you see is live, from the docker-compose stack.</h2>
   <div class="agenda">
@@ -161,7 +161,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 3 LOOP -->
 <section class="slide p">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· HOW IT FITS</span><span>FOUR FROZEN CONTRACTS</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· HOW IT FITS</span><span>FOUR FROZEN CONTRACTS</span></div>
   <div class="eyebrow">The closed loop</div>
   <h2>Every hand-over is a real API call you can open.</h2>
   <div class="loop">
@@ -186,7 +186,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 4 ARCHITECTURE -->
 <section class="slide">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· DEPLOYMENT</span><span>docker compose up -d</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· DEPLOYMENT</span><span>docker compose up -d</span></div>
   <div class="eyebrow" style="color:var(--accent)">Architecture</div>
   <h2>One image, four microservices, one private network.</h2>
   <div class="body" style="grid-template-rows:auto auto 1fr">
@@ -208,7 +208,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 5 RED -->
 <section class="slide r">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 418</span><span class="live">LIVE · red :8420</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· CNC 418</span><span class="live">LIVE · red :8420</span></div>
   <div class="eyebrow">Red team · Mustafa</div>
   <h2>Attack, but only report what is proven.</h2>
   <div class="body two">
@@ -223,7 +223,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
       <div class="guard"><span>Hard-coded allowlist</span><span>Step budget</span><span>Rate governor</span><span>0 unverified exported</span></div>
     </div>
     <div>
-      <div class="shot"><img src="../img/06-red-chain.png" alt="attack chain"></div>
+      <div class="shot"><img src="../../img/06-red-chain.png" alt="attack chain"></div>
       <div class="nums">
         <div class="num"><div class="v">25 / 10</div><div class="k">verified / discarded</div></div>
         <div class="num"><div class="v">9.3</div><div class="k">CVSS, 4-step admin takeover chain</div></div>
@@ -236,7 +236,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 6 BLUE -->
 <section class="slide b">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 411</span><span class="live">LIVE · blue :8421</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· CNC 411</span><span class="live">LIVE · blue :8421</span></div>
   <div class="eyebrow">Blue team · Omar</div>
   <h2>Detect, explain why, contain without self-DoS.</h2>
   <div class="body two">
@@ -251,7 +251,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
       <div class="guard"><span>Run-ID is not a feature</span><span>Human approval</span><span>Drift detection</span></div>
     </div>
     <div>
-      <div class="shot"><img src="../img/18-blue-xai.png" alt="alert explanation"></div>
+      <div class="shot"><img src="../../img/18-blue-xai.png" alt="alert explanation"></div>
       <div class="nums">
         <div class="num"><div class="v">0.979</div><div class="k">F1 · P 0.996 · R 0.962 · AUC 0.993</div></div>
         <div class="num"><div class="v">228·195·1·9</div><div class="k">TP · TN · FP · FN, 433 windows</div></div>
@@ -264,7 +264,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 7 GRC -->
 <section class="slide g">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 419</span><span class="live">LIVE · grc :8419</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· CNC 419</span><span class="live">LIVE · grc :8419</span></div>
   <div class="eyebrow">GRC · Mustafa</div>
   <h2>Risk, money and decisions from real evidence.</h2>
   <div class="body two">
@@ -278,7 +278,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
       </ol>
     </div>
     <div>
-      <div class="shot"><img src="../img/14-grc-risk-register.png" alt="risk register"></div>
+      <div class="shot"><img src="../../img/14-grc-risk-register.png" alt="risk register"></div>
       <div class="nums">
         <div class="num"><div class="v">21.7→34.6→21.5</div><div class="k">mean residual risk: before, after Red, after Blue</div></div>
         <div class="num"><div class="v">58.5%</div><div class="k">loss removed for $242k of a $250k budget</div></div>
@@ -291,7 +291,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 8 INTEGRATION -->
 <section class="slide p">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· INTEGRATION</span><span class="live">LIVE · compose run purple</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· INTEGRATION</span><span class="live">LIVE · compose run purple</span></div>
   <div class="eyebrow">Integration · Omar</div>
   <h2>One run, one ID, from asset to after-action review.</h2>
   <div class="body two">
@@ -305,7 +305,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
       </ol>
     </div>
     <div>
-      <div class="shot"><img src="../img/03-trace-timeline.png" alt="trace timeline"></div>
+      <div class="shot"><img src="../../img/03-trace-timeline.png" alt="trace timeline"></div>
       <div class="nums">
         <div class="num"><div class="v">106</div><div class="k">trace entries joined by one run ID</div></div>
         <div class="num"><div class="v">13/13</div><div class="k">fault-injection tests pass</div></div>
@@ -318,7 +318,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 9 QUALITY -->
 <section class="slide">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· ENGINEERING</span><span>MEASURED 23 DEC 2026</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· ENGINEERING</span><span>MEASURED 23 DEC 2026</span></div>
   <div class="eyebrow" style="color:var(--accent)">Quality, cost and decisions</div>
   <h2>Measured, tested, and every choice written down.</h2>
   <div class="nums" style="grid-template-columns:repeat(4,1fr);margin-top:30px">
@@ -339,7 +339,7 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 10 LIMITS -->
 <section class="slide">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· HONESTY</span><span>WHAT WE DO NOT CLAIM</span></div>
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup.svg" alt="">· HONESTY</span><span>WHAT WE DO NOT CLAIM</span></div>
   <div class="eyebrow" style="color:var(--accent)">Limits</div>
   <h2>What the numbers mean, and what they do not.</h2>
   <div class="limits">
@@ -355,8 +355,8 @@ code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); b
 
 <!-- 11 END -->
 <section class="slide dark">
-  <img class="knot" src="../brand/mobius-symbol-white.svg" alt="">
-  <div class="bar"><span class="l"><img src="../brand/mobius-lockup-on-dark.svg" alt=""></span><span>THANK YOU</span></div>
+  <img class="knot" src="../../brand/mobius-symbol-white.svg" alt="">
+  <div class="bar"><span class="l"><img src="../../brand/mobius-lockup-on-dark.svg" alt=""></span><span>THANK YOU</span></div>
   <div class="end">
     <h1>Questions.</h1>
     <p class="lead">Any file, any feature: we can open it live.</p>

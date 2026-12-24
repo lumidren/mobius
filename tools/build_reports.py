@@ -1,9 +1,9 @@
-"""Build the three course reports and the submission documents in docs/reports into docs/submission.
+"""Build the three course reports and the submission documents in docs/source/reports into docs/submission.
 
     py tools/build_reports.py            build all
     py tools/build_reports.py 418        build only sources whose name contains "418"
 
-Each source in docs/reports/*.html starts with one comment line:
+Each source in docs/source/reports/*.html starts with one comment line:
     <!-- file: Team_Mobius_CNC418_Report | title: ... | subtitle: ... | course: CNC 418 Red Team -->
 
 Shared sections are tokens filled from project data, so every report says the same thing and no
@@ -26,14 +26,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from html2pdf import html_to_pdf  # noqa: E402
 
-SRC, OUT, SAMPLES = ROOT / "docs" / "reports", ROOT / "docs" / "submission", ROOT / "docs" / "samples"
+SRC, OUT, SAMPLES = ROOT / "docs" / "source" / "reports", ROOT / "docs" / "submission", ROOT / "docs" / "samples"
 TEAM = [("Mustafa Ahmed Gomaa", "320230077"), ("Omar Mohamed Ali", "320230069")]
 REPO = "https://github.com/lumidren/mobius"
 DATE = "27 December 2026"
 
 STYLE = """
-@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@font-face { font-family: Inter; src: url("../../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
 @page { size: A4; margin: 15mm 16mm 14mm 16mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 :root { --ink: #0f1424; --muted: #4d5569; --faint: #7d859a; --line: #dfe2ea; --soft: #f5f6fa; --accent: #4f54e0; --accent-soft: #eef0ff; }
@@ -103,7 +103,7 @@ def sample(name: str):
 
 # ---------------------------------------------------------------- shared sections
 def cover(meta: dict) -> str:
-    return (f"<div class='cover'><img class='logo' src='../brand/mobius-lockup.svg' alt='Mobius'>"
+    return (f"<div class='cover'><img class='logo' src='../../brand/mobius-lockup.svg' alt='Mobius'>"
             f"<div class='course'><b>{esc(meta.get('course', ''))}</b><br>Integrated Cybersecurity Capstone · Fall 2026<br>Dr. Muhammad Hataba</div></div>"
             f"<p class='title'>{esc(meta['title'])}</p><p class='subtitle'>{esc(meta.get('subtitle', ''))}</p>")
 
@@ -121,7 +121,7 @@ def arch() -> str:
         ["<b>API-03</b>", "Red → GRC", "Verified findings, JSON or SARIF 2.1.0", "Inherent risk rises; controls flagged as drifting"],
         ["<b>API-04</b>", "Blue → GRC", "Incident updates with MTTD, MTTC, MTTR", "Residual risk recalculated; after-action review drafted"],
     ])
-    return (flow + "<figure><img src='../img/architecture.png' alt=''><figcaption>Figure A. Mobius: five layers and the closed loop GRC → Red → Blue → GRC. "
+    return (flow + "<figure><img src='../../img/architecture.png' alt=''><figcaption>Figure A. Mobius: five layers and the closed loop GRC → Red → Blue → GRC. "
             "Each subsystem runs as its own service from docker-compose.yml and talks to the others only through the four contracts.</figcaption></figure>")
 
 
@@ -177,7 +177,7 @@ def work() -> str:
 def modules(prefixes: str) -> str:
     wanted = tuple(p.strip() for p in prefixes.split(","))
     data = json.loads((ROOT / "mobius" / "data" / "srs_traceability.json").read_text(encoding="utf-8"))
-    notes = json.loads((ROOT / "docs" / "src" / "feature-notes.json").read_text(encoding="utf-8"))
+    notes = json.loads((ROOT / "docs" / "source" / "guides" / "feature-notes.json").read_text(encoding="utf-8"))
     rows = []
     for f in data["features"]:
         if f["id"].startswith(wanted):
@@ -189,7 +189,7 @@ def modules(prefixes: str) -> str:
 def features_all() -> str:
     """All SRS features grouped by module, with priority and implementation status (the frozen SRS)."""
     data = json.loads((ROOT / "mobius" / "data" / "srs_traceability.json").read_text(encoding="utf-8"))
-    notes = json.loads((ROOT / "docs" / "src" / "feature-notes.json").read_text(encoding="utf-8"))
+    notes = json.loads((ROOT / "docs" / "source" / "guides" / "feature-notes.json").read_text(encoding="utf-8"))
     out, groups = [], {}
     for f in data["features"]:
         groups.setdefault(f["module"], []).append(f)
@@ -244,7 +244,7 @@ def json_excerpt(spec: str) -> str:
 def figure(name: str, caption: str) -> str:
     img = ROOT / "docs" / "img"
     ext = "png" if (img / f"{name}.png").exists() else "jpg"
-    return f"<figure><img src='../img/{name}.{ext}' alt=''><figcaption>{caption}</figcaption></figure>"
+    return f"<figure><img src='../../img/{name}.{ext}' alt=''><figcaption>{caption}</figcaption></figure>"
 
 
 def build(source: Path) -> bool:

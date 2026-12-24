@@ -1,4 +1,4 @@
-"""Build the explanation PDFs from the plain HTML sources in docs/src.
+"""Build the explanation PDFs from the plain HTML sources in docs/source/guides.
 
     py tools/build_docs.py            build every document
     py tools/build_docs.py red        build only the sources whose file name contains "red"
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from html2pdf import html_to_pdf  # noqa: E402
 
-SRC, OUT = ROOT / "docs" / "src", ROOT / "docs" / "study"
+SRC, OUT = ROOT / "docs" / "source" / "guides", ROOT / "docs" / "study"
 
 STYLE = """
 @page { size: A4; margin: 2cm 2.1cm 2cm 2.1cm; @bottom-center { content: counter(page); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #555; } }
@@ -151,7 +151,7 @@ def features() -> str:
 
 def figure(name: str, caption: str) -> str:
     ext = "png" if (ROOT / "docs" / "img" / f"{name}.png").exists() else "jpg"
-    return f"<figure><img src='../img/{name}.{ext}' alt=''><figcaption>{caption}</figcaption></figure>"
+    return f"<figure><img src='../../img/{name}.{ext}' alt=''><figcaption>{caption}</figcaption></figure>"
 
 
 def build(source: Path) -> bool:

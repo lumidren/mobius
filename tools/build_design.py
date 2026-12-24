@@ -1,4 +1,4 @@
-"""Build the designed one-off pages in docs/design into PDFs.
+"""Build the designed one-off pages in docs/source/design into PDFs.
 
     py tools/build_design.py            build all of them
     py tools/build_design.py slides     build only the ones whose source name contains "slides"
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from html2pdf import html_to_pdf  # noqa: E402
 
-DESIGN = ROOT / "docs" / "design"
+DESIGN = ROOT / "docs" / "source" / "design"
 PAGES = {
     "simple-explainer.html": "docs/study/1-Simple-Explainer.pdf",
     "defence-slides.html": "docs/study/2-Defence-Slides.pdf",

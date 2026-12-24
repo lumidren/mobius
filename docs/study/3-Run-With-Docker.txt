@@ -1,0 +1,159 @@
+MOBIUS - HOW TO RUN IT WITH DOCKER (for the defence laptop)
+==========================================================
+
+Omar, the project runs on your laptop on Sunday because you have Docker.
+Do steps 1-4 once (today or tomorrow), then follow the "Sunday" part.
+
+You need: Docker Desktop (running), Git, a browser, an internet connection
+for the first build only.
+
+
+1) GET THE CODE (once)
+----------------------
+Open PowerShell in a folder you like (for example Documents) and run:
+
+    git clone https://github.com/lumidren/mobius.git
+    cd mobius
+
+Later, to get the newest version:
+
+    git pull
+
+
+2) BUILD AND START (first time takes about 5-10 minutes)
+---------------------------------------------------------
+Inside the mobius folder:
+
+    docker compose up --build -d
+
+This builds one image and starts four containers:
+
+    grc   - CNC 419 GRC service      -> http://127.0.0.1:8419
+    red   - CNC 418 Red Team service -> http://127.0.0.1:8420
+    blue  - CNC 411 Blue AI/SOAR     -> http://127.0.0.1:8421
+    lab   - the targets (payments site, chatbot, mobile API) and the
+            fake FortiGate / Cisco / Windows / AD devices Blue controls
+            (no port on your laptop, only inside Docker)
+
+Check they are all up and "healthy" (wait about a minute):
+
+    docker compose ps
+
+If one says "starting", wait and run it again.
+
+
+3) TEST THE WHOLE LOOP ONCE (about 1 minute)
+--------------------------------------------
+    docker compose run --rm purple
+
+It drives GRC -> Red -> GRC -> Blue -> GRC over the real APIs and prints
+a PASS line for every hand-over. The last line must be:
+
+    ALL SMOKE CHECKS PASSED
+
+If you see that, the project works on your laptop. Send me a screenshot.
+
+
+4) OPEN THE THREE CONSOLES
+--------------------------
+Open three browser tabs:
+
+    Red   http://127.0.0.1:8420   -> sign in as "Red Team Operator"
+    Blue  http://127.0.0.1:8421   -> sign in as "SOC Analyst"
+    GRC   http://127.0.0.1:8419   -> sign in as "CISO / Risk Owner"
+
+Sign-in is one click on the persona card. If it ever asks for a
+password, the demo passwords are in mobius/data/demo_users.json.
+Never type them on a slide or in the video.
+
+
+OPTIONAL: THE ONE-SCREEN VERSION (Mission control + trace timeline)
+-------------------------------------------------------------------
+The same code can also run as one container. It has the big
+"Run the closed loop" button and the "Purple loop and trace" page.
+It can run next to the four services (different port):
+
+    docker compose -p mobius-all -f docker-compose.allinone.yml up --build -d
+
+    then open http://127.0.0.1:8418 and sign in as "CISO / Risk Owner"
+
+Stop it with:
+
+    docker compose -p mobius-all -f docker-compose.allinone.yml down
+
+
+=====================================================================
+SUNDAY (27 Dec) - BEFORE OUR SLOT
+=====================================================================
+Be there 10 minutes early with the stack ALREADY running.
+
+At home, before leaving (clean start, so the demo looks fresh):
+
+    docker compose down -v
+    docker compose up -d
+    docker compose ps          (all healthy)
+
+(Do NOT use --build on Sunday; the image is already built. No internet
+needed after the first build.)
+
+Keep the laptop plugged in and stop it from sleeping.
+Open the 3 tabs (8420, 8421, 8419), signed in, plus one PowerShell window
+in the mobius folder for the purple command.
+
+
+THE 15 MINUTES (who does what)
+------------------------------
+ ~4 min  CNC 418 Red   (Mustafa)  tab 8420
+         Campaign tab -> tick the payments portal -> "Launch campaign".
+         Show: Findings and chains (the 4-step admin takeover chain),
+         Proof gate (verified vs discarded), Guardrails (allowlist).
+
+ ~4 min  CNC 411 Blue  (Omar)     tab 8421
+         Incidents -> open the new T1190 incident -> "why it fired"
+         (SHAP explanation) -> "Approve and execute" (human approval)
+         -> Virtual patching (patch tested by replaying Red's attack).
+
+ ~4 min  CNC 419 GRC   (Mustafa)  tab 8419
+         Risk register (risk went up after Red, down after Blue),
+         Conflicts, Treatment and sign-off (optimiser + CISO sign-off),
+         Resilience (BIA check), the after-action review.
+
+ ~3 min  Integration   (Omar)     PowerShell
+         docker compose run --rm purple
+         Read out the PASS lines: API-01 asset list -> API-03 findings
+         -> API-04 incident with MTTD/MTTC/MTTR -> risk recalculated.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+ - A page does not load:      docker compose ps   (is it healthy?)
+                              docker compose restart red   (or blue/grc)
+ - See what a service says:   docker compose logs --tail 50 red
+ - Start completely clean:    docker compose down -v
+                              docker compose up -d
+ - "port is already allocated": something else uses 8419-8421; close it
+   or restart Docker Desktop.
+ - Build fails at "chromium": internet problem during the first build;
+   just run  docker compose up --build -d  again.
+
+Stop everything when done:
+
+    docker compose down
+
+(down -v also deletes the data, which is fine; it is all demo data.)
+
+
+THINGS THE PANEL MAY ASK YOU (Docker side)
+------------------------------------------
+ - Why 4 containers?  The SRS wants each course as its own microservice.
+   They share nothing except the REST contracts API-01..04 and one
+   private Docker network (172.28.0.0/24).
+ - Can Red attack the internet?  No. Red's allowlist is in the code:
+   only loopback and that one lab subnet. Anything else is refused.
+ - Where is the data?  SQLite in a Docker volume per service
+   (grc-data, red-data, blue-data).
+ - What about EVE-NG?  The doctor allowed EVE-NG only for the CNC 411
+   network lab. Everything graded runs from docker-compose.yml, as
+   required.
+ - Secrets?  None in the repo. .env.example lists every setting with an
+   empty value; MOBIUS_SECRET can be set in a .env file.

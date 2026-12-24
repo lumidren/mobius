@@ -9,7 +9,7 @@ Each source is an HTML fragment that starts with one comment line:
 
 The script adds the shared plain style and the title block, fills in the tables that are generated
 from project data (so the documents cannot drift away from the code), and prints the page to
-docs/pdf with the Edge or Chrome that is already installed.
+docs/study with the Edge or Chrome that is already installed.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from html2pdf import html_to_pdf  # noqa: E402
 
-SRC, OUT = ROOT / "docs" / "src", ROOT / "docs" / "pdf"
+SRC, OUT = ROOT / "docs" / "src", ROOT / "docs" / "study"
 
 STYLE = """
 @page { size: A4; margin: 2cm 2.1cm 2cm 2.1cm; @bottom-center { content: counter(page); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #555; } }
@@ -181,7 +181,7 @@ def build(source: Path) -> bool:
         ok = html_to_pdf(temp, OUT / f"{meta['file']}.pdf")
     finally:
         temp.unlink(missing_ok=True)
-    print(("  wrote " if ok else "  FAILED ") + f"docs/pdf/{meta['file']}.pdf")
+    print(("  wrote " if ok else "  FAILED ") + f"docs/study/{meta['file']}.pdf")
     return ok
 
 

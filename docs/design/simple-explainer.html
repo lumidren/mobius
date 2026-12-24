@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius in Simple Words</title>
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: A4; margin: 14mm 15mm 13mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root {
+  --ink: #0f1424; --muted: #4f586c; --faint: #8a92a6; --line: #e3e6ee; --soft: #f6f7fb;
+  --accent: #4f54e0; --accent-soft: #eef0ff;
+  --red: #d9433b; --red-soft: #fdeceb; --blue: #2f7fe0; --blue-soft: #e8f1fd; --grc: #129a6e; --grc-soft: #e4f6ef;
+}
+html, body { margin: 0; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); font-size: 9.8pt; line-height: 1.5; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 9pt; color: var(--muted); letter-spacing: .03em; }
+.mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; }
+.mark img { width: 17px; height: 17px; }
+.meta { font-family: Mono, monospace; font-size: 7.6pt; color: var(--faint); text-align: right; }
+h1 { font-size: 26pt; line-height: 1.08; letter-spacing: -.025em; font-weight: 760; margin: 16px 0 6px; }
+.lede { color: var(--muted); font-size: 11pt; margin: 0 0 4px; max-width: 165mm; }
+h2 { font-size: 14pt; letter-spacing: -.015em; margin: 0 0 2px; font-weight: 740; }
+h3 { font-size: 10.5pt; margin: 14px 0 5px; font-weight: 700; }
+.eyebrow { font-family: Mono, monospace; font-size: 8pt; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--muted); margin: 2px 0 0; font-size: 10.3pt; }
+p { margin: 0 0 6px; }
+.newpage { break-before: page; }
+.say { margin: 12px 0 4px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 10.6pt; }
+.say .k { font-family: Mono, monospace; font-size: 7.6pt; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; display: block; margin-bottom: 3px; }
+
+/* the loop */
+.loop { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1fr; align-items: stretch; margin: 12px 0 4px; }
+.node { border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px; background: #fff; }
+.node .n { font-family: Mono, monospace; font-size: 7.6pt; color: var(--faint); }
+.node .t { font-weight: 720; font-size: 10.5pt; margin: 1px 0 3px; }
+.node .d { color: var(--muted); font-size: 8.7pt; line-height: 1.4; }
+.node.g { border-top: 3px solid var(--grc); } .node.r { border-top: 3px solid var(--red); } .node.b { border-top: 3px solid var(--blue); }
+.arrow { display: grid; place-items: center; color: var(--faint); font-size: 14pt; }
+.back { text-align: center; color: var(--faint); font-size: 8.4pt; font-family: Mono, monospace; margin-top: 4px; }
+
+/* tables and cards */
+table { width: 100%; border-collapse: collapse; margin: 4px 0 2px; font-size: 9pt; }
+th { text-align: left; font-size: 7.6pt; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); font-weight: 600; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td b { font-weight: 650; }
+code { font-family: Mono, monospace; font-size: 8.2pt; background: var(--soft); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.box { border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; }
+.box h3 { margin-top: 0; }
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol.steps li { counter-increment: s; position: relative; padding: 0 0 7px 30px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.4pt; font-weight: 700; display: grid; place-items: center; }
+ol.steps li b { font-weight: 680; }
+ul.plain { margin: 0; padding-left: 16px; } ul.plain li { margin-bottom: 3px; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 2px; }
+.num { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; }
+.num .v { font-size: 17pt; font-weight: 760; letter-spacing: -.02em; line-height: 1.15; }
+.num .l { color: var(--muted); font-size: 8.5pt; line-height: 1.35; }
+.qa { border-top: 1px solid var(--line); padding: 7px 0 2px; }
+.qa .q { font-weight: 680; }
+.qa .a { color: var(--muted); }
+.click { font-family: Mono, monospace; font-size: 8.4pt; background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; line-height: 1.6; }
+.click b { color: var(--ink); }
+.team-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.chip { white-space: nowrap; flex: none; font-family: Mono, monospace; font-size: 8pt; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+.chip.r { color: var(--red); background: var(--red-soft); } .chip.b { color: var(--blue); background: var(--blue-soft); } .chip.g { color: var(--grc); background: var(--grc-soft); } .chip.p { color: var(--accent); background: var(--accent-soft); }
+.who { white-space: nowrap; flex: none; margin-left: auto; color: var(--faint); font-size: 8.6pt; }
+.foot { margin-top: 14px; color: var(--faint); font-size: 7.8pt; display: flex; justify-content: space-between; }
+table.gloss td { padding: 3.5px 8px; }
+.tip { margin-top: 10px; background: var(--ink); color: #e9ebf5; border-radius: 11px; padding: 10px 14px; font-size: 9.3pt; }
+.tip b { color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="top">
+  <div class="brand"><span class="mark"><img src="../brand/mobius-symbol-white.svg" alt=""></span>MOBIUS · SIMPLE EXPLAINER</div>
+  <div class="meta">CNC 418 · CNC 411 · CNC 419<br>DEFENCE 27 DEC 2026</div>
+</div>
+
+<h1>Mobius in simple words</h1>
+<p class="lede">Read this once, slowly. Every section says what the part does, how it works in a few steps, what to click, the numbers to remember, and the questions the panel will ask.</p>
+
+<div class="say"><span class="k">Say this first (20 seconds)</span>
+Most companies run Red, Blue and GRC as three teams that send each other PDFs. Mobius joins them into one loop. GRC says which systems matter most. Red attacks those and only reports what it can prove. Blue catches the attack, explains why, and contains it safely. GRC then recalculates the risk from what really happened. Every hand-over is a real API call you can open.</div>
+
+<h3>The loop, in four steps</h3>
+<div class="loop">
+  <div class="node g"><div class="n">1 · API-01</div><div class="t">GRC ranks</div><div class="d">Publishes every asset with how critical it is and which laws apply.</div></div>
+  <div class="arrow">→</div>
+  <div class="node r"><div class="n">2 · API-02 / 03</div><div class="t">Red proves</div><div class="d">Attacks the top assets in the lab. Sends only proven findings back to GRC.</div></div>
+  <div class="arrow">→</div>
+  <div class="node b"><div class="n">3 · API-04</div><div class="t">Blue stops</div><div class="d">Sees the attack in the logs, explains the alert, contains it, sends the incident.</div></div>
+  <div class="arrow">→</div>
+  <div class="node g"><div class="n">4</div><div class="t">GRC updates</div><div class="d">Risk goes up after Red, down after Blue. Writes the after-action review.</div></div>
+</div>
+<div class="back">↺ the next round starts from the updated risk — that is why it is called Mobius (one surface, no inside or outside)</div>
+
+<h3>The four contracts (the only way the parts talk)</h3>
+<table>
+  <tr><th style="width:70px">Contract</th><th style="width:110px">From → to</th><th>What travels</th></tr>
+  <tr><td><code>API-01</code></td><td>GRC → Red, Blue</td><td>Asset profile: name, address, criticality tier, the standards that apply (PCI-DSS, GDPR, PDPL…).</td></tr>
+  <tr><td><code>API-02</code></td><td>Red → lab → Blue</td><td>The attack traffic itself, tagged with an <b>exercise run ID</b> header so every log line can be traced back to one run.</td></tr>
+  <tr><td><code>API-03</code></td><td>Red → GRC</td><td>Verified findings as JSON (and SARIF): what, where, CVSS score, the proof, how to reproduce.</td></tr>
+  <tr><td><code>API-04</code></td><td>Blue → GRC</td><td>The incident: ATT&amp;CK technique, what was contained, and the times MTTD, MTTC, MTTR.</td></tr>
+</table>
+<p style="margin-top:6px;color:var(--muted)">Each contract is a frozen JSON Schema. A wrong message gets HTTP <b>422</b> and nothing is stored. Sending the same message twice is safe (idempotency key; a conflicting copy gets <b>409</b>).</p>
+
+<h3>How it runs</h3>
+<div class="grid2">
+  <div class="box">
+    <b>Four Docker containers</b> from one image (<code>docker compose up -d</code>):
+    <ul class="plain" style="margin-top:4px">
+      <li><b>grc</b> on port 8419, <b>red</b> on 8420, <b>blue</b> on 8421</li>
+      <li><b>lab</b>: the targets (payments site, LLM chatbot, mobile banking API) and fake FortiGate, Cisco, Windows and AD devices</li>
+    </ul>
+  </div>
+  <div class="box">
+    <b>Built with</b> Python 3.12, standard library only: no outside packages. SQLite per service, a private Docker network <code>172.28.0.0/24</code>, a real headless Chromium for proof, an append-only hash-chained audit log.
+  </div>
+</div>
+
+<!-- PAGE 2: RED -->
+<div class="newpage"></div>
+<div class="team-head"><span class="chip r">CNC 418 · RED</span><h2>Red team: attack, but only report what is proven</h2><span class="who">presents: Mustafa · ~4 min</span></div>
+<p class="sub">An autonomous agent that tests the lab apps, keeps only findings it can prove, and joins small issues into real attack chains.</p>
+
+<h3>How it works</h3>
+<ol class="steps">
+  <li><b>Pick targets.</b> It asks GRC (API-01) for the asset list and starts with the most critical one, for example the payments portal.</li>
+  <li><b>Look around (recon).</b> It maps the pages, forms, parameters and API routes of the target. Nothing is hard-coded, which is why it also works on the re-skinned "unseen" builds.</li>
+  <li><b>Guess, then test.</b> For each place it forms a hypothesis ("this field may be injectable") and sends test requests that fit the context.</li>
+  <li><b>Prove it (the proof gate).</b> A guess becomes a finding only with hard proof: a real browser runs the script and calls back, an out-of-band listener gets a request, the database returns a computed marker, or a timing difference passes a statistics test. No proof = discarded, with the reason written down.</li>
+  <li><b>Chain it.</b> The planner links findings into multi-step chains, e.g. the <b>administrator session takeover</b> (4 steps, CVSS 9.3).</li>
+  <li><b>Report.</b> Each verified finding goes to GRC over API-03 as JSON, and is exportable as SARIF 2.1.0.</li>
+</ol>
+
+<div class="grid2" style="margin-top:4px">
+  <div class="box"><h3>Guardrails (show these)</h3>
+    <ul class="plain">
+      <li><b>Allowlist in the code:</b> only loopback and the lab subnet. Any other address is refused.</li>
+      <li><b>Step budget</b> and <b>rate limit</b> (requests per second) per campaign.</li>
+      <li><b>Proof gate:</b> zero unverified findings are ever exported.</li>
+    </ul></div>
+  <div class="box"><h3>What to click (tab 8420, Red Team Operator)</h3>
+    <div class="click"><b>Campaign</b> → tick payments portal → <b>Launch campaign</b><br><b>Findings and chains</b> → open the 4-step chain<br><b>Proof gate</b> → verified vs discarded + reasons<br><b>Guardrails</b> → the allowlist</div></div>
+</div>
+
+<div class="nums">
+  <div class="num"><div class="v">25 / 10</div><div class="l">verified / discarded on the payments portal in one campaign (about 18 s)</div></div>
+  <div class="num"><div class="v">9.3</div><div class="l">CVSS of the worst chain: admin session takeover in 4 steps</div></div>
+  <div class="num"><div class="v">0</div><div class="l">unverified findings exported. Unseen builds: still 22 and 20 proven</div></div>
+</div>
+
+<h3>If they ask</h3>
+<div class="qa"><div class="q">How do you avoid false positives?</div><div class="a">The proof gate. A finding needs evidence from outside the agent's own guess (browser callback, out-of-band request, database marker, or a statistical timing test). Everything else is discarded and listed with why.</div></div>
+<div class="qa"><div class="q">Could it attack something real by mistake?</div><div class="a">No. The allowlist is in the code, not a setting: loopback and the one lab subnet only. A test checks that other addresses are refused.</div></div>
+<div class="qa"><div class="q">Where is the "AI"?</div><div class="a">Choosing payloads for the context, remembering what worked (agent memory), and planning chains. A language model can help, but it never decides alone: every AI step has a deterministic fallback.</div></div>
+
+<!-- PAGE 3: BLUE -->
+<div class="newpage"></div>
+<div class="team-head"><span class="chip b">CNC 411 · BLUE</span><h2>Blue team: detect, explain, contain safely</h2><span class="who">presents: Omar · ~4 min</span></div>
+<p class="sub">An AI SOC: it reads all the logs, decides what is an attack, says why, and contains it without breaking the company.</p>
+
+<h3>How it works</h3>
+<ol class="steps">
+  <li><b>Collect.</b> Logs from FortiGate, Cisco, Windows, Linux and the web servers arrive and are turned into one common format.</li>
+  <li><b>Detect, two ways.</b> Ten correlation rules (each mapped to MITRE ATT&amp;CK) and a behaviour model (logistic regression) that scores time windows of activity.</li>
+  <li><b>Explain (XAI).</b> For every alert it shows exactly which features pushed the score up, using exact SHAP values. So the analyst sees <i>why</i> it fired.</li>
+  <li><b>Decide how much to do alone.</b> Tiered autonomy: high confidence on a normal asset → contain automatically. Protected asset or lower confidence → wait for a <b>human approval</b>. A blast-radius limit stops it from blocking too much (no self-DoS).</li>
+  <li><b>Contain and patch.</b> It sends commands to the (simulated) devices, then writes a <b>virtual patch</b> and tests it by replaying Red's own proof: 200 before, 403 after, normal traffic still 200.</li>
+  <li><b>Report.</b> Sends the incident with MTTD, MTTC, MTTR to GRC over API-04. Drift detection warns when traffic stops looking like the training data.</li>
+</ol>
+
+<div class="grid2" style="margin-top:4px">
+  <div class="box"><h3>The model cannot cheat</h3>
+    Red's traffic carries the exercise run ID. That tag is <b>not</b> allowed as a feature: features come from a whitelisted view of each event, and a test checks the scores are identical with and without the tag.</div>
+  <div class="box"><h3>What to click (tab 8421, SOC Analyst)</h3>
+    <div class="click"><b>Incidents</b> → open the new T1190 incident<br>→ the "why" panel (SHAP)<br>→ <b>Approve and execute</b> (human approval)<br><b>Virtual patching</b> → before / after replay<br><b>Detection and model</b> → confusion matrix, drift</div></div>
+</div>
+
+<div class="nums">
+  <div class="num"><div class="v">F1 0.979</div><div class="l">precision 0.996, recall 0.962, AUC 0.993 on 433 held-out windows</div></div>
+  <div class="num"><div class="v">228 · 195 · 1 · 9</div><div class="l">TP · TN · FP · FN (the confusion matrix)</div></div>
+  <div class="num"><div class="v">160 / 160</div><div class="l">unseen stealth attack windows alerted or sent to a human; none passed silently</div></div>
+</div>
+
+<h3>If they ask</h3>
+<div class="qa"><div class="q">Why logistic regression and not deep learning?</div><div class="a">It is explainable exactly (true SHAP values, not an approximation), fast, needs no outside library, and the results are already strong. In a SOC, a reason the analyst trusts matters more than one extra point of F1.</div></div>
+<div class="qa"><div class="q">What stops it from shutting down the business?</div><div class="a">Protected-asset list, blast-radius limit, confidence threshold for auto-containment, and human approval for everything else. Every action is in the audit log.</div></div>
+<div class="qa"><div class="q">Where is EVE-NG?</div><div class="a">The doctor allowed EVE-NG only as the CNC 411 network lab underneath. Everything graded (Red, Blue AI/SOAR, GRC, targets) runs from docker-compose.yml, as required.</div></div>
+
+<!-- PAGE 4: GRC -->
+<div class="newpage"></div>
+<div class="team-head"><span class="chip g">CNC 419 · GRC</span><h2>GRC: turn attacks and incidents into risk and decisions</h2><span class="who">presents: Mustafa · ~4 min</span></div>
+<p class="sub">The CISO's view: which laws apply, where we are not compliant, how big each risk is in money, and what to spend to fix it.</p>
+
+<h3>How it works</h3>
+<ol class="steps">
+  <li><b>Know the rules.</b> Eight frameworks stored clause by clause: ISO 27001, ISO 42001 (AI), PCI DSS, GDPR, NIST 800-53, NIST 800-30, Egypt PDPL and Egypt AML. It can read a new, unseen regulation PDF and add it.</li>
+  <li><b>Map and find conflicts.</b> It links clauses that ask for the same thing across frameworks, with a written reason (e.g. GDPR Art. 25 ↔ PDPL Art. 3), and flags clauses that pull in opposite directions (PCI-DSS 10.5.1 "keep logs" vs GDPR Art. 17 "erase personal data").</li>
+  <li><b>Score the risk.</b> Each asset has inherent risk (before controls) and residual risk (after controls), plus a yearly expected loss in dollars (ALE). Red's findings raise it; Blue's containment lowers it.</li>
+  <li><b>Choose what to buy.</b> The optimiser tries every combination of safeguards within the budget and picks the one that removes the most expected loss.</li>
+  <li><b>Sign off.</b> The CISO accepts the plan with a signed sign-off. The language model can draft text, but never decides.</li>
+  <li><b>Plan for the bad day.</b> Business impact analysis (BIA), breach-notification clocks (GDPR and PDPL 72 h), and an after-action review after each run.</li>
+</ol>
+
+<div class="grid2" style="margin-top:4px">
+  <div class="box"><h3>The BIA rule (they will ask)</h3>
+    <b>RTO + WRT ≤ MTD.</b> Time to restore the system plus time to check the work must fit inside the longest outage the business can survive. <b>RPO</b> (how much data we may lose) is checked on its own. Invalid input is rejected, not saved.</div>
+  <div class="box"><h3>What to click (tab 8419, CISO / Risk Owner)</h3>
+    <div class="click"><b>Risk register</b> → up after Red, down after Blue<br><b>Conflicts</b> → PCI-DSS vs GDPR side by side<br><b>Treatment and sign-off</b> → optimiser + sign-off<br><b>Resilience</b> → BIA check, breach clocks</div></div>
+</div>
+
+<div class="nums">
+  <div class="num"><div class="v">21.7 → 34.6 → 21.5</div><div class="l">mean residual risk: before, after Red proved findings, after Blue contained</div></div>
+  <div class="num"><div class="v">58.5 %</div><div class="l">expected loss removed: $2.48 M → $1.03 M for $242 k (budget $250 k)</div></div>
+  <div class="num"><div class="v">16,384</div><div class="l">possible safeguard combinations, solved exactly; return on spend (ROSI) 4.99</div></div>
+</div>
+
+<h3>If they ask</h3>
+<div class="qa"><div class="q">Is the optimiser really optimal?</div><div class="a">Yes for this size: it is an exact search (branch and bound). There are 16,384 possible combinations; the bound lets it prove the best one after exploring only 635. The answer also matches the greedy baseline. For much larger catalogues it would need a heuristic, which we say in the report.</div></div>
+<div class="qa"><div class="q">What happens when two laws conflict?</div><div class="a">The system shows both clauses side by side with a suggested resolution (keep security logs but pseudonymise personal data, with a retention limit) and leaves the decision to the CISO.</div></div>
+<div class="qa"><div class="q">Are the law texts official?</div><div class="a">No. They are short summaries we wrote, with the clause numbers kept. That is stated in the README limits.</div></div>
+
+<!-- PAGE 5: INTEGRATION + WORDS -->
+<div class="newpage"></div>
+<div class="team-head"><span class="chip p">INTEGRATION</span><h2>Integration: one run, one ID, from asset to review</h2><span class="who">presents: Omar · ~3 min</span></div>
+<p class="sub">The bonus part. The three courses only talk through the four contracts, so you can follow one exercise run from start to end.</p>
+
+<div class="grid2" style="margin-top:8px">
+  <div class="box"><h3>Show it live</h3>
+    <div class="click">docker compose run --rm purple</div>
+    <p style="margin-top:6px">Prints a PASS line for every hand-over: asset list from GRC, Red's campaign, findings reaching GRC, risk going up, Blue's incident, human approval, virtual patches, the incident with MTTD/MTTC/MTTR reaching GRC, risk going down, the after-action review. Ends with <b>ALL SMOKE CHECKS PASSED</b>.</p></div>
+  <div class="box"><h3>Why it does not break</h3>
+    <ul class="plain">
+      <li>Schema check on every message (422 if wrong)</li>
+      <li>Duplicates are safe (idempotency key)</li>
+      <li>Peer down → saved in an outbox and replayed later</li>
+      <li>Signed tokens (HMAC) between services</li>
+      <li>13 / 13 fault-injection (chaos) tests pass</li>
+    </ul></div>
+</div>
+
+<div class="nums">
+  <div class="num"><div class="v">106</div><div class="l">trace entries in one run, all joined by the same exercise run ID</div></div>
+  <div class="num"><div class="v">4,871</div><div class="l">AI tokens per loop (15 calls), $0 with the local engine, about $0.06 if priced</div></div>
+  <div class="num"><div class="v">146</div><div class="l">automated tests; CI on Linux, Windows and Docker is green</div></div>
+</div>
+
+<h3>Words you will hear (and what to say they mean)</h3>
+<table class="gloss">
+  <tr><th style="width:120px">Word</th><th>Meaning in one line</th></tr>
+  <tr><td><b>CVSS</b></td><td>A 0–10 severity score for a vulnerability.</td></tr>
+  <tr><td><b>SARIF</b></td><td>A standard JSON format for security findings that tools like GitHub can read.</td></tr>
+  <tr><td><b>Proof of concept (PoC)</b></td><td>The exact request that shows a weakness is real; Blue replays it to test its patch.</td></tr>
+  <tr><td><b>SHAP / XAI</b></td><td>How much each feature pushed an alert's score up or down: the "why" of the alert.</td></tr>
+  <tr><td><b>Drift</b></td><td>Today's traffic no longer looks like the training data, so the model may get worse.</td></tr>
+  <tr><td><b>MTTD · MTTC · MTTR</b></td><td>Mean time to detect, to contain, to recover.</td></tr>
+  <tr><td><b>SOAR</b></td><td>Automatic response playbooks (block an IP, disable an account) with guardrails.</td></tr>
+  <tr><td><b>Inherent / residual risk</b></td><td>Risk before controls / risk left after controls.</td></tr>
+  <tr><td><b>ALE · ROSI</b></td><td>Expected loss per year in money · how much loss each dollar of safeguards removes.</td></tr>
+  <tr><td><b>RTO · RPO · WRT · MTD</b></td><td>Time to restore · data we may lose · time to verify · longest outage we survive.</td></tr>
+  <tr><td><b>AAR</b></td><td>After-action review: what happened, what worked, what to fix next.</td></tr>
+  <tr><td><b>Idempotency</b></td><td>Sending the same message twice has the same effect as once.</td></tr>
+</table>
+
+<div class="tip"><b>If you do not know an answer:</b> say what the system does that you do know, then point to where it is ("that is in the GRC report, section 5" or "the test is in tests/"). Never guess a number. The numbers on these pages are all measured on 23 December.</div>
+
+<div class="foot"><span>Mobius · team Mobius · Mustafa Ahmed Gomaa 320230077 · Omar Mohamed Ali 320230069</span><span>docs/design/simple-explainer.html</span></div>
+
+</body>
+</html>

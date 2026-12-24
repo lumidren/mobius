@@ -1,4 +1,4 @@
-"""Build the three course reports and the submission documents in docs/reports into docs/pdf.
+"""Build the three course reports and the submission documents in docs/reports into docs/submission.
 
     py tools/build_reports.py            build all
     py tools/build_reports.py 418        build only sources whose name contains "418"
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from html2pdf import html_to_pdf  # noqa: E402
 
-SRC, OUT, SAMPLES = ROOT / "docs" / "reports", ROOT / "docs" / "pdf", ROOT / "docs" / "samples"
+SRC, OUT, SAMPLES = ROOT / "docs" / "reports", ROOT / "docs" / "submission", ROOT / "docs" / "samples"
 TEAM = [("Mustafa Ahmed Gomaa", "320230077"), ("Omar Mohamed Ali", "320230069")]
 REPO = "https://github.com/lumidren/mobius"
 DATE = "27 December 2026"
@@ -279,7 +279,7 @@ def build(source: Path) -> bool:
                 print(f"  retrying {source.name}: {exc.__class__.__name__}")
     finally:
         temp.unlink(missing_ok=True)
-    print(("  wrote " if ok else "  FAILED ") + f"docs/pdf/{meta['file']}.pdf")
+    print(("  wrote " if ok else "  FAILED ") + f"docs/submission/{meta['file']}.pdf")
     return ok
 
 

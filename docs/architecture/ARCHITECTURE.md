@@ -2,7 +2,7 @@
 
 Mobius is one platform with three subsystems (Red, Blue, GRC) that talk to each other only through four REST contracts. This page explains how it is put together and why.
 
-![Integrated architecture](img/architecture.png)
+![Integrated architecture](../img/architecture.png)
 
 ## 1. The loop
 
@@ -106,4 +106,4 @@ Every API call passes through the same steps, in this order:
 
 Python 3.12 standard library only. No package is installed. The web console is plain JavaScript modules and CSS with inline SVG charts. The only external program is the Edge or Chrome already on the machine, used headless to prove that an injected script really runs.
 
-Decisions and their reasons are recorded in [`docs/adr`](adr).
+Decisions and their reasons are recorded in [`adr/`](adr).

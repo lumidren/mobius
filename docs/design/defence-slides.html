@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius: Defence Slides</title>
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root {
+  --ink: #0f1424; --muted: #4f586c; --faint: #8a92a6; --line: #e3e6ee; --soft: #f6f7fb;
+  --accent: #4f54e0; --accent-2: #7b84ff; --accent-soft: #eef0ff;
+  --red: #d9433b; --red-soft: #fdeceb; --blue: #2f7fe0; --blue-soft: #e8f1fd; --grc: #129a6e; --grc-soft: #e4f6ef;
+  --night: #0b0e1a;
+}
+html, body { margin: 0; background: #fff; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); }
+.slide { width: 13.333in; height: 7.5in; padding: 0.55in 0.7in 0.45in; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+.dark { background: var(--night); color: #eef0f8; }
+
+/* chrome */
+.bar { display: flex; justify-content: space-between; align-items: center; font-family: Mono, monospace; font-size: 10pt; color: var(--faint); letter-spacing: .04em; }
+.bar .l { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.bar img { height: 20px; }
+.pg { position: absolute; right: 0.7in; bottom: 0.32in; font-family: Mono, monospace; font-size: 9pt; color: var(--faint); }
+.live { display: inline-flex; align-items: center; gap: 8px; font-family: Mono, monospace; font-size: 10pt; font-weight: 700; letter-spacing: .06em; padding: 5px 12px; border-radius: 99px; background: var(--ink); color: #fff; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4e; box-shadow: 0 0 0 4px rgba(255,90,78,.25); }
+
+.eyebrow { font-family: Mono, monospace; font-size: 11pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 26px; }
+h1 { font-size: 40pt; line-height: 1.04; letter-spacing: -.03em; margin: 8px 0 0; font-weight: 780; }
+h2 { font-size: 30pt; line-height: 1.08; letter-spacing: -.025em; margin: 6px 0 0; font-weight: 760; max-width: 10.5in; }
+.lead { font-size: 15pt; color: var(--muted); margin: 12px 0 0; max-width: 9.8in; line-height: 1.45; }
+.dark .lead { color: #b8bed4; }
+
+.body { flex: 1; display: grid; gap: 22px; margin-top: 26px; min-height: 0; }
+.two { grid-template-columns: 1.02fr 1fr; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 12px 44px; font-size: 13pt; line-height: 1.38; color: var(--muted); }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11pt; font-weight: 700; display: grid; place-items: center; }
+.steps li b { color: var(--ink); font-weight: 700; }
+.shot { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px -18px rgba(15,20,36,.35); align-self: start; background: #fff; }
+.shot img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: left top; }
+.cap { font-size: 10pt; color: var(--faint); margin-top: 8px; font-family: Mono, monospace; }
+
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.num { border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; }
+.num .v { font-size: 22pt; font-weight: 780; letter-spacing: -.03em; line-height: 1.05; }
+.num .k { font-size: 10.5pt; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+.guard { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.guard span { font-size: 11pt; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); }
+
+/* team accents */
+.r .eyebrow, .r .num .v { color: var(--red); } .r .steps li::before { background: var(--red); }
+.b .eyebrow, .b .num .v { color: var(--blue); } .b .steps li::before { background: var(--blue); }
+.g .eyebrow, .g .num .v { color: var(--grc); } .g .steps li::before { background: var(--grc); }
+.p .eyebrow, .p .num .v { color: var(--accent); } .p .steps li::before { background: var(--accent); }
+
+/* loop */
+.loop { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: stretch; margin-top: 34px; }
+.node { border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; background: #fff; }
+.node .n { font-family: Mono, monospace; font-size: 10pt; color: var(--faint); }
+.node .t { font-size: 20pt; font-weight: 760; letter-spacing: -.02em; margin: 4px 0 6px; }
+.node .d { font-size: 12.5pt; color: var(--muted); line-height: 1.4; }
+.node.gn { border-top: 5px solid var(--grc); } .node.rn { border-top: 5px solid var(--red); } .node.bn { border-top: 5px solid var(--blue); }
+.arrow { display: grid; place-items: center; color: var(--faint); font-size: 22pt; }
+.back { margin-top: 18px; text-align: center; font-family: Mono, monospace; font-size: 11pt; color: var(--faint); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5pt; }
+th { text-align: left; font-size: 9.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+td b, td code { color: var(--ink); }
+code { font-family: Mono, monospace; font-size: 11pt; background: var(--soft); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+
+/* problem slide */
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+.card h3 { margin: 0 0 10px; font-size: 16pt; }
+.card ul { margin: 0; padding-left: 20px; font-size: 13.5pt; color: var(--muted); line-height: 1.55; }
+.card.ok { border-color: #c9ccfb; background: var(--accent-soft); }
+
+/* containers */
+.boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.cbox { border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; }
+.cbox .t { font-family: Mono, monospace; font-weight: 700; font-size: 13pt; }
+.cbox .port { font-family: Mono, monospace; font-size: 10.5pt; color: var(--faint); margin-top: 2px; }
+.cbox .d { font-size: 11.5pt; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+.cbox.rb { border-top: 5px solid var(--red); } .cbox.bb { border-top: 5px solid var(--blue); } .cbox.gb { border-top: 5px solid var(--grc); } .cbox.lb { border-top: 5px solid var(--faint); }
+.netline { margin-top: 12px; border: 1px dashed #c3c8d6; border-radius: 12px; padding: 10px 14px; font-family: Mono, monospace; font-size: 10.5pt; color: var(--muted); text-align: center; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.fact { background: var(--soft); border-radius: 12px; padding: 13px 15px; font-size: 12pt; color: var(--muted); line-height: 1.4; }
+.fact b { display: block; color: var(--ink); font-size: 13pt; margin-bottom: 3px; }
+
+/* title */
+.title-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.title-wrap .logo { height: 74px; align-self: flex-start; }
+.title-wrap h1 { font-size: 50pt; margin-top: 34px; color: #fff; max-width: 10in; }
+.title-wrap h1 em { font-style: normal; color: var(--accent-2); }
+.team { display: flex; gap: 40px; margin-top: 34px; font-size: 13pt; color: #b8bed4; }
+.team b { display: block; color: #fff; font-size: 15pt; font-weight: 650; }
+.team .id { font-family: Mono, monospace; font-size: 11pt; color: #8a91aa; }
+.courses { display: flex; gap: 10px; margin-top: 30px; }
+.courses span { font-family: Mono, monospace; font-size: 10.5pt; font-weight: 700; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); }
+.courses .cr { color: #ff8a82; } .courses .cb { color: #7fb5ff; } .courses .cg { color: #5fd3a6; }
+.knot { position: absolute; right: -1.2in; top: 0.5in; width: 7.2in; opacity: .07; }
+
+/* agenda */
+.agenda { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; }
+.ag { border-radius: 16px; padding: 18px; border: 1px solid var(--line); }
+.ag .min { font-family: Mono, monospace; font-size: 11pt; color: var(--faint); }
+.ag .t { font-size: 19pt; font-weight: 760; margin: 6px 0 4px; letter-spacing: -.02em; }
+.ag .who { font-size: 12pt; color: var(--muted); }
+.ag .tab { margin-top: 12px; font-family: Mono, monospace; font-size: 10.5pt; color: var(--muted); background: var(--soft); border-radius: 8px; padding: 6px 9px; }
+.ag.ra { border-top: 5px solid var(--red); } .ag.ba { border-top: 5px solid var(--blue); } .ag.ga { border-top: 5px solid var(--grc); } .ag.pa { border-top: 5px solid var(--accent); }
+
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin-top: 28px; }
+.lim { border-left: 3px solid var(--line); padding: 2px 0 2px 16px; font-size: 13pt; color: var(--muted); line-height: 1.45; }
+.lim b { color: var(--ink); display: block; font-size: 14pt; margin-bottom: 2px; }
+
+.end { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.end h1 { color: #fff; font-size: 54pt; }
+.end .lead { font-size: 16pt; }
+.links { margin-top: 30px; font-family: Mono, monospace; font-size: 12pt; color: #b8bed4; line-height: 1.9; }
+.links b { color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide dark">
+  <img class="knot" src="../brand/mobius-symbol-white.svg" alt="">
+  <div class="title-wrap">
+    <img class="logo" src="../brand/mobius-lockup-on-dark.svg" alt="Mobius">
+    <h1>Red, Blue and GRC<br>as <em>one closed loop</em>.</h1>
+    <div class="courses"><span class="cr">CNC 418 · RED</span><span class="cb">CNC 411 · BLUE</span><span class="cg">CNC 419 · GRC</span></div>
+    <div class="team">
+      <div><b>Mustafa Ahmed Gomaa</b><span class="id">320230077</span></div>
+      <div><b>Omar Mohamed Ali</b><span class="id">320230069</span></div>
+      <div><b>Dr. Hataba</b>Integrated capstone · 27 December 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 AGENDA -->
+<section class="slide">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· DEFENCE</span><span>15 MIN LIVE · 30 MIN Q&amp;A</span></div>
+  <div class="eyebrow" style="color:var(--accent)">The next 15 minutes</div>
+  <h2>Everything you see is live, from the docker-compose stack.</h2>
+  <div class="agenda">
+    <div class="ag ra"><div class="min">~4 MIN</div><div class="t">CNC 418 Red</div><div class="who">Mustafa</div><div class="tab">red :8420</div></div>
+    <div class="ag ba"><div class="min">~4 MIN</div><div class="t">CNC 411 Blue</div><div class="who">Omar</div><div class="tab">blue :8421</div></div>
+    <div class="ag ga"><div class="min">~4 MIN</div><div class="t">CNC 419 GRC</div><div class="who">Mustafa</div><div class="tab">grc :8419</div></div>
+    <div class="ag pa"><div class="min">~3 MIN</div><div class="t">Integration</div><div class="who">Omar</div><div class="tab">compose run purple</div></div>
+  </div>
+  <div class="vs" style="margin-top:34px">
+    <div class="card"><h3>The usual way</h3><ul><li>Red hands over a PDF of guesses</li><li>Blue cannot tell the exercise from a real attack</li><li>GRC updates a spreadsheet weeks later</li></ul></div>
+    <div class="card ok"><h3>Mobius</h3><ul><li>Red reports only what it can prove</li><li>Blue detects, explains and contains, safely</li><li>GRC recalculates risk from what really happened</li></ul></div>
+  </div>
+  <div class="pg">02</div>
+</section>
+
+<!-- 3 LOOP -->
+<section class="slide p">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· HOW IT FITS</span><span>FOUR FROZEN CONTRACTS</span></div>
+  <div class="eyebrow">The closed loop</div>
+  <h2>Every hand-over is a real API call you can open.</h2>
+  <div class="loop">
+    <div class="node gn"><div class="n">01 · API-01</div><div class="t">GRC ranks</div><div class="d">Asset criticality and the standards that apply.</div></div>
+    <div class="arrow">→</div>
+    <div class="node rn"><div class="n">02 · API-02 / 03</div><div class="t">Red proves</div><div class="d">Attacks the top assets in the lab. Only proven findings go back.</div></div>
+    <div class="arrow">→</div>
+    <div class="node bn"><div class="n">03 · API-04</div><div class="t">Blue stops</div><div class="d">Detects from the logs, explains, contains, reports the incident.</div></div>
+    <div class="arrow">→</div>
+    <div class="node gn"><div class="n">04</div><div class="t">GRC updates</div><div class="d">Risk up after Red, down after Blue. After-action review.</div></div>
+  </div>
+  <div class="back">↺ the recalculated risk decides what the next exercise targets</div>
+  <table style="margin-top:22px">
+    <tr><th style="width:12%">Contract</th><th style="width:18%">From → to</th><th>Carries</th></tr>
+    <tr><td><code>API-01</code></td><td>GRC → Red, Blue</td><td>Asset profile: address, criticality tier, applicable standards</td></tr>
+    <tr><td><code>API-02</code></td><td>Red → lab → Blue</td><td>Attack traffic tagged with one <b>X-Exercise-Run-ID</b></td></tr>
+    <tr><td><code>API-03</code></td><td>Red → GRC</td><td>Verified findings, JSON and SARIF 2.1.0, with proof and CVSS</td></tr>
+    <tr><td><code>API-04</code></td><td>Blue → GRC</td><td>Incident with ATT&amp;CK technique, containment, MTTD / MTTC / MTTR</td></tr>
+  </table>
+  <div class="pg">03</div>
+</section>
+
+<!-- 4 ARCHITECTURE -->
+<section class="slide">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· DEPLOYMENT</span><span>docker compose up -d</span></div>
+  <div class="eyebrow" style="color:var(--accent)">Architecture</div>
+  <h2>One image, four microservices, one private network.</h2>
+  <div class="body" style="grid-template-rows:auto auto 1fr">
+    <div class="boxes">
+      <div class="cbox gb"><div class="t">grc</div><div class="port">:8419 · CNC 419</div><div class="d">Knowledge base, mapping, risk, optimiser, BIA, policies, AAR</div></div>
+      <div class="cbox rb"><div class="t">red</div><div class="port">:8420 · CNC 418</div><div class="d">Recon, payloads, proof gate, chain planner, SARIF</div></div>
+      <div class="cbox bb"><div class="t">blue</div><div class="port">:8421 · CNC 411</div><div class="d">Parsers, rules, behaviour model, SHAP, SOAR, virtual patching</div></div>
+      <div class="cbox lb"><div class="t">lab</div><div class="port">internal only</div><div class="d">Payments site, LLM chatbot, mobile API; FortiGate, Cisco, Windows, AD simulators</div></div>
+    </div>
+    <div class="netline">labnet 172.28.0.0/24 — the only subnet Red's hard-coded allowlist accepts besides loopback</div>
+    <div class="facts">
+      <div class="fact"><b>Contracts are JSON Schemas</b>Invalid → 422, duplicate → safe, conflict → 409. HMAC-signed tokens between services.</div>
+      <div class="fact"><b>Python 3.12, standard library only</b>No third-party packages. SQLite per service, append-only hash-chained audit log.</div>
+      <div class="fact"><b>Three layouts, same code</b>Split (graded), standalone with mock peer JSON, and all-in-one. EVE-NG only under CNC 411's network lab.</div>
+    </div>
+  </div>
+  <div class="pg">04</div>
+</section>
+
+<!-- 5 RED -->
+<section class="slide r">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 418</span><span class="live">LIVE · red :8420</span></div>
+  <div class="eyebrow">Red team · Mustafa</div>
+  <h2>Attack, but only report what is proven.</h2>
+  <div class="body two">
+    <div>
+      <ol class="steps">
+        <li><b>Prioritise</b> from GRC's asset list (API-01).</li>
+        <li><b>Recon</b> the routes and parameters. Nothing hard-coded: works on unseen builds.</li>
+        <li><b>Hypothesise and test</b> with context-aware payloads and memory.</li>
+        <li><b>Proof gate:</b> browser callback, out-of-band hit, database marker or a statistical timing test. No proof → discarded with a reason.</li>
+        <li><b>Chain and report</b> to GRC (API-03), JSON and SARIF.</li>
+      </ol>
+      <div class="guard"><span>Hard-coded allowlist</span><span>Step budget</span><span>Rate governor</span><span>0 unverified exported</span></div>
+    </div>
+    <div>
+      <div class="shot"><img src="../img/06-red-chain.png" alt="attack chain"></div>
+      <div class="nums">
+        <div class="num"><div class="v">25 / 10</div><div class="k">verified / discarded</div></div>
+        <div class="num"><div class="v">9.3</div><div class="k">CVSS, 4-step admin takeover chain</div></div>
+        <div class="num"><div class="v">22 · 20</div><div class="k">proven on two unseen builds</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">05</div>
+</section>
+
+<!-- 6 BLUE -->
+<section class="slide b">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 411</span><span class="live">LIVE · blue :8421</span></div>
+  <div class="eyebrow">Blue team · Omar</div>
+  <h2>Detect, explain why, contain without self-DoS.</h2>
+  <div class="body two">
+    <div>
+      <ol class="steps">
+        <li><b>Normalise</b> FortiGate, Cisco, Windows, Linux and web logs into one schema.</li>
+        <li><b>Detect</b> with 10 ATT&amp;CK-mapped rules and a behaviour model.</li>
+        <li><b>Explain</b> every alert with exact SHAP values.</li>
+        <li><b>Tiered autonomy:</b> auto-contain only above the confidence bar; protected assets need a human; blast-radius limit.</li>
+        <li><b>Virtual patch</b> validated by replaying Red's PoC: 200 → 403, normal traffic still 200.</li>
+      </ol>
+      <div class="guard"><span>Run-ID is not a feature</span><span>Human approval</span><span>Drift detection</span></div>
+    </div>
+    <div>
+      <div class="shot"><img src="../img/18-blue-xai.png" alt="alert explanation"></div>
+      <div class="nums">
+        <div class="num"><div class="v">0.979</div><div class="k">F1 · P 0.996 · R 0.962 · AUC 0.993</div></div>
+        <div class="num"><div class="v">228·195·1·9</div><div class="k">TP · TN · FP · FN, 433 windows</div></div>
+        <div class="num"><div class="v">160/160</div><div class="k">unseen stealth windows caught or escalated</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">06</div>
+</section>
+
+<!-- 7 GRC -->
+<section class="slide g">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· CNC 419</span><span class="live">LIVE · grc :8419</span></div>
+  <div class="eyebrow">GRC · Mustafa</div>
+  <h2>Risk, money and decisions from real evidence.</h2>
+  <div class="body two">
+    <div>
+      <ol class="steps">
+        <li><b>Eight frameworks</b> clause by clause; ingests an unseen regulation PDF.</li>
+        <li><b>Map with rationale</b> (GDPR Art. 25 ↔ PDPL Art. 3) and <b>flag conflicts</b> (PCI-DSS 10.5.1 vs GDPR Art. 17).</li>
+        <li><b>Risk register</b>: inherent and residual risk, ALE in dollars, moved by Red and Blue.</li>
+        <li><b>Exact optimiser</b> picks safeguards within budget; CISO signs off. The LLM never decides.</li>
+        <li><b>Resilience</b>: BIA (RTO + WRT ≤ MTD, RPO separately), breach clocks, after-action review.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="shot"><img src="../img/14-grc-risk-register.png" alt="risk register"></div>
+      <div class="nums">
+        <div class="num"><div class="v">21.7→34.6→21.5</div><div class="k">mean residual risk: before, after Red, after Blue</div></div>
+        <div class="num"><div class="v">58.5%</div><div class="k">loss removed for $242k of a $250k budget</div></div>
+        <div class="num"><div class="v">4.99</div><div class="k">ROSI; exact over 16,384 options</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">07</div>
+</section>
+
+<!-- 8 INTEGRATION -->
+<section class="slide p">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· INTEGRATION</span><span class="live">LIVE · compose run purple</span></div>
+  <div class="eyebrow">Integration · Omar</div>
+  <h2>One run, one ID, from asset to after-action review.</h2>
+  <div class="body two">
+    <div>
+      <ol class="steps">
+        <li><b>API-01</b> Red receives the asset list from the GRC container.</li>
+        <li><b>API-02</b> attack traffic carries the exercise run ID into the lab's logs.</li>
+        <li><b>API-03</b> every verified finding reaches GRC; inherent risk goes up.</li>
+        <li><b>API-04</b> Blue's incident with MTTD / MTTC / MTTR reaches GRC; residual risk goes down.</li>
+        <li><b>Resilient:</b> schema checks, idempotency, outbox and replay when a peer is down.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="shot"><img src="../img/03-trace-timeline.png" alt="trace timeline"></div>
+      <div class="nums">
+        <div class="num"><div class="v">106</div><div class="k">trace entries joined by one run ID</div></div>
+        <div class="num"><div class="v">13/13</div><div class="k">fault-injection tests pass</div></div>
+        <div class="num"><div class="v">4,871</div><div class="k">AI tokens per loop · $0 local</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">08</div>
+</section>
+
+<!-- 9 QUALITY -->
+<section class="slide">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· ENGINEERING</span><span>MEASURED 23 DEC 2026</span></div>
+  <div class="eyebrow" style="color:var(--accent)">Quality, cost and decisions</div>
+  <h2>Measured, tested, and every choice written down.</h2>
+  <div class="nums" style="grid-template-columns:repeat(4,1fr);margin-top:30px">
+    <div class="num"><div class="v" style="color:var(--accent)">146</div><div class="k">automated tests; CI on Linux, Windows and Docker</div></div>
+    <div class="num"><div class="v" style="color:var(--accent)">59 / 59</div><div class="k">SRS features, M01–M12 and E01–E08</div></div>
+    <div class="num"><div class="v" style="color:var(--accent)">8 / 8</div><div class="k">AI quality gates pass</div></div>
+    <div class="num"><div class="v" style="color:var(--accent)">$0.055</div><div class="k">per loop if priced externally; 15 AI calls, ~2 ms each</div></div>
+  </div>
+  <table style="margin-top:26px">
+    <tr><th style="width:9%">ADR</th><th style="width:38%">Decision</th><th>Why</th></tr>
+    <tr><td><code>0001</code></td><td><b>One codebase, three services</b></td><td>Same code path in one process and in four containers; only REST between them.</td></tr>
+    <tr><td><code>0002</code></td><td><b>The LLM is never the authority</b></td><td>Every AI task has a deterministic fallback; humans sign the decisions.</td></tr>
+    <tr><td><code>0003</code></td><td><b>Proof gate and hard allowlist</b></td><td>No unproven finding is exported; Red cannot leave the lab.</td></tr>
+    <tr><td><code>0004</code></td><td><b>Interpretable model, exact explanations</b></td><td>True SHAP values an analyst can trust, no black box.</td></tr>
+  </table>
+  <div class="pg">09</div>
+</section>
+
+<!-- 10 LIMITS -->
+<section class="slide">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup.svg" alt="">· HONESTY</span><span>WHAT WE DO NOT CLAIM</span></div>
+  <div class="eyebrow" style="color:var(--accent)">Limits</div>
+  <h2>What the numbers mean, and what they do not.</h2>
+  <div class="limits">
+    <div class="lim"><b>The lab is simulated</b>FortiGate, Cisco, Windows and AD are small programs that speak the same commands and log formats. No real device.</div>
+    <div class="lim"><b>The model fits this lab</b>Trained and tested on the lab's own synthetic logs. The metrics describe this lab, not a production network.</div>
+    <div class="lim"><b>The default AI is local</b>A deterministic engine. Ollama and Anthropic adapters exist with fallback, not run against live services here.</div>
+    <div class="lim"><b>Law texts are summaries</b>Written for the project with clause numbers kept. Not official texts, not legal advice.</div>
+    <div class="lim"><b>Red is a teaching tool</b>Locked in code to loopback and one lab subnet. Not a scanner for other networks.</div>
+    <div class="lim"><b>Next steps</b>Real device integration in EVE-NG, a larger safeguard catalogue with a heuristic optimiser, live LLM evaluation.</div>
+  </div>
+  <div class="pg">10</div>
+</section>
+
+<!-- 11 END -->
+<section class="slide dark">
+  <img class="knot" src="../brand/mobius-symbol-white.svg" alt="">
+  <div class="bar"><span class="l"><img src="../brand/mobius-lockup-on-dark.svg" alt=""></span><span>THANK YOU</span></div>
+  <div class="end">
+    <h1>Questions.</h1>
+    <p class="lead">Any file, any feature: we can open it live.</p>
+    <div class="links">
+      <div><b>Code</b>&nbsp;&nbsp;github.com/lumidren/mobius</div>
+      <div><b>Run</b>&nbsp;&nbsp;&nbsp;docker compose up -d · docker compose run --rm purple</div>
+      <div><b>Team</b>&nbsp;&nbsp;Mustafa Ahmed Gomaa 320230077 · Omar Mohamed Ali 320230069</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

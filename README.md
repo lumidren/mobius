@@ -152,7 +152,7 @@ Decisions are recorded in [`docs/adr`](docs/adr); more detail is in [`docs/ARCHI
 | Folder | Contents |
 |---|---|
 | [`docs/submission`](docs/submission) | The hand-in set: `Team_Mobius_CNC418_Report`, `_CNC411_Report`, `_CNC419_Report` (8 pages each), the integration appendix, the final frozen SRS and the business model canvas |
-| [`docs/study`](docs/study) | The defence pack: a five-page simple explainer, the slide deck, the Docker run guide, the A-to-Z study guide, the question bank and the hand-in checklist |
+| [`docs/study`](docs/study) | The defence pack: a five-page simple explainer, the slide deck, the Docker run guide, the A-to-Z study guide, the question bank, the hand-in checklist and the video recording scripts |
 | [`docs/samples`](docs/samples) | Real JSON and SARIF from measured runs |
 | [`docs/brand`](docs/brand) | The logo kit |
 

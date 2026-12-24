@@ -1,180 +1,191 @@
-# Mobius
+<p align="center">
+  <img src="docs/brand/readme-banner.png" alt="Mobius: Red, Blue and GRC as one closed loop" width="100%">
+</p>
 
-**A platform where the Red team, the Blue team and GRC work as one loop.**
+<p align="center">
+  <a href="https://github.com/lumidren/mobius/actions/workflows/ci.yml"><img src="https://github.com/lumidren/mobius/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.12-4f54e0" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/dependencies-0-4f54e0" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/tests-146-4f54e0" alt="146 tests">
+  <img src="https://img.shields.io/badge/SRS%20features-59%2F59-4f54e0" alt="59 of 59 SRS features">
+  <img src="https://img.shields.io/badge/deploy-docker%20compose-4f54e0" alt="docker compose">
+</p>
 
-GRC tells Red what matters most. Red attacks it and proves which weaknesses can actually be exploited. Blue detects the attack, explains the alert, and contains it safely. GRC then recalculates risk from what happened. Every hand-over is a real API call that you can open and read.
-
-Built for the integrated cybersecurity capstone: **CNC 418** (Red), **CNC 411** (Blue), **CNC 419** (GRC). It covers all 59 feature IDs of the enterprise SRS, including the stretch and bonus modules.
-
-![Mission control](docs/img/dark-mission-control.png)
-
-```
-py mobius.py            # then open http://127.0.0.1:8418
-```
-
-No install step. Python 3.12 standard library only. Zero third-party packages.
+<p align="center">
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#measured-results">Results</a> ·
+  <a href="#inside-the-console">Screens</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="docs/submission">Submission</a> ·
+  <a href="docs/study">Study pack</a>
+</p>
 
 ---
 
-## What it does
+Most organisations run offence, defence and governance as three teams that hand each other PDFs. **Mobius joins them into one loop.** GRC says which systems matter most. Red attacks those and reports only what it can prove. Blue detects the attack, explains why it fired, and contains it without taking the business down. GRC then recalculates risk, in money, from what really happened, and that decides what the next exercise targets.
 
-| | Red (CNC 418) | Blue (CNC 411) | GRC (CNC 419) |
+Every hand-over is a real, schema-checked API call between separate services, and every step of one exercise is joined by a single run ID you can follow from the asset to the after-action review.
+
+Built for the integrated cybersecurity capstone: **CNC 418** Red · **CNC 411** Blue · **CNC 419** GRC.
+
+## Run it
+
+**Docker (the graded layout, four microservices):**
+
+```bash
+docker compose up --build -d        # grc :8419 · red :8420 · blue :8421 · lab (internal)
+docker compose run --rm purple      # drive the closed loop across the services; ends with ALL SMOKE CHECKS PASSED
+docker compose down -v              # stop and delete the demo data
+```
+
+**Without Docker (one process, the whole console on one port):**
+
+```bash
+py mobius.py                        # open http://127.0.0.1:8418 and pick the CISO persona
+```
+
+No install step: Python 3.12 and the standard library only. Edge or Chrome is used headless to prove script execution (the Docker image ships Chromium). On Linux and macOS use `python3`.
+
+<details>
+<summary><b>Every other command</b></summary>
+
+| Goal | Command |
+|---|---|
+| Full loop in the terminal | `py mobius.py demo` |
+| Fault-injection suite | `py mobius.py chaos` |
+| All tests | `py mobius.py test` |
+| An "unseen" lab build with different routes | `py mobius.py serve --variant delta7` |
+| One subsystem alone, peers from mock JSON | `MOBIUS_MODE=standalone py mobius.py serve --service blue` |
+| Docker, each subsystem alone with mock peers | `docker compose -f docker-compose.standalone.yml up --build` |
+| Docker, everything in one container (Mission control) | `docker compose -p mobius-all -f docker-compose.allinone.yml up --build -d` |
+| Clear the demo database | `py mobius.py reset` |
+| Retake the screenshots | `py tools/screenshots.py` (console running, one loop done) |
+
+Settings are environment variables; [`.env.example`](.env.example) lists every one with its default and no secrets. Demo personas sign in with one click; their details are in `mobius/data/demo_users.json`. A step-by-step guide for the defence laptop is in [`docs/study/3-Run-With-Docker.txt`](docs/study/3-Run-With-Docker.txt).
+
+</details>
+
+## How it works
+
+<p align="center"><img src="docs/img/architecture.png" alt="Architecture: Red, GRC and Blue services, the API gateway and the isolated lab" width="100%"></p>
+
+| | **Red** · CNC 418 | **Blue** · CNC 411 | **GRC** · CNC 419 |
 |---|---|---|---|
-| **Core** | Autonomous campaigns against a web shop, an LLM chatbot and a mobile API | Collects FortiGate, Cisco, Windows, Linux and web logs into one schema | Eight frameworks as a searchable clause base; ingests an unseen regulation PDF |
-| **Intelligence** | Context-aware payloads, memory, six multi-step attack chains, WAF evasion | Ten correlation rules, a behaviour model, exact SHAP explanations, drift detection | Structural cross-framework mapping with rationale, conflict detection, six risk methodologies |
-| **Guardrails** | Hard-coded target allowlist, step budget, rate governor, proof gate | Tiered autonomy, protected-asset list, blast-radius limit, human approval | Signed CISO sign-off, BIA arithmetic that rejects invalid input, LLM never decides |
-| **Output** | Verified findings as JSON and SARIF 2.1.0 with reproduction steps | Incidents with MTTD, MTTC, MTTR and validated virtual patches | Live risk register, optimised safeguard portfolio, policies, breach clocks, after-action reviews |
+| **Job** | Prove which weaknesses are really exploitable | Detect, explain and contain the attack | Turn findings and incidents into risk and decisions |
+| **Engine** | Recon → hypothesis → context-aware payload → proof → chain planner, with agent memory | Five log parsers → one schema → 10 ATT&CK rules + a behaviour model → exact SHAP → SOAR | Eight frameworks as clauses, unseen-PDF ingestion, mapping with rationale, conflicts, six risk methods |
+| **Guardrails** | Hard-coded target allowlist, step budget, rate governor, proof gate | Tiered autonomy, protected assets, blast-radius limit, human approval | Signed CISO sign-off, BIA arithmetic that rejects bad input, the LLM never decides |
+| **Output** | Verified findings as JSON and SARIF 2.1.0 (API-03) | Incidents with MTTD, MTTC, MTTR (API-04) and validated virtual patches | Live risk register, exact safeguard optimiser, policies, breach clocks, after-action reviews |
+
+**The four contracts** are frozen JSON Schemas in [`mobius/core/schemas`](mobius/core/schemas), described in [`docs/openapi.json`](docs/openapi.json):
+
+| Contract | From → to | Carries |
+|---|---|---|
+| `API-01` | GRC → Red, Blue | Asset profile: address, criticality tier, applicable standards |
+| `API-02` | Red → lab → Blue | Attack traffic tagged with one `X-Exercise-Run-ID` |
+| `API-03` | Red → GRC | Verified findings with proof, CVSS and reproduction steps |
+| `API-04` | Blue → GRC | Incident with ATT&CK technique, containment and timings |
+
+Invalid input gets HTTP 422 and nothing is stored. A repeated delivery is safe (idempotency key) and a conflicting one gets 409. If a peer is down, messages wait in an outbox and replay later. Services authenticate with HMAC-signed tokens. Everything is written to an append-only, hash-chained audit log that the database itself refuses to change.
+
+**Three design rules hold everything together:**
+
+- **No proof, no finding.** A real headless browser runs the script and calls back, an out-of-band listener receives the request, the database returns a computed marker, or a timing difference passes a statistical test. A guess without proof is discarded and listed with the reason.
+- **The model cannot cheat.** Blue's features come from an allow-listed view of each event. The exercise run ID is not on the list, and a test checks that feature vectors are identical with and without it.
+- **A language model never decides.** Every AI task has a deterministic fallback. The default provider is a local engine that needs no network. Ollama and Anthropic adapters can be switched on in Admin.
 
 ## Measured results
 
-Everything below comes from runs on this code. Nothing is estimated. The lab, its logs and its data are synthetic.
+Everything below comes from runs of this code on 23 December 2026. Nothing is estimated. The lab, its logs and its data are synthetic. Raw captures are in [`docs/samples`](docs/samples).
 
 **Red**, one campaign per target:
 
-| Target | Verified findings | Discarded hypotheses | Chains | Unverified exported | Time |
+| Target | Verified | Discarded | Chains | Unverified exported | Time |
 |---|---|---|---|---|---|
 | Payments portal (web) | 25 | 10 | 4 | 0 | 18 s |
 | Support chatbot (LLM) | 5 | 0 | 1 | 0 | 5 s |
 | Mobile banking API | 6 | 2 | 1 | 0 | 1 s |
 
-The most severe chains: administrator session takeover (CVSS 9.3, four steps: reflected XSS, readable cookie, staff member opens a link, session replay), forged admin token on the mobile API (9.8), and admin console reached with a leaked key (9.1). Against two re-skinned "unseen" builds of the shop, with different routes and parameter names, the same agent proved 22 and 20 findings.
+Worst chains: administrator session takeover (CVSS 9.3, four proven steps), forged admin token on the mobile API (9.8), admin console reached with a leaked key (9.1). On two re-skinned "unseen" builds, with different routes and parameter names, the same agent proved 22 and 20 findings.
 
-**Blue**, behaviour model on a held-out test set of 433 labelled windows:
+**Blue**, behaviour model on 433 held-out labelled windows:
 
 | TP | TN | FP | FN | Precision | Recall | F1 | AUC |
 |---|---|---|---|---|---|---|---|
 | 228 | 195 | 1 | 9 | 0.996 | 0.962 | 0.979 | 0.993 |
 
-Per platform F1: Windows 1.00, Linux 1.00, network 1.00, web 0.81. On eight stealth attack variants the model never saw, 160 of 160 windows were either alerted or escalated to a human; none passed silently.
+On eight stealth attack variants the model never saw, 160 of 160 windows were alerted or escalated to a human. Eleven virtual patches were validated by replaying Red's own proof of concept (HTTP 200 before, 403 after, normal traffic still 200).
 
-**Closed loop** on the payments portal (`py mobius.py demo`): mean residual risk 21.7 before, 33.8 when Red proved its findings, 21.5 after Blue's containment and virtual patches. Eleven virtual patches validated by replaying Red's own proof of concept (HTTP 200 before, 403 after, normal request still 200); nine findings correctly reported as not patchable at the network layer.
+**GRC**, closed loop on the payments portal: mean residual risk **21.7** before the exercise, **34.6** once Red proved its findings, **21.5** after Blue's containment and patches. The budget optimiser at USD 250,000 solves the portfolio exactly by branch and bound (16,384 combinations, 635 explored): a USD 242,000 selection cuts yearly expected loss from USD 2.48 M to USD 1.03 M (58.5 %), return on security investment 4.99.
 
-**Evasion round** (Red mutates, Blue adapts): 15 findings against a signature WAF, 16 when Red slowed down and encoded its payloads, 9 after Blue deployed virtual patches. Blue detected every round in under 1.5 seconds.
+**Integration**: one run leaves 106 trace entries joined by its run ID. 13 of 13 fault-injection tests pass (duplicates, conflicts, malformed JSON, out-of-order events, peer outage with replay, AI timeout). In the evasion round, 16 findings got through a signature WAF, 16 again when Red slowed down and encoded its payloads, and 9 after Blue's virtual patches. AI cost: 15 calls and 4,871 tokens per loop, USD 0 on the local engine, about USD 0.055 at external prices.
 
-**GRC**, budget optimiser at USD 250,000: an exact search over 16,384 safeguard combinations chose a USD 242,000 portfolio that removes USD 3,916,023 of yearly expected loss (return 15.2x).
+**Quality**: 146 automated tests. CI runs them on Linux and Windows, scans for secrets, builds the image and drives the full loop across the four containers.
 
-**Resilience**: 13 of 13 fault-injection tests pass (duplicate and conflicting deliveries, malformed JSON, out-of-order events, peer outage with cache, outbox and replay, AI provider timeout).
+## Inside the console
 
-**Quality**: 145 automated tests. CI runs them on Linux and Windows, builds the Docker image, and drives the full loop in three container layouts.
-
-## A two-minute tour
-
-1. Start it: `py mobius.py`. Open `http://127.0.0.1:8418`.
-2. Choose the **CISO** persona. Press **Run the closed loop** on Mission control.
-3. Watch the four steps: GRC publishes asset criticality, Red attacks and proves, Blue detects and contains, GRC recalculates.
-4. Open **Purple loop and trace** to see one timeline from asset to after-action review, joined by a single exercise run ID.
-
-| Red: proven chain | Blue: why the alert fired |
+| Mission control | Red: a proven chain |
 |---|---|
-| ![chain](docs/img/06-red-chain.png) | ![xai](docs/img/18-blue-xai.png) |
+| ![Mission control](docs/img/02-mission-control.png) | ![Attack chain](docs/img/06-red-chain.png) |
 
-| GRC: conflicting obligations side by side | GRC: optimised safeguard portfolio |
+| Blue: why the alert fired | GRC: conflicting obligations |
 |---|---|
-| ![conflicts](docs/img/13-grc-conflicts.png) | ![optimiser](docs/img/19-grc-optimiser.jpg) |
+| ![SHAP explanation](docs/img/18-blue-xai.png) | ![Conflicts](docs/img/13-grc-conflicts.png) |
 
-| Sign-in | Risk register (dark theme) |
+| GRC: risk register | One run, one trace |
 |---|---|
-| ![sign-in](docs/img/dark-sign-in.png) | ![risk](docs/img/dark-grc-risk-register.png) |
+| ![Risk register](docs/img/14-grc-risk-register.png) | ![Trace timeline](docs/img/03-trace-timeline.png) |
 
-The console is built as a technical instrument: near-black, one signal accent, hairlines, monospace labels, UTC everywhere. It has a dark and a light theme (button at the top right). Any page and tab can be opened by link, for example `http://127.0.0.1:8418/?demo=ciso&theme=light#/grc?tab=risk`.
+Dark and light themes, UTC everywhere, and every page and tab can be opened by link, for example `http://127.0.0.1:8418/?demo=ciso&theme=dark#/grc?tab=risk`.
 
-## How it is built
+## Architecture
 
-![Architecture](docs/img/architecture.png)
+- **One codebase, four services.** `grc`, `red`, `blue` and `lab` run from one image and share nothing but the REST contracts and a private network (`172.28.0.0/24`), the only subnet Red's allowlist accepts besides loopback. The single-process layout runs exactly the same code path, over the same REST calls.
+- **Standard library only.** HTTP server, router, JSON Schema validator, PDF text reader, logistic regression and exact SHAP are all written here. No third-party package is installed anywhere.
+- **SQLite per service**, an append-only hash-chained audit log, and an outbox for peer outages.
+- **EVE-NG** is allowed only as the network lab under CNC 411. Everything graded runs from `docker-compose.yml`.
 
-```
-        API-01 asset criticality                     API-03 verified findings
-  GRC ───────────────────────────► Red ──────────────────────────────────────► GRC
-   ▲                                │  attack traffic tagged with                │ inherent risk goes up
-   │                                │  X-Exercise-Run-ID (API-02)                │
-   │                                ▼                                            ▼
-   │                           Lab targets ──► device and web logs ──► Blue ──► detect, explain, contain
-   │                                                                    │
-   └────────────────────────────────────────────────────────────────────┘
-                 API-04 incidents with MTTD / MTTC / MTTR  →  residual risk recalculated
-```
-
-- **One codebase, three services.** The subsystems only exchange data over REST, even inside one process, so the single-process demo and the four-container deployment run the same code path.
-- **Contracts are frozen JSON Schemas** in `mobius/core/schemas`, checked on every call by a validator written in this repository. Invalid input returns HTTP 422 and nothing is stored.
-- **A finding needs proof.** A real headless browser executes the script and calls back; an out-of-band listener receives the request; the database returns a computed marker; a timing difference passes a statistical test. A guess with no proof is discarded and listed with the reason.
-- **The model cannot cheat.** Features are computed from a view of each event that lists the allowed fields. The exercise tag is not on the list, and a test compares feature vectors with and without the tag.
-- **A language model never decides.** Every AI task has a deterministic fallback. The default provider is a local engine that needs no network; Ollama and Anthropic adapters can be switched on in Admin.
-- **Everything is audited** in an append-only, hash-chained log that the database itself refuses to update or delete.
-
-More detail: [architecture](docs/ARCHITECTURE.md), [decision records](docs/adr), [contracts and open questions](docs/CONTRACTS.md), [business canvas](docs/BUSINESS_CANVAS.md).
-
-## Run it
-
-| Goal | Command |
-|---|---|
-| Console and everything else | `py mobius.py` |
-| Full loop in the terminal | `py mobius.py demo` |
-| Fault-injection suite | `py mobius.py chaos` |
-| All tests | `py mobius.py test` |
-| A different "unseen" lab build | `py mobius.py serve --variant delta7` |
-| One subsystem alone, from fixtures | `MOBIUS_MODE=standalone py mobius.py serve --service blue` |
-| Docker: GRC, Red, Blue and the lab as separate services (default) | `docker compose up --build -d` |
-| Run the closed loop across those services | `docker compose run --rm purple` |
-| Docker, each subsystem alone with mock fixtures | `docker compose -f docker-compose.standalone.yml up --build` |
-| Docker, everything in one container | `docker compose -f docker-compose.allinone.yml up --build` |
-| Clear the demo database | `py mobius.py reset` |
-| Retake the documentation screenshots | `py tools/screenshots.py` (console running, one loop done) |
-
-Requirements: Python 3.12 and Microsoft Edge or Google Chrome (used headless to prove script execution). On Linux and macOS use `python3` in place of `py`.
-
-Demo personas (Red operator, SOC analyst, CISO, administrator, auditor) sign in with one click on the first page. Their details are in `mobius/data/demo_users.json`.
+Decisions are recorded in [`docs/adr`](docs/adr); more detail is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
 
 ## Documents
 
-Plain-language PDFs are in [`docs/pdf`](docs/pdf):
-
-| File | For |
+| Folder | Contents |
 |---|---|
-| `Team_Mobius_SRS_Final` | The final frozen SRS: all 59 features with how each is met, code and test; assumptions; contracts; open questions |
-| `Team_Mobius_Business_Model_Canvas` | The one-page business model canvas (source `docs/design/business-canvas.html`) |
-| `Team_Mobius_Integration_Appendix` | Bonus evidence: end-to-end data flow with the real trace, 13 chaos tests, the evasion round logs, quality gates |
-| `Mobius-0-Start-Here` | Read first: what the course asks from us (gates, grading, status, what is left), then the project in eight short steps |
-| `Mobius-0b-Hand-In-Checklist` | Every deliverable the SRS asks for and its status, on one page (source: `docs/design/hand-in-checklist.html`, build with `py tools/html2pdf.py`) |
-| `Mobius-1-Platform-Guide` | What Mobius is, how to run it, and a click-by-click ten-minute demo script |
-| `Mobius-3-Blue-Team-CNC411-Explained` | The Blue subsystem explained step by step, with likely questions and answers |
-| `Mobius-4-GRC-CNC419-Explained` | The GRC subsystem, same format |
-| `Mobius-5-Defence-Questions-and-Traceability` | Cross-cutting question bank, SRS traceability for all 59 features, rubric map, business canvas |
-| `Mobius-6-Video-Scripts` | Narration scripts for the Blue and GRC videos and the joint purple demo |
-| `Mobius-7-Explained-A-to-Z` | The study document for presenting: a pitch, the architecture, the closed loop in seven steps, all 59 features (how each works, where to show it, the likely question and an answer), the code, and a live test plan |
-| `Team_Mobius_CNC418_Report`, `Team_Mobius_CNC411_Report`, `Team_Mobius_CNC419_Report` | The three submitted technical reports (8 pages each): roster, architecture, tools, SRS module answers, open questions, ADRs, course evidence (chain trace; confusion matrix, XAI and drift; mapping, conflict, optimiser, BIA, AAR and breach clocks), FinOps, samples, deployment, division of work. Built by `py tools/build_reports.py` from `docs/reports` |
+| [`docs/submission`](docs/submission) | The hand-in set: `Team_Mobius_CNC418_Report`, `_CNC411_Report`, `_CNC419_Report` (8 pages each), the integration appendix, the final frozen SRS and the business model canvas |
+| [`docs/study`](docs/study) | The defence pack: a five-page simple explainer, the slide deck, the Docker run guide, the A-to-Z study guide, the question bank and the hand-in checklist |
+| [`docs/samples`](docs/samples) | Real JSON and SARIF from measured runs |
+| [`docs/brand`](docs/brand) | The logo kit |
 
-Rebuild them with `py tools/build_docs.py`.
-
-A narrated walkthrough video, *Mobius - Explained* (about 17 minutes, 1080p), covers the same ground from the problem to the tests. It is too large for the repository; [`tools/video`](tools/video) holds everything needed to rebuild it.
+How each PDF is rebuilt is listed in [`docs/README.md`](docs/README.md).
 
 ## Repository map
 
 ```
-mobius.py                 command line entry point
+mobius.py              command line: serve, demo, chaos, test, reset
 mobius/
-  core/                   store, contracts and schemas, auth, audit, AI router, peer client
-  api/                    HTTP server, router and the route files
-  red/                    transport, recon, payloads, verifiers, chain planner, agent, SARIF
-  blue/                   parsers, features, model, rules, SOAR, engine
-  grc/                    knowledge base, PDF reader, ingestion, mapping, risk, treatment, resilience, governance
-  purple/                 closed loop, evasion round, chaos suite, FinOps
-  lab/                    vulnerable shop, chatbot, mobile API, perimeter, device simulators, log simulator
-  web/                    the console (plain JavaScript and CSS)
-  data/ fixtures/         synthetic company, demo users, SRS traceability, sample regulation, standalone fixtures
-tests/                    145 tests
-tools/                    smoke tests, fixture generator, PDF builder
-docs/                     architecture, decision records, PDFs, screenshots
+  core/                store, contracts and schemas, auth, audit, AI router, peer client
+  api/                 HTTP server, router, route files
+  red/                 transport, recon, payloads, verifiers, chain planner, agent, SARIF
+  blue/                parsers, features, model, rules, SOAR, engine
+  grc/                 knowledge base, PDF reader, ingestion, mapping, risk, treatment, resilience, governance
+  purple/              closed loop, evasion round, chaos suite, FinOps
+  lab/                 vulnerable shop, chatbot, mobile API, perimeter, device simulators, log simulator
+  web/                 the console (plain JavaScript and CSS)
+  data/ fixtures/      synthetic company, demo users, traceability, sample regulation, mock peer JSON
+tests/                 146 tests
+tools/                 smoke tests, screenshots, PDF builders, brand kit, video pipeline
+docs/                  submission, study pack, samples, decisions, brand, screenshots
 ```
 
 ## Limits
 
-- The lab is a simulation. Firewalls, switches, hosts and Active Directory are small programs that accept the same commands and write the same log formats as the real products; no real device was used.
-- The behaviour model is trained on logs from the lab's own simulator. The numbers describe this lab, not a production network.
-- The default "language model" is a deterministic local engine. The Ollama and Anthropic adapters are implemented with fallback, but were not run against live services during development.
-- Regulation texts in the knowledge base are short summaries written for this project, with clause numbers kept. They are not the official texts and are not legal advice.
-- Red is locked to loopback and one lab subnet in code. It is a teaching tool for an authorised lab, not a scanner for other networks.
-- Docker was verified in GitHub Actions, not on the development laptop.
+- The lab is a simulation. Firewalls, switches, hosts and Active Directory are small programs that accept the same commands and write the same log formats as the real products.
+- The behaviour model is trained on the lab's own simulated logs; its numbers describe this lab, not a production network.
+- The default AI is a deterministic local engine. The Ollama and Anthropic adapters work with fallback but were not run against live services during development.
+- Regulation texts are short summaries written for this project, with clause numbers kept. They are not the official texts and not legal advice.
+- Red is locked in code to loopback and one lab subnet. It is a teaching tool for an authorised lab, not a scanner.
+- Docker is verified in GitHub Actions, not on the development laptop.
 
-## Credits
+## Team
 
-Built by **lumidren**. All organisations, people, assets and incidents in the lab are fictional.
+**Team Mobius**: Mustafa Ahmed Gomaa (Red, GRC, console) and Omar Mohamed Ali (Blue, integration). Fall 2026, supervised by Dr. Hataba. All organisations, people, assets and incidents in the lab are fictional.

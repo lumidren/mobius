@@ -20,13 +20,14 @@
 4. `study/4-Explained-A-to-Z.pdf`: the deep version, all 59 features.
 5. `study/5-Defence-Questions-and-Traceability.pdf`: the question bank and the SRS trace.
 6. `study/6-Hand-In-Checklist.pdf`: one page, what is done and what is left.
+7. `study/7-Video-Recording-Scripts.pdf`: what to click and say in each of the three demo videos, and how to record them.
 
 ## Sources and rebuilding
 
 | Output | Source | Command |
 |---|---|---|
 | `submission/Team_Mobius_*` reports, appendix, SRS | `reports/*.html` | `py tools/build_reports.py` |
-| `study/1`, `2`, `6` and the canvas | `design/*.html` | `py tools/build_design.py` |
+| `study/1`, `2`, `6`, `7` and the canvas | `design/*.html` | `py tools/build_design.py` |
 | `study/4`, `5` and `study/more/*` | `src/*.html` | `py tools/build_docs.py` |
 | `img/*.png` | the running console | `py tools/screenshots.py` |
 | `brand/*` | generated | `py tools/brand/make_logo.py kit docs/brand` |

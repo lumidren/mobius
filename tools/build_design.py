@@ -17,6 +17,7 @@ PAGES = {
     "simple-explainer.html": "docs/study/1-Simple-Explainer.pdf",
     "defence-slides.html": "docs/study/2-Defence-Slides.pdf",
     "hand-in-checklist.html": "docs/study/6-Hand-In-Checklist.pdf",
+    "video-scripts.html": "docs/study/7-Video-Recording-Scripts.pdf",
     "business-canvas.html": "docs/submission/Team_Mobius_Business_Model_Canvas.pdf",
 }
 

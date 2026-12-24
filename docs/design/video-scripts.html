@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius: Video Recording Scripts</title>
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: A4; margin: 13mm 14mm 12mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root {
+  --ink: #0f1424; --muted: #4f586c; --faint: #8a92a6; --line: #e3e6ee; --soft: #f6f7fb;
+  --accent: #4f54e0; --accent-soft: #eef0ff;
+  --red: #d9433b; --red-soft: #fdeceb; --blue: #2f7fe0; --blue-soft: #e8f1fd; --grc: #129a6e; --grc-soft: #e4f6ef;
+}
+html, body { margin: 0; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); font-size: 9.4pt; line-height: 1.45; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 9pt; color: var(--muted); letter-spacing: .03em; }
+.mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; }
+.mark img { width: 17px; height: 17px; }
+.meta { font-family: Mono, monospace; font-size: 7.6pt; color: var(--faint); text-align: right; }
+h1 { font-size: 24pt; line-height: 1.08; letter-spacing: -.025em; font-weight: 760; margin: 14px 0 5px; }
+.lede { color: var(--muted); font-size: 10.5pt; margin: 0; }
+h2 { font-size: 14pt; letter-spacing: -.015em; margin: 0; font-weight: 740; }
+h3 { font-size: 10.5pt; margin: 12px 0 5px; font-weight: 700; }
+p { margin: 0 0 5px; }
+.newpage { break-before: page; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.box { border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; }
+.box h3 { margin-top: 0; }
+ul.plain, ol.plain { margin: 0; padding-left: 17px; } ul.plain li, ol.plain li { margin-bottom: 3px; }
+code, .k { font-family: Mono, monospace; font-size: 8.2pt; background: var(--soft); border: 1px solid var(--line); padding: 0 4px; border-radius: 4px; }
+.files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.file { border-radius: 10px; padding: 9px 12px; border: 1px solid var(--line); }
+.file .n { font-family: Mono, monospace; font-size: 7.8pt; font-weight: 700; }
+.file .t { font-weight: 700; margin-top: 2px; }
+.file .d { font-size: 8.4pt; color: var(--muted); }
+.file.r { border-top: 3px solid var(--red); } .file.r .n { color: var(--red); }
+.file.b { border-top: 3px solid var(--blue); } .file.b .n { color: var(--blue); }
+.file.g { border-top: 3px solid var(--grc); } .file.g .n { color: var(--grc); }
+.must { margin-top: 10px; background: var(--ink); color: #e9ebf5; border-radius: 11px; padding: 10px 14px; }
+.must b { color: #fff; }
+.must .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.must .chips span { font-family: Mono, monospace; font-size: 8pt; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.1); color: #fff; }
+
+.vhead { display: flex; align-items: center; gap: 10px; }
+.chip { white-space: nowrap; font-family: Mono, monospace; font-size: 8pt; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+.chip.r { color: var(--red); background: var(--red-soft); } .chip.b { color: var(--blue); background: var(--blue-soft); } .chip.g { color: var(--grc); background: var(--grc-soft); }
+.len { margin-left: auto; color: var(--faint); font-size: 8.6pt; white-space: nowrap; }
+.sub { color: var(--muted); margin: 3px 0 8px; }
+.before { background: var(--soft); border-radius: 9px; padding: 7px 11px; font-size: 8.8pt; color: var(--muted); margin-bottom: 8px; }
+.before b { color: var(--ink); }
+
+table.script { width: 100%; border-collapse: collapse; }
+table.script th { text-align: left; font-size: 7.4pt; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); font-weight: 600; padding: 4px 7px; border-bottom: 1px solid var(--line); }
+table.script td { padding: 6px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.script tr { break-inside: avoid; }
+td.time { font-family: Mono, monospace; font-size: 8pt; color: var(--faint); width: 52px; white-space: nowrap; }
+td.do { width: 37%; font-size: 8.7pt; color: var(--muted); }
+td.do b { color: var(--ink); font-weight: 650; }
+td.say { font-size: 9.2pt; }
+td.say i { color: var(--faint); font-style: normal; font-family: Mono, monospace; font-size: 7.8pt; }
+tr.req td.time::after { content: "★"; color: var(--accent); margin-left: 3px; }
+.legend { color: var(--faint); font-size: 8pt; margin-top: 5px; }
+.foot { margin-top: 10px; color: var(--faint); font-size: 7.8pt; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: HOW TO RECORD -->
+<div class="top">
+  <div class="brand"><span class="mark"><img src="../brand/mobius-symbol-white.svg" alt=""></span>MOBIUS · VIDEO RECORDING SCRIPTS</div>
+  <div class="meta">3 VIDEOS · 3–5 MIN EACH<br>DUE 27 DEC 2026</div>
+</div>
+<h1>Record the three demo videos</h1>
+<p class="lede">You record your own screen and voice. Each script below says what to click and what to say, second by second. Read the "Say" column in your own words; it does not have to be word for word.</p>
+
+<div class="files">
+  <div class="file r"><div class="n">VIDEO 1 · CNC 418</div><div class="t">Team_Mobius_CNC418_Demo.mp4</div><div class="d">Red team, about 4 min 20 s</div></div>
+  <div class="file b"><div class="n">VIDEO 2 · CNC 411</div><div class="t">Team_Mobius_CNC411_Demo.mp4</div><div class="d">Blue team, about 4 min 15 s</div></div>
+  <div class="file g"><div class="n">VIDEO 3 · CNC 419</div><div class="t">Team_Mobius_CNC419_Demo.mp4</div><div class="d">GRC, about 4 min 20 s</div></div>
+</div>
+
+<div class="must"><b>The brief says every video must show these four things.</b> Each script covers all four; the rows marked ★ are the ones that prove them.
+  <div class="chips"><span>1 · SYSTEM START-UP</span><span>2 · LIVE EXECUTION</span><span>3 · GUARDRAILS</span><span>4 · LIVE CROSS-COURSE JSON HANDOFF</span></div></div>
+
+<div class="grid2" style="margin-top:10px">
+  <div class="box"><h3>Where to record</h3>
+    <ul class="plain">
+      <li><b>Best: on Omar's laptop</b>, because it has Docker and the brief wants the docker-compose stack. Do steps 1–4 of <code>3-Run-With-Docker.txt</code> there first.</li>
+      <li><b>If you can't:</b> on your laptop run <code>py mobius.py</code> and use <code>http://127.0.0.1:8418</code> for all three (pick the persona, then the workspace in the sidebar). In the start-up part, say: "the same code runs as four Docker services; CI starts them on every push".</li>
+      <li><b>Order matters:</b> record Red first (its campaign creates the attack Blue detects and the findings GRC scores), then Blue, then GRC. Do not reset between videos.</li>
+    </ul></div>
+  <div class="box"><h3>How to record (already on Windows 11)</h3>
+    <ol class="plain">
+      <li>Press <span class="k">Win + Shift + R</span>, which opens the <b>Snipping Tool</b> recorder.</li>
+      <li>Drag over the whole screen. Turn the <b>microphone</b> icon on, turn system audio off.</li>
+      <li>Press <b>Start</b>, wait for the 3-second countdown, then follow the script.</li>
+      <li>Press <b>Stop</b>, then <b>Save</b> as the file name above.</li>
+      <li>To cut a pause or a mistake, open the file in <b>Clipchamp</b> (also built in), trim, export 1080p.</li>
+    </ol></div>
+</div>
+
+<div class="grid2" style="margin-top:10px">
+  <div class="box"><h3>Before you press record</h3>
+    <ul class="plain">
+      <li>Turn on <b>Do not disturb</b> (no pop-ups in the video). Close other tabs and apps.</li>
+      <li>Browser zoom 110–125 % so the text is readable. Full screen the browser with <span class="k">F11</span> when not using the terminal.</li>
+      <li>Open the tabs you need, already signed in, and one PowerShell window in the <code>mobius</code> folder with a big font.</li>
+      <li>Use the headset microphone, in a quiet room. Do one test of 10 seconds and listen back.</li>
+    </ul></div>
+  <div class="box"><h3>While recording</h3>
+    <ul class="plain">
+      <li>Speak slowly. Pause one second after each click so the page can load.</li>
+      <li>Move the mouse to what you are talking about, then stop moving it.</li>
+      <li>Numbers on screen may differ slightly from the script: always <b>read what is on the screen</b>.</li>
+      <li>A small mistake is fine: pause, say the line again, cut it later. Aim for 3½ to 4½ minutes; never over 5.</li>
+    </ul></div>
+</div>
+
+<div class="foot"><span>Team Mobius · Mustafa Ahmed Gomaa · Omar Mohamed Ali</span><span>Replace [name] with the speaker's name</span></div>
+
+<!-- PAGE 2: RED -->
+<div class="newpage"></div>
+<div class="vhead"><span class="chip r">VIDEO 1 · CNC 418</span><h2>Red team: attack, and report only what is proven</h2><span class="len">≈ 4 min 20 s · Team_Mobius_CNC418_Demo.mp4</span></div>
+<p class="sub">Tabs open before recording: PowerShell in the <code>mobius</code> folder · <code>http://127.0.0.1:8420</code> on the sign-in page · <code>http://127.0.0.1:8419</code> signed in as CISO / Risk Owner.</p>
+<div class="before"><b>Start state:</b> stack stopped (<code>docker compose down -v</code>), so the start-up is real and the data is fresh.</div>
+<table class="script">
+  <tr><th>Time</th><th>Do</th><th>Say</th></tr>
+  <tr><td class="time">0:00</td><td class="do">Show the Mobius slide 1 (title) or the GitHub README banner.</td><td class="say">"Hi, I'm [name] from team Mobius. This is our CNC 418 Red Team service. It attacks our lab applications on its own, and it only reports a weakness when it can prove it."</td></tr>
+  <tr class="req"><td class="time">0:15</td><td class="do">PowerShell: type <b>docker compose up -d</b>, Enter. Then <b>docker compose ps</b> (repeat until all say healthy).</td><td class="say">"Mobius runs from one docker compose file as four microservices: GRC, Red, Blue, and a lab with the targets. They only talk through four REST contracts. ... All four are healthy now. Red is on port 8420."</td></tr>
+  <tr><td class="time">0:50</td><td class="do">Browser tab 8420: click <b>Red Team Operator</b>. You land on the <b>Campaign</b> tab.</td><td class="say">"I sign in as the Red operator. This target list did not come from Red: GRC sent it over API-01. Each asset has a priority and a reason. The payments portal is first because it holds card data under PCI DSS."</td></tr>
+  <tr class="req"><td class="time">1:10</td><td class="do">Tick the <b>payments portal</b>, click <b>Launch campaign</b>. Let the live log run (about 20 s).</td><td class="say">"I launch a campaign. The agent maps the site, forms hypotheses, and tests them with payloads that fit the context. Every request carries an exercise run ID header, that is API-02, so Blue and GRC can trace this exact run."</td></tr>
+  <tr class="req"><td class="time">1:45</td><td class="do">Open <b>Findings and chains</b>. Point at the verified count, then open <b>administrator session takeover</b>.</td><td class="say">"It finished with 25 verified findings. This one is a chain: three medium issues that together give a full administrator takeover, CVSS 9.3. Each of the four steps was executed and proven, and each is mapped to MITRE ATT&amp;CK."</td></tr>
+  <tr class="req"><td class="time">2:20</td><td class="do">Close it. Open the <b>Proof gate</b> tab.</td><td class="say">"This is the proof gate. A guess becomes a finding only with hard proof: a real browser calling back, an out-of-band request, a database marker, or a timing test. Ten guesses had no proof, so they were discarded, each with the reason. Unverified findings exported: always zero."</td></tr>
+  <tr class="req"><td class="time">2:55</td><td class="do">Open <b>Guardrails</b>. In "Try to make Red leave the lab", type an outside address such as <b>http://8.8.8.8</b> and click <b>Test this URL</b>.</td><td class="say">"Guardrails. The allowlist is written in the code: only loopback and the lab network. I ask Red to go outside the lab ... and it refuses. There is also a step budget per campaign and a rate limit that halves after any error 429."</td></tr>
+  <tr class="req"><td class="time">3:25</td><td class="do">Back to <b>Findings and chains</b>, open any finding, point at the <b>GRC response</b> row. Then click <b>Download JSON</b> and open the file.</td><td class="say">"Now the cross-course hand-off. Each verified finding was posted to the GRC service over API-03 as JSON. This row is GRC's live reply: the new inherent risk it calculated for this asset. Here is the same finding as JSON: the asset, the CVSS score, the proof, and the steps to reproduce. It also exports as SARIF 2.1.0."</td></tr>
+  <tr class="req"><td class="time">3:55</td><td class="do">Switch to tab 8419 (CISO), <b>Risk register</b>. Point at the payments portal row.</td><td class="say">"And on the GRC side, the payments portal risk has already gone up, because of the findings Red just proved."</td></tr>
+  <tr><td class="time">4:10</td><td class="do">Stay on the screen.</td><td class="say">"So Red gives GRC proof, not guesses, and it can never leave the lab. In the next video, Blue detects this same attack. Thank you."</td></tr>
+</table>
+<p class="legend">★ = proves one of the four required items. Do not stop the stack after this video.</p>
+
+<!-- PAGE 3: BLUE -->
+<div class="newpage"></div>
+<div class="vhead"><span class="chip b">VIDEO 2 · CNC 411</span><h2>Blue team: detect, explain, contain safely</h2><span class="len">≈ 4 min 15 s · Team_Mobius_CNC411_Demo.mp4</span></div>
+<p class="sub">Tabs open before recording: PowerShell in the <code>mobius</code> folder · <code>http://127.0.0.1:8421</code> on the sign-in page · <code>http://127.0.0.1:8419</code> signed in as CISO / Risk Owner.</p>
+<div class="before"><b>Start state:</b> stack still running after video 1 (Red's campaign already happened, so Blue has the attack to show).</div>
+<table class="script">
+  <tr><th>Time</th><th>Do</th><th>Say</th></tr>
+  <tr><td class="time">0:00</td><td class="do">Title slide or README banner.</td><td class="say">"Hi, I'm [name] from team Mobius. This is our CNC 411 Blue Team AI and SOAR service. It reads the logs, decides what is an attack, explains why, and contains it without breaking the business."</td></tr>
+  <tr class="req"><td class="time">0:15</td><td class="do">PowerShell: <b>docker compose ps</b>. Then <b>docker compose logs --tail 15 blue</b>.</td><td class="say">"The stack is running from docker compose. This is the Blue container's start-up log: the service name, its mode, and its console address. Blue is on port 8421."</td></tr>
+  <tr><td class="time">0:40</td><td class="do">Tab 8421: click <b>SOC Analyst</b>. Open the <b>Telemetry</b> tab.</td><td class="say">"Logs arrive from FortiGate, Cisco, Windows, Linux and the web servers, and each one becomes the same canonical event, so the rules and the model see one format."</td></tr>
+  <tr class="req"><td class="time">1:05</td><td class="do">Open <b>Incidents</b>. Click the newest <b>T1190</b> incident (Exploit Public-Facing Application).</td><td class="say">"Here is the attack Red ran in the last video, detected from the lab's logs: ATT&amp;CK T1190 on the payments portal. It was caught by the rules and the model together. The asset context came from GRC over API-01."</td></tr>
+  <tr class="req"><td class="time">1:30</td><td class="do">Scroll to the explanation (SHAP bars). Point at the top two bars.</td><td class="say">"This is the explanation. These bars are exact SHAP values: how much each feature pushed the score up. So the analyst sees why the alert fired, not just a number. And the exercise run ID is not allowed as a feature, so the model cannot cheat by reading the tag."</td></tr>
+  <tr class="req"><td class="time">2:00</td><td class="do">If it says <b>pending approval</b>: click <b>Approve and execute</b>. If it was already contained, point at the decision reason.</td><td class="say">"Containment is tiered. High confidence on a normal asset is contained automatically. This asset is important, so it waits for a human. I approve ... and the block is sent to the firewall in the lab."</td></tr>
+  <tr class="req"><td class="time">2:30</td><td class="do">Open <b>Simulator</b>. Click <b>Attack that spoofs the gateway address</b>. Then <b>Incidents</b>: the new "Password Spraying from 10.20.255.254" row shows <b>blocked by guardrail</b>.</td><td class="say">"A guardrail test. This attack fakes the gateway's address. A naive SOAR would block that address and take the whole network down, a self-DoS. Blue still raises the incident, but the containment is blocked by the guardrail: the gateway is protected, and a blast-radius limit caps how much it can block."</td></tr>
+  <tr><td class="time">3:00</td><td class="do">Open <b>Virtual patching</b>. Point at one patch row.</td><td class="say">"For each of Red's findings Blue writes a virtual patch and tests it by replaying Red's own proof of concept: HTTP 200 before, 403 after, and normal traffic still 200."</td></tr>
+  <tr><td class="time">3:20</td><td class="do">Open <b>Detection and model</b>. Point at the confusion matrix, then drift.</td><td class="say">"On 433 held-out windows: 228 true positives, 195 true negatives, 1 false positive, 9 false negatives. F1 0.979. Drift detection warns when traffic stops looking like the training data."</td></tr>
+  <tr class="req"><td class="time">3:40</td><td class="do">Back to <b>Incidents</b>, open the T1190 incident, click <b>Resolve, keep containment</b>. Reopen it: point at <b>Sent to GRC (API-04): delivered</b>. Switch to tab 8419, <b>Risk register</b>.</td><td class="say">"Now the hand-off. Resolving the incident sends it to GRC over API-04 as JSON, with the technique and the times MTTD, MTTC and MTTR. Delivered. And in GRC the residual risk of the payments portal has dropped, because the attack was contained."</td></tr>
+  <tr><td class="time">4:05</td><td class="do">Stay on the screen.</td><td class="say">"So Blue detects, explains and contains, with a human in the loop and no self-DoS. Thank you."</td></tr>
+</table>
+<p class="legend">★ = proves one of the four required items. Do not stop the stack after this video.</p>
+
+<!-- PAGE 4: GRC -->
+<div class="newpage"></div>
+<div class="vhead"><span class="chip g">VIDEO 3 · CNC 419</span><h2>GRC: risk, money and decisions from real evidence</h2><span class="len">≈ 4 min 20 s · Team_Mobius_CNC419_Demo.mp4</span></div>
+<p class="sub">Tabs open before recording: PowerShell in the <code>mobius</code> folder · <code>http://127.0.0.1:8419</code> on the sign-in page.</p>
+<div class="before"><b>Start state:</b> stack still running after videos 1 and 2 (GRC already has Red's findings and Blue's incident).</div>
+<table class="script">
+  <tr><th>Time</th><th>Do</th><th>Say</th></tr>
+  <tr><td class="time">0:00</td><td class="do">Title slide or README banner.</td><td class="say">"Hi, I'm [name] from team Mobius. This is our CNC 419 GRC service. It turns Red's findings and Blue's incidents into risk in money, and into decisions the CISO signs."</td></tr>
+  <tr class="req"><td class="time">0:15</td><td class="do">PowerShell: <b>docker compose ps</b>, then <b>docker compose logs --tail 10 grc</b>.</td><td class="say">"GRC is one of the four docker compose services, on port 8419. It is also the hub: it publishes the asset list on API-01 and receives API-03 from Red and API-04 from Blue."</td></tr>
+  <tr><td class="time">0:35</td><td class="do">Tab 8419: click <b>CISO / Risk Owner</b>. <b>Executive view</b>.</td><td class="say">"The CISO's view: current posture, top risks, and compliance at a glance."</td></tr>
+  <tr class="req"><td class="time">0:50</td><td class="do"><b>Regulations</b> tab: click <b>Use the bundled sample circular (PDF)</b>. Point at the extracted clauses.</td><td class="say">"Eight frameworks are already stored clause by clause. Now I give it a regulation it has never seen, as a PDF. It reads it, splits it into clauses, and classifies each one."</td></tr>
+  <tr><td class="time">1:20</td><td class="do"><b>Mapping</b> tab: open one mapping (e.g. GDPR Art. 25 ↔ PDPL Art. 3). Then <b>Conflicts</b>: PCI-DSS 10.5.1 vs GDPR Art. 17, pick an option, click <b>Propose this resolution</b>.</td><td class="say">"Mapping links clauses that ask for the same thing across frameworks, with a written reason. Conflicts show where two rules pull opposite ways: PCI DSS says keep the logs, GDPR says erase personal data. I propose a resolution, and it goes to the CISO for sign-off. The system never decides on its own."</td></tr>
+  <tr class="req"><td class="time">1:55</td><td class="do"><b>Risk register</b>: open the payments portal risk. Point at inherent, residual and the inputs line.</td><td class="say">"This is the live hand-off at work. Inherent risk went up when Red's findings arrived over API-03. Residual risk went down when Blue's incident arrived over API-04. This line shows the exact inputs and the formula, so every number can be checked."</td></tr>
+  <tr class="req"><td class="time">2:30</td><td class="do"><b>Treatment and sign-off</b>: budget <b>250000</b>, click <b>Find the best portfolio</b>. Point at cost, loss before and after, ROSI.</td><td class="say">"With a budget of 250 thousand dollars, the optimiser searches every combination of safeguards exactly. It picks about 242 thousand dollars of controls that cut the yearly expected loss by more than half. Return on security investment about 5."</td></tr>
+  <tr class="req"><td class="time">3:00</td><td class="do">Scroll down to the <b>Sign-offs</b> list on the same tab. On the pending conflict resolution, click <b>Sign and approve</b>.</td><td class="say">"A guardrail: risk acceptances, exceptions and legal conflicts stay pending until the CISO signs. The sign-off is signed and written to the audit log. The language model can draft text, but it never makes the decision."</td></tr>
+  <tr class="req"><td class="time">3:20</td><td class="do"><b>Resilience</b>: in "Change BIA values" (minutes), type RTO <b>300</b>, WRT <b>240</b>, MTD <b>480</b>. The red check appears at once: 540 &gt; 480. Then show the breach clocks.</td><td class="say">"Business impact analysis. The rule is RTO plus WRT must fit inside MTD, and RPO is checked on its own. I enter values that break the rule ... and it is rejected, nothing saved. Here are the breach-notification clocks: 72 hours for GDPR and for Egypt's PDPL."</td></tr>
+  <tr><td class="time">3:55</td><td class="do">Still on <b>Resilience</b>: open the after-action review row, click <b>Submit for CISO sign-off</b>. (Or show the <b>Traceability</b> tab.)</td><td class="say">"And after each exercise GRC writes the after-action review, with a trace from the asset to Red's finding, Blue's alert and the risk update."</td></tr>
+  <tr><td class="time">4:10</td><td class="do">Stay on the screen.</td><td class="say">"So GRC closes the loop: real evidence in, risk and decisions out, and the next exercise targets what matters most. Thank you."</td></tr>
+</table>
+<p class="legend">★ = proves one of the four required items. When all three are recorded: <code>docker compose down</code>.</p>
+
+</body>
+</html>

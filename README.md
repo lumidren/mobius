@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/readme-banner.png" alt="Mobius: Red, Blue and GRC as one closed loop" width="100%">
+  <img src="docs/brand/readme-banner.gif" alt="Mobius: Red, Blue and GRC as one closed loop" width="100%">
 </p>
 
 <p align="center">

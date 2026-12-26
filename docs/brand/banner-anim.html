@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobius banner (animated)</title>
+<!-- Frames for readme-banner.gif. Built with: py tools/brand/make_gif.py
+     ?f=<frame>&n=<frames> picks the moment of the loop; &crop=x,y shifts the view so only the moving part is captured. -->
+<style>
+@font-face { font-family: Inter; src: url("../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+html { zoom: .75; }
+html, body { margin: 0; overflow: hidden; background: #0b0e1a; }
+.stage { width: 1600px; height: 520px; position: relative; font-family: Inter, sans-serif; background: #0b0e1a; color: #eef0f8; overflow: hidden; }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 40px 40px; }
+.glow { position: absolute; width: 900px; height: 900px; left: 875px; top: -160px; background: radial-gradient(circle, rgba(79,84,224,.42), rgba(79,84,224,0) 62%); }
+.ring { position: absolute; left: 1110px; top: 75px; width: 430px; height: 430px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.10); box-sizing: border-box; }
+.knot { position: absolute; left: 1120px; top: 55px; width: 410px; height: 410px; transform-origin: 50% 57.26%; }
+.orbit { position: absolute; left: 1325px; top: 290px; width: 0; height: 0; }
+.dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; }
+.dot.r { background: #ff6f66; box-shadow: 0 0 0 6px rgba(255,111,102,.16); }
+.dot.b { background: #5ea3ff; box-shadow: 0 0 0 6px rgba(94,163,255,.16); }
+.dot.g { background: #3fcf98; box-shadow: 0 0 0 6px rgba(63,207,152,.16); }
+.wrap { position: absolute; left: 96px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.lockup { height: 64px; align-self: flex-start; }
+h1 { font-size: 58px; line-height: 1.05; letter-spacing: -.03em; font-weight: 780; margin: 34px 0 0; }
+h1 em { font-style: normal; color: #8f97ff; }
+p { font-size: 22px; color: #aab1c9; margin: 16px 0 0; max-width: 820px; line-height: 1.4; }
+.pills { display: flex; gap: 12px; margin-top: 30px; }
+.pills span { font-family: Mono, monospace; font-size: 15px; font-weight: 700; letter-spacing: .05em; padding: 8px 15px; border-radius: 99px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.03); }
+.r { color: #ff8a82; } .b { color: #7fb5ff; } .g { color: #5fd3a6; } .w { color: #c9cde0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="ring"></div>
+  <img class="knot" id="knot" src="mobius-symbol-on-dark.svg" alt="">
+  <div class="orbit"><div class="dot r" id="d0"></div><div class="dot b" id="d1"></div><div class="dot g" id="d2"></div></div>
+  <div class="wrap">
+    <img class="lockup" src="mobius-lockup-on-dark.svg" alt="Mobius">
+    <h1>Red, Blue and GRC<br>as <em>one closed loop</em>.</h1>
+    <p>Red proves what is exploitable. Blue detects, explains and contains it. GRC turns both into risk, money and decisions.</p>
+    <div class="pills"><span class="r">CNC 418 · RED</span><span class="b">CNC 411 · BLUE</span><span class="g">CNC 419 · GRC</span><span class="w">4 MICROSERVICES · ZERO DEPENDENCIES</span></div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const f = +(q.get("f") || 0), n = +(q.get("n") || 1);
+  const t = f / n;                                     // 0 .. 1 over one loop
+  // the knot has three-fold symmetry, so a 120 degree turn ends exactly where it began
+  document.getElementById("knot").style.transform = `rotate(${120 * t}deg)`;
+  // the three team dots go once round the other way, 120 degrees apart
+  for (let i = 0; i < 3; i++) {
+    const a = (-90 + i * 120 - 360 * t) * Math.PI / 180;
+    const d = document.getElementById("d" + i);
+    d.style.left = (215 * Math.cos(a)) + "px";
+    d.style.top = (215 * Math.sin(a)) + "px";
+  }
+  if (q.get("crop")) {
+    const [x, y] = q.get("crop").split(",").map(Number);
+    document.getElementById("stage").style.margin = `${-y}px 0 0 ${-x}px`;
+  }
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
   <a href="https://github.com/lumidren/mobius/actions/workflows/ci.yml"><img src="https://github.com/lumidren/mobius/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.12-4f54e0" alt="Python 3.12">
   <img src="https://img.shields.io/badge/dependencies-0-4f54e0" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/tests-146-4f54e0" alt="146 tests">
+  <img src="https://img.shields.io/badge/tests-147-4f54e0" alt="147 tests">
   <img src="https://img.shields.io/badge/SRS%20features-59%2F59-4f54e0" alt="59 of 59 SRS features">
   <img src="https://img.shields.io/badge/deploy-docker%20compose-4f54e0" alt="docker compose">
 </p>
@@ -120,7 +120,7 @@ On eight stealth attack variants the model never saw, 160 of 160 windows were al
 
 **Integration**: one run leaves 106 trace entries joined by its run ID. 13 of 13 fault-injection tests pass (duplicates, conflicts, malformed JSON, out-of-order events, peer outage with replay, AI timeout). In the evasion round, 16 findings got through a signature WAF, 16 again when Red slowed down and encoded its payloads, and 9 after Blue's virtual patches. AI cost: 15 calls and 4,871 tokens per loop, USD 0 on the local engine, about USD 0.055 at external prices.
 
-**Quality**: 146 automated tests. CI runs them on Linux and Windows, scans for secrets, builds the image and drives the full loop across the four containers.
+**Quality**: 147 automated tests. CI runs them on Linux and Windows, scans for secrets, builds the image and drives the full loop across the four containers.
 
 ## Inside the console
 
@@ -158,6 +158,22 @@ Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more
 
 How each PDF is rebuilt is listed in [`docs/README.md`](docs/README.md).
 
+## Where each deliverable is
+
+| The brief asks for | Where it is |
+|---|---|
+| Three course reports (8–10 pages) | [`docs/submission`](docs/submission): `Team_Mobius_CNC418_Report.pdf`, `_CNC411_Report.pdf`, `_CNC419_Report.pdf` |
+| Bonus integration appendix (2–4 pages) | `docs/submission/Team_Mobius_Integration_Appendix.pdf` |
+| Final frozen SRS, business model canvas | `docs/submission/Team_Mobius_SRS_Final.pdf`, `Team_Mobius_Business_Model_Canvas.pdf` |
+| OpenAPI 3.0 / JSON Schema contract | [`docs/openapi.json`](docs/openapi.json) with [`mobius/core/schemas`](mobius/core/schemas); self-contained copy `docs/submission/Team_Mobius_OpenAPI.json` (a test keeps it in sync) |
+| Dockerfile, docker-compose.yml | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) (four services), plus standalone and all-in-one layouts |
+| `.env.example`, no secrets | [`.env.example`](.env.example); gitleaks runs on every push |
+| Seed / synthetic datasets | [`mobius/data/company.json`](mobius/data/company.json) (synthetic enterprise), `mobius/data/samples/` (sample regulation), lab log simulator in `mobius/lab` |
+| Mock peer-course JSON payloads | [`mobius/fixtures`](mobius/fixtures): asset profiles (API-01), findings (API-03), incidents (API-04) for standalone mode |
+| Sample JSON / SARIF artifacts | [`docs/samples`](docs/samples) |
+| n8n workflow JSONs | Not used: the SOAR engine and the integration bus are built into the services (`mobius/blue/soar.py`, `mobius/core`), so there is no n8n export |
+| Setup commands | [Run it](#run-it) above; the defence-laptop guide is `docs/study/3-Run-With-Docker.txt` |
+
 ## Repository map
 
 ```
@@ -172,7 +188,7 @@ mobius/
   lab/                 vulnerable shop, chatbot, mobile API, perimeter, device simulators, log simulator
   web/                 the console (plain JavaScript and CSS)
   data/ fixtures/      synthetic company, demo users, traceability, sample regulation, mock peer JSON
-tests/                 146 tests
+tests/                 147 tests
 tools/                 smoke tests, screenshots, PDF builders, brand kit, video pipeline
 docs/                  submission, study pack, samples, decisions, brand, screenshots
 ```

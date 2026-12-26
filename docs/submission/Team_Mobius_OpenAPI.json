@@ -1,0 +1,1120 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mobius cross-course contracts (API-01 to API-04)",
+    "version": "1.0.0",
+    "description": "The frozen contracts between GRC (CNC 419), Red (CNC 418) and Blue (CNC 411). Request and response bodies are the JSON Schemas in mobius/core/schemas, referenced here unchanged. All timestamps are UTC ISO-8601 with a trailing Z; all ids are UUIDs except the exercise run id (run-YYYYMMDD-xxxxxx). A body that fails its schema is rejected with HTTP 422 and nothing is stored. Writes are idempotent: the same Idempotency-Key with the same body returns 200 and is not processed again; the same key with a different body returns 409.\n\nSelf-contained copy for submission: the JSON Schemas from mobius/core/schemas are inlined under components/schemas."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8418",
+      "description": "All-in-one (py mobius.py)"
+    },
+    {
+      "url": "http://127.0.0.1:8419",
+      "description": "GRC service (docker-compose.yml)"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "API-01",
+      "description": "GRC publishes asset criticality to Red and Blue"
+    },
+    {
+      "name": "API-02",
+      "description": "Red tags every lab request; the lab writes the tags into the logs Blue ingests"
+    },
+    {
+      "name": "API-03",
+      "description": "Red delivers verified findings to GRC"
+    },
+    {
+      "name": "API-04",
+      "description": "Blue delivers incidents with KPIs to GRC"
+    }
+  ],
+  "paths": {
+    "/api/v1/assets/profile": {
+      "get": {
+        "tags": [
+          "API-01"
+        ],
+        "summary": "Machine-readable asset criticality profiles",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hostname",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "generated_utc",
+                    "count",
+                    "assets"
+                  ],
+                  "properties": {
+                    "schema": {
+                      "type": "string",
+                      "example": "mobius/asset_profile/v1"
+                    },
+                    "generated_utc": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AssetProfile"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No asset matches the filter"
+          }
+        }
+      }
+    },
+    "/api/v1/findings": {
+      "post": {
+        "tags": [
+          "API-03"
+        ],
+        "summary": "Deliver verified findings (JSON or SARIF 2.1.0)",
+        "description": "Accepts one finding, a list of findings, or a SARIF 2.1.0 document. Findings without verification evidence are refused (anti-hallucination at the API boundary). Each accepted finding raises inherent risk in the GRC register.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/ExerciseRunId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Finding"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Finding"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "description": "SARIF 2.1.0 log; each result must carry a location and properties.verified = true",
+                    "required": [
+                      "version",
+                      "runs"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "enum": [
+                          "2.1.0"
+                        ]
+                      },
+                      "runs": {
+                        "type": "array"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Accepted"
+          },
+          "200": {
+            "description": "Every item was a duplicate already processed"
+          },
+          "409": {
+            "description": "Same finding_id with different content"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "API-03"
+        ],
+        "summary": "Read stored findings (Blue uses this for correlation and virtual patching)",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Findings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Finding"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents": {
+      "post": {
+        "tags": [
+          "API-04"
+        ],
+        "summary": "Deliver an incident update with MTTD/MTTC/MTTR",
+        "description": "Updates carry a sequence number. A late update with a lower sequence is accepted but does not overwrite newer state. Each incident recalculates residual risk and drafts an after-action review.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/ExerciseRunId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Incident"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Accepted"
+          },
+          "200": {
+            "description": "Duplicate update ignored"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "API-04"
+        ],
+        "summary": "Read stored incidents",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incidents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "incidents": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Incident"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/raw": {
+      "post": {
+        "tags": [
+          "API-02"
+        ],
+        "summary": "Lab log shipper delivers raw vendor log lines to Blue",
+        "description": "Lines keep their original vendor format (FortiGate, Cisco, Windows, Linux, nginx). The X-Exercise-Run-ID and X-Attack-Stage values that Red sent appear inside the lines as labels; Blue stores them for correlation and strips them before feature extraction (DEP-02).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "batches"
+                ],
+                "properties": {
+                  "batches": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "source_type",
+                        "lines"
+                      ],
+                      "properties": {
+                        "source_type": {
+                          "type": "string",
+                          "enum": [
+                            "fortigate",
+                            "cisco",
+                            "windows",
+                            "linux",
+                            "nginx"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored, duplicates ignored, incidents raised"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "HMAC-SHA256 signed token from the shared sign-on (users) or a service token (peers)"
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "finding_id, or incident_id:sequence"
+      },
+      "ExerciseRunId": {
+        "name": "X-Exercise-Run-ID",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^run-\\d{8}-[a-z0-9]{6}$"
+        },
+        "description": "API-02 correlation tag. Red also sends X-Attack-Stage on every lab request."
+      }
+    },
+    "responses": {
+      "Accepted": {
+        "description": "Processed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "accepted": {
+                  "type": "integer"
+                },
+                "duplicates": {
+                  "type": "integer"
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Invalid": {
+        "description": "Malformed JSON or schema violation; nothing stored",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid token"
+      }
+    },
+    "schemas": {
+      "AssetProfile": {
+        "title": "AssetProfile (API-01)",
+        "description": "One synthetic enterprise asset as published by GRC to Red and Blue.",
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "ip_or_url",
+          "asset_type",
+          "criticality_tier",
+          "mtd_minutes",
+          "rpo_minutes",
+          "applicable_standards"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "ip_or_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ip": {
+            "type": "string"
+          },
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "web_app",
+              "api",
+              "mobile_backend",
+              "llm_chatbot",
+              "windows_ad",
+              "windows_host",
+              "linux_host",
+              "firewall",
+              "switch",
+              "database",
+              "dns",
+              "backup",
+              "siem",
+              "grc"
+            ]
+          },
+          "criticality_tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "mtd_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rto_minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wrt_minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rpo_minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "applicable_standards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "business_owner": {
+            "type": "string"
+          },
+          "business_service": {
+            "type": "string"
+          },
+          "data_classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "protected_infrastructure": {
+            "type": "boolean"
+          },
+          "in_red_scope": {
+            "type": "boolean"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "updated_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Finding": {
+        "title": "Finding (API-03)",
+        "description": "One VERIFIED vulnerability sent by Red to GRC. Unverified findings are rejected.",
+        "type": "object",
+        "required": [
+          "finding_id",
+          "exercise_run_id",
+          "asset_id",
+          "title",
+          "vuln_class",
+          "domain",
+          "severity",
+          "cvss",
+          "cwe",
+          "stride",
+          "mitre_attack",
+          "verified",
+          "verification",
+          "poc",
+          "chain_steps",
+          "discovered_utc"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "exercise_run_id": {
+            "type": "string",
+            "pattern": "^run-\\d{8}-[a-z0-9]{6}$"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": {
+            "type": "string"
+          },
+          "vuln_class": {
+            "type": "string",
+            "minLength": 2
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "web",
+              "business_logic",
+              "llm",
+              "mobile_api",
+              "chain"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "cvss": {
+            "type": "object",
+            "required": [
+              "version",
+              "vector",
+              "base_score"
+            ],
+            "properties": {
+              "version": {
+                "type": "string",
+                "enum": [
+                  "3.1"
+                ]
+              },
+              "vector": {
+                "type": "string",
+                "pattern": "^CVSS:3\\.1/AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]$"
+              },
+              "base_score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              }
+            }
+          },
+          "cwe": {
+            "type": "string",
+            "pattern": "^CWE-\\d+$"
+          },
+          "stride": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "Spoofing",
+                "Tampering",
+                "Repudiation",
+                "Information Disclosure",
+                "Denial of Service",
+                "Elevation of Privilege"
+              ]
+            }
+          },
+          "mitre_attack": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^T\\d{4}(\\.\\d{3})?$"
+            }
+          },
+          "verified": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "verification": {
+            "type": "object",
+            "required": [
+              "method",
+              "evidence",
+              "verified_utc"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "minLength": 3
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 8
+              },
+              "verified_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reproducible": {
+                "type": "boolean"
+              },
+              "confidence": {
+                "type": "string"
+              }
+            }
+          },
+          "poc": {
+            "type": "object",
+            "required": [
+              "steps"
+            ],
+            "properties": {
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object"
+                }
+              },
+              "curl": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          },
+          "chain_steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "order",
+                "title",
+                "result"
+              ],
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "title": {
+                  "type": "string"
+                },
+                "finding_ref": {
+                  "type": "string"
+                },
+                "technique": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "endpoint": {
+            "type": "object"
+          },
+          "attack_stage": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          },
+          "regulatory_exposure": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "discovered_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Incident": {
+        "title": "Incident (API-04)",
+        "description": "One Blue Team incident with its explanation, timeline, KPIs and containment status.",
+        "type": "object",
+        "required": [
+          "incident_id",
+          "asset_id",
+          "title",
+          "technique",
+          "severity",
+          "confidence",
+          "detection_source",
+          "xai",
+          "timeline",
+          "kpi",
+          "containment",
+          "status",
+          "sequence",
+          "updated_utc"
+        ],
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "exercise_run_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "technique": {
+            "type": "string",
+            "pattern": "^T\\d{4}(\\.\\d{3})?$"
+          },
+          "technique_name": {
+            "type": "string"
+          },
+          "tactic": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "detection_source": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "ml",
+              "hybrid"
+            ]
+          },
+          "xai": {
+            "type": "object",
+            "required": [
+              "summary",
+              "features",
+              "evidence_event_ids",
+              "reasoning"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 10
+              },
+              "features": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "value",
+                    "contribution"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "contribution": {
+                      "type": "number"
+                    },
+                    "meaning": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "evidence_event_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reasoning": {
+                "type": "string",
+                "minLength": 10
+              },
+              "rule_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "uncertain": {
+                "type": "boolean"
+              }
+            }
+          },
+          "timeline": {
+            "type": "object",
+            "required": [
+              "detected_utc"
+            ],
+            "properties": {
+              "attack_start_utc": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "detected_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "contained_utc": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "recovered_utc": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              }
+            }
+          },
+          "kpi": {
+            "type": "object",
+            "required": [
+              "mttd_sec",
+              "mttc_sec",
+              "mttr_sec"
+            ],
+            "properties": {
+              "mttd_sec": {
+                "type": "number",
+                "nullable": true,
+                "minimum": 0
+              },
+              "mttc_sec": {
+                "type": "number",
+                "nullable": true,
+                "minimum": 0
+              },
+              "mttr_sec": {
+                "type": "number",
+                "nullable": true,
+                "minimum": 0
+              }
+            }
+          },
+          "containment": {
+            "type": "object",
+            "required": [
+              "status",
+              "actions"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "pending_approval",
+                  "auto_contained",
+                  "contained",
+                  "denied",
+                  "blocked_by_guardrail",
+                  "escalated_uncertain",
+                  "failed"
+                ]
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "virtual_patch": {
+                "type": "object",
+                "nullable": true
+              }
+            }
+          },
+          "related_finding_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "contained",
+              "resolved"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TelemetryEvent": {
+        "title": "Normalized telemetry event (M05-04, ECS/OCSF aligned)",
+        "description": "Every vendor log line becomes exactly this shape. `labels` holds exercise ground truth and is never given to the ML model.",
+        "type": "object",
+        "required": [
+          "event_id",
+          "timestamp_utc",
+          "source",
+          "vendor",
+          "category",
+          "action",
+          "raw_log"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "network",
+              "windows",
+              "linux",
+              "web"
+            ]
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "authentication",
+              "network",
+              "process",
+              "dns",
+              "web",
+              "persistence",
+              "privilege",
+              "kerberos",
+              "arp",
+              "system"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure",
+              "allowed",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "src_ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "dst_ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "dst_port": {
+            "type": "integer",
+            "nullable": true
+          },
+          "host_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "hostname": {
+            "type": "string",
+            "nullable": true
+          },
+          "user": {
+            "type": "string",
+            "nullable": true
+          },
+          "process": {
+            "type": "string",
+            "nullable": true
+          },
+          "mitre_hint": {
+            "type": "string",
+            "nullable": true
+          },
+          "details": {
+            "type": "object"
+          },
+          "labels": {
+            "type": "object"
+          },
+          "raw_log": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

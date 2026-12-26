@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>card</title>
+<style>
+@font-face { font-family: Inter; src: url("/mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("/mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b0e1a; color: #eef0f8; font-family: Inter, sans-serif; }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; }
+.glow { position: absolute; width: 1200px; height: 1200px; right: -260px; top: -300px; background: radial-gradient(circle, rgba(79,84,224,.4), rgba(79,84,224,0) 62%); }
+.knot { position: absolute; right: 150px; top: 50%; width: 560px; transform: translateY(-50%); }
+.wrap { position: absolute; left: 150px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.lockup { height: 84px; align-self: flex-start; }
+.course { margin-top: 70px; font-family: Mono, monospace; font-size: 28px; font-weight: 700; letter-spacing: .08em; }
+h1 { font-size: 88px; line-height: 1.04; letter-spacing: -.03em; font-weight: 780; margin: 18px 0 0; max-width: 1050px; }
+.team { margin-top: 56px; display: flex; gap: 60px; font-size: 26px; color: #aab1c9; }
+.team b { display: block; color: #fff; font-weight: 650; font-size: 30px; }
+</style></head>
+<body>
+<div class="grid"></div><div class="glow"></div>
+<img class="knot" src="/docs/brand/mobius-symbol-on-dark.svg" alt="">
+<div class="wrap">
+  <img class="lockup" src="/docs/brand/mobius-lockup-on-dark.svg" alt="Mobius">
+  <div class="course" id="course"></div>
+  <h1 id="title"></h1>
+  <div class="team"><div><b>Mustafa Ahmed Gomaa</b>320230077</div><div><b>Omar Mohamed Ali</b>320230069</div><div><b>Narrated demo</b>Integrated capstone · Dr. Hataba</div></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById("course").textContent = `${q.get("course")} · ${(q.get("team") || "").toUpperCase()}`;
+document.getElementById("course").style.color = q.get("accent") || "#8f97ff";
+document.getElementById("title").textContent = q.get("title");
+</script>
+</body></html>

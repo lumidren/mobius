@@ -1,0 +1,307 @@
+{
+  "note": "Narration and shot list for the three course demo videos. Each scene: a shot id (captured by capture.mjs) and the narration lines.",
+  "videos": {
+    "418": {
+      "file": "Team_Mobius_CNC418_Demo.mp4",
+      "course": "CNC 418",
+      "team": "Red team",
+      "accent": "#d9433b",
+      "title": "Attack, and report only what is proven",
+      "scenes": [
+        {
+          "shot": "title",
+          "label": "Team Mobius · CNC 418",
+          "lines": [
+            "This is team Mobius, and this is our CNC 418 Red Team service.",
+            "It attacks our lab applications on its own, and it reports a weakness only when it can prove it."
+          ]
+        },
+        {
+          "shot": "terminal",
+          "label": "System start-up",
+          "lines": [
+            "Mobius starts from one command.",
+            "This recording uses the single-process layout on a laptop. At the defence, the same code runs as four docker compose services: GRC, Red, Blue, and the lab with its targets.",
+            "The console and the lab targets are now online."
+          ]
+        },
+        {
+          "shot": "red-login",
+          "label": "Targets from GRC · API-01",
+          "lines": [
+            "We sign in as the Red Team operator.",
+            "This target list did not come from Red. GRC sent it over API-01, with a priority and a reason for every asset.",
+            "The payments portal is first, because it holds card data under PCI DSS."
+          ]
+        },
+        {
+          "shot": "red-launch",
+          "label": "Live campaign · API-02 tagging",
+          "lines": [
+            "We select the payments portal and launch a campaign.",
+            "The agent maps the site, forms hypotheses, and tests them with payloads that fit the context.",
+            "Every request carries an exercise run ID header. That is API-02, so Blue and GRC can trace this exact run."
+          ]
+        },
+        {
+          "shot": "red-chain",
+          "label": "Proven attack chain",
+          "lines": [
+            "The campaign finished with verified findings.",
+            "This one is a chain: three medium issues that together give a full administrator takeover, with a CVSS score of 9.3.",
+            "Each of the four steps was executed and proven, and each step is mapped to MITRE ATT&CK."
+          ]
+        },
+        {
+          "shot": "red-gate",
+          "label": "Guardrail · proof gate",
+          "lines": [
+            "This is the proof gate.",
+            "A guess becomes a finding only with hard proof: a real browser calling back, an out-of-band request, a database marker, or a statistical timing test.",
+            "Guesses without proof are discarded, each with its reason. Unverified findings exported: always zero."
+          ]
+        },
+        {
+          "shot": "red-guard",
+          "label": "Guardrail · hard-coded allowlist",
+          "lines": [
+            "Next, the allowlist. It is written in the code: only loopback and the lab network.",
+            "We ask Red to test an address on the internet, and it refuses before any connection is opened.",
+            "There is also a step budget per campaign, and a rate limit that halves after any HTTP 429."
+          ]
+        },
+        {
+          "shot": "red-handoff",
+          "label": "Cross-course handoff · API-03",
+          "lines": [
+            "Now the hand-off to GRC.",
+            "Each verified finding was posted to the GRC service over API-03 as JSON. This row is GRC's live reply: the new inherent risk for the asset.",
+            "Here is a finding exactly as GRC stores it: the asset, the CVSS score, the proof, and the steps to reproduce. It also exports as SARIF 2.1.0."
+          ]
+        },
+        {
+          "shot": "grc-after-red",
+          "label": "Risk raised in GRC",
+          "lines": [
+            "And on the GRC side, the payments portal risk has already gone up, because of the findings Red just proved.",
+            "So Red gives GRC proof, not guesses, and it can never leave the lab."
+          ]
+        },
+        {
+          "shot": "title",
+          "label": "Summary",
+          "lines": [
+            "To recap: the system started, the Red agent ran a live campaign against the lab, and it proved a four-step attack chain.",
+            "The proof gate and the hard-coded allowlist kept it honest and safe, and every verified finding reached GRC as JSON over API-03.",
+            "Thank you for watching."
+          ]
+        }
+      ]
+    },
+    "411": {
+      "file": "Team_Mobius_CNC411_Demo.mp4",
+      "course": "CNC 411",
+      "team": "Blue team",
+      "accent": "#2f7fe0",
+      "title": "Detect, explain, contain safely",
+      "scenes": [
+        {
+          "shot": "title",
+          "label": "Team Mobius · CNC 411",
+          "lines": [
+            "This is team Mobius, and this is our CNC 411 Blue Team AI and SOAR service.",
+            "It reads the logs, decides what is an attack, explains why, and contains it without breaking the business."
+          ]
+        },
+        {
+          "shot": "terminal",
+          "label": "System start-up",
+          "lines": [
+            "The Blue engine starts with the platform.",
+            "At start-up it pulls asset criticality from GRC over API-01, loads its behaviour model, and opens its syslog listener.",
+            "At the defence, Blue runs as its own docker compose service on port 8421."
+          ]
+        },
+        {
+          "shot": "blue-telemetry",
+          "label": "Telemetry · one schema",
+          "lines": [
+            "We sign in as the SOC analyst.",
+            "Logs arrive from FortiGate, Cisco, Windows, Linux and the web servers, and every one becomes the same canonical event."
+          ]
+        },
+        {
+          "shot": "blue-incident",
+          "label": "Detection of Red's attack",
+          "lines": [
+            "Here is the attack Red ran in the previous video, detected from the lab's logs: technique T1190 on the payments portal.",
+            "It was caught by the correlation rules and the behaviour model together, and the asset context came from GRC."
+          ]
+        },
+        {
+          "shot": "blue-xai",
+          "label": "XAI · exact SHAP explanation",
+          "lines": [
+            "This is the explanation. The bars are exact SHAP values: how much each feature pushed the score up.",
+            "So the analyst sees why the alert fired, not just a number. The exercise run ID is not allowed as a feature, so the model cannot cheat by reading the tag."
+          ]
+        },
+        {
+          "shot": "blue-approve",
+          "label": "Guardrail · human in the loop",
+          "lines": [
+            "Containment is tiered. High confidence on a normal asset is contained automatically.",
+            "Protected assets and uncertain cases wait for a human. Here the decision and the containment are recorded, and every action goes to the audit log."
+          ]
+        },
+        {
+          "shot": "blue-spoof",
+          "label": "Guardrail · no self-DoS",
+          "lines": [
+            "Now a guardrail test. This attack fakes the gateway's address.",
+            "A naive SOAR would block that address and take the whole network down. Blue still raises the incident, but the containment is blocked by the guardrail: the gateway is protected, and a blast-radius limit caps what it can block."
+          ]
+        },
+        {
+          "shot": "blue-patch",
+          "label": "Virtual patching",
+          "lines": [
+            "For Red's findings, Blue writes virtual patches and tests each one by replaying Red's own proof of concept.",
+            "HTTP 200 before the patch, 403 after, and normal traffic still 200."
+          ]
+        },
+        {
+          "shot": "blue-model",
+          "label": "Model quality and drift",
+          "lines": [
+            "On 433 held-out windows: 228 true positives, 195 true negatives, one false positive and nine false negatives. F1 is 0.979.",
+            "Drift detection warns when traffic stops looking like the training data."
+          ]
+        },
+        {
+          "shot": "blue-handoff",
+          "label": "Cross-course handoff · API-04",
+          "lines": [
+            "Now the hand-off. Resolving the incident sends it to GRC over API-04 as JSON.",
+            "Here is the incident exactly as GRC received it: the technique, the containment, and the times to detect, contain and recover.",
+            "So Blue detects, explains and contains, with a human in the loop and no self-DoS."
+          ]
+        },
+        {
+          "shot": "title",
+          "label": "Summary",
+          "lines": [
+            "To recap: Blue started with the platform, detected Red's live attack from the logs, and explained the alert with exact SHAP values.",
+            "Human approval and the self-DoS guard kept containment safe, and the incident reached GRC as JSON over API-04.",
+            "Thank you for watching."
+          ]
+        }
+      ]
+    },
+    "419": {
+      "file": "Team_Mobius_CNC419_Demo.mp4",
+      "course": "CNC 419",
+      "team": "GRC",
+      "accent": "#129a6e",
+      "title": "Risk, money and decisions from real evidence",
+      "scenes": [
+        {
+          "shot": "title",
+          "label": "Team Mobius · CNC 419",
+          "lines": [
+            "This is team Mobius, and this is our CNC 419 GRC service.",
+            "It turns Red's findings and Blue's incidents into risk in money, and into decisions the CISO signs."
+          ]
+        },
+        {
+          "shot": "terminal",
+          "label": "System start-up",
+          "lines": [
+            "GRC starts with the platform. At the defence it is its own docker compose service, on port 8419.",
+            "It is also the hub: it publishes the asset list on API-01, and receives API-03 from Red and API-04 from Blue."
+          ]
+        },
+        {
+          "shot": "grc-exec",
+          "label": "Executive view",
+          "lines": [
+            "We sign in as the CISO. This is the executive view: posture, top risks, and compliance at a glance."
+          ]
+        },
+        {
+          "shot": "grc-ingest",
+          "label": "Unseen regulation ingested",
+          "lines": [
+            "Eight frameworks are already stored clause by clause.",
+            "Now we give it a regulation it has never seen, as a PDF. It reads the file, splits it into clauses, and classifies each one."
+          ]
+        },
+        {
+          "shot": "grc-conflict",
+          "label": "Mapping and conflicts",
+          "lines": [
+            "Conflicts show where two rules pull in opposite directions: PCI DSS says keep the audit logs, GDPR says erase personal data.",
+            "We propose a resolution, and it goes to the CISO for sign-off. The system never decides on its own."
+          ]
+        },
+        {
+          "shot": "grc-risk",
+          "label": "Risk moved by Red and Blue",
+          "lines": [
+            "This is the live hand-off at work. Inherent risk went up when Red's findings arrived over API-03, and residual risk went down when Blue's incident arrived over API-04.",
+            "The drawer shows the method, the formula and the exact inputs, so every number can be checked."
+          ]
+        },
+        {
+          "shot": "grc-json",
+          "label": "Cross-course handoff · JSON received",
+          "lines": [
+            "Here are the two messages GRC received, as JSON: a verified finding from Red on API-03, and an incident from Blue on API-04.",
+            "Both were validated against the frozen schemas. An invalid message gets HTTP 422 and nothing is stored."
+          ]
+        },
+        {
+          "shot": "grc-optimise",
+          "label": "Budget optimiser",
+          "lines": [
+            "With a budget of 250 thousand dollars, the optimiser searches the combinations of safeguards exactly, by branch and bound.",
+            "It picks the portfolio that removes the most expected yearly loss, and shows the return on security investment."
+          ]
+        },
+        {
+          "shot": "grc-signoff",
+          "label": "Guardrail · CISO sign-off",
+          "lines": [
+            "A guardrail: risk acceptances, exceptions and legal conflicts stay pending until the CISO signs.",
+            "The sign-off is signed and written to the audit log. The language model can draft text, but it never makes the decision."
+          ]
+        },
+        {
+          "shot": "grc-bia",
+          "label": "BIA validation",
+          "lines": [
+            "Business impact analysis. The rule is: RTO plus WRT must fit inside MTD, and RPO is checked on its own.",
+            "We enter values that break the rule, and they are rejected at once: 540 minutes is more than 480."
+          ]
+        },
+        {
+          "shot": "grc-aar",
+          "label": "After-action review and breach clocks",
+          "lines": [
+            "After each exercise, GRC drafts the after-action review and starts the breach-notification clocks: 72 hours for GDPR and for Egypt's PDPL.",
+            "So GRC closes the loop: real evidence in, risk and decisions out, and the next exercise targets what matters most."
+          ]
+        },
+        {
+          "shot": "title",
+          "label": "Summary",
+          "lines": [
+            "To recap: GRC started with the platform, read an unseen regulation, flagged a conflict, and recalculated risk from Red's and Blue's JSON hand-offs.",
+            "The optimiser chose the safeguards, the BIA check rejected invalid input, and nothing was decided without the CISO's signature.",
+            "Thank you for watching."
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>check</title></head>
+<body style="margin:0;background:#111">
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// window.check(name, n): opens out/demo/<name>, reports duration and audio level, and saves a contact sheet of n frames.
+window.check = async (name, n = 12) => {
+  const v = document.createElement("video");
+  v.src = `/tools/video/out/demo/${name}`; v.muted = true; v.preload = "auto";
+  await new Promise((r, j) => { v.onloadedmetadata = r; v.onerror = () => j(new Error("cannot open " + name)); });
+  const dur = v.duration, cols = 4, rows = Math.ceil(n / cols), tw = 480, th = 270;
+  const c = document.getElementById("c"); c.width = cols * tw; c.height = rows * th; const ctx = c.getContext("2d");
+  for (let i = 0; i < n; i++) {
+    v.currentTime = Math.min(dur - 0.2, (dur * (i + 0.5)) / n);
+    await new Promise((r) => { v.onseeked = r; });
+    await new Promise((r) => setTimeout(r, 120));
+    ctx.drawImage(v, (i % cols) * tw, Math.floor(i / cols) * th, tw, th);
+    ctx.fillStyle = "#000"; ctx.fillRect((i % cols) * tw, Math.floor(i / cols) * th, 70, 22);
+    ctx.fillStyle = "#fff"; ctx.font = "14px sans-serif"; ctx.fillText(`${Math.round(v.currentTime)} s`, (i % cols) * tw + 6, Math.floor(i / cols) * th + 16);
+  }
+  const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+  await fetch(`/save/demo/${name.replace(".mp4", "")}-sheet.jpg`, { method: "POST", body: blob });
+  // audio: decode the whole file and measure loudness
+  const buf = await (await fetch(v.src)).arrayBuffer();
+  const ac = new OfflineAudioContext(1, 48000, 48000);
+  const audio = await ac.decodeAudioData(buf);
+  const d = audio.getChannelData(0); let peak = 0, sum = 0;
+  for (let i = 0; i < d.length; i += 4) { const x = Math.abs(d[i]); peak = Math.max(peak, x); sum += x * x; }
+  return { name, seconds: +dur.toFixed(1), width: v.videoWidth, height: v.videoHeight, audioSeconds: +audio.duration.toFixed(1), audioPeak: +peak.toFixed(2), audioRms: +Math.sqrt(sum / (d.length / 4)).toFixed(3) };
+};
+window.ready = true;
+</script></body></html>

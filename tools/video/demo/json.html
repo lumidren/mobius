@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>json</title>
+<style>
+@font-face { font-family: Mono; src: url("/mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@font-face { font-family: Inter; src: url("/mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f4f5f9; font-family: Inter, sans-serif; color: #0f1424; }
+.head { position: absolute; left: 120px; right: 120px; top: 60px; display: flex; align-items: baseline; gap: 18px; }
+.tag { font-family: Mono, monospace; font-weight: 700; font-size: 22px; color: #fff; background: #4f54e0; padding: 6px 14px; border-radius: 99px; }
+h1 { margin: 0; font-size: 40px; letter-spacing: -.02em; font-weight: 740; }
+.sub { position: absolute; left: 120px; top: 130px; font-size: 22px; color: #4f586c; font-family: Mono, monospace; }
+.panes { position: absolute; left: 120px; right: 120px; top: 185px; bottom: 60px; display: flex; gap: 28px; }
+.pane { flex: 1; background: #0c0f1a; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 70px -30px rgba(15,20,36,.5); }
+.pane .t { background: #161a28; color: #aab1c9; font-family: Mono, monospace; font-size: 19px; padding: 14px 22px; }
+.scroll { flex: 1; overflow: hidden; position: relative; }
+pre { margin: 0; padding: 22px 26px; font-family: Mono, monospace; font-size: 20px; line-height: 1.55; color: #d7dbe8; white-space: pre-wrap; word-break: break-word; transition: transform 0s; }
+.k { color: #9aa2ff; } .s { color: #8fe0b4; } .n { color: #ffb86b; } .b { color: #ff8fa3; }
+</style></head>
+<body>
+<div class="head"><span class="tag" id="tag"></span><h1 id="title"></h1></div>
+<div class="sub" id="sub"></div>
+<div class="panes" id="panes"></div>
+<script>
+// window.show({tag, title, sub, panes: [{label, data}]}) renders real API payloads; window.scrollAll(seconds) scrolls them.
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function hl(json) {
+  return esc(json).replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/g,
+    (m, str, colon, bool, num) => str ? (colon ? `<span class="k">${str}</span>${colon}` : `<span class="s">${str}</span>`) : bool ? `<span class="b">${bool}</span>` : `<span class="n">${num}</span>`);
+}
+window.show = ({ tag, title, sub, panes }) => {
+  document.getElementById("tag").textContent = tag;
+  document.getElementById("title").textContent = title;
+  document.getElementById("sub").textContent = sub || "";
+  document.getElementById("panes").innerHTML = panes.map((p) => `<div class="pane"><div class="t">${esc(p.label)}</div><div class="scroll"><pre>${hl(JSON.stringify(p.data, null, 2))}</pre></div></div>`).join("");
+  return true;
+};
+window.scrollAll = (seconds) => new Promise((resolve) => {
+  const pres = [...document.querySelectorAll("pre")];
+  const spans = pres.map((p) => Math.max(0, p.scrollHeight - p.parentElement.clientHeight));
+  const t0 = performance.now();
+  const tick = () => {
+    const k = Math.min(1, (performance.now() - t0) / (seconds * 1000));
+    const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    pres.forEach((p, i) => { p.style.transform = `translateY(${-spans[i] * e}px)`; });
+    if (k < 1) setTimeout(tick, 33); else resolve(true);
+  };
+  tick();
+});
+</script>
+</body></html>

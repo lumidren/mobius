@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>terminal</title>
+<style>
+@font-face { font-family: Mono; src: url("/mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@font-face { font-family: Inter; src: url("/mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #e9ebf2; font-family: Inter, sans-serif; }
+.win { position: absolute; left: 160px; top: 110px; width: 1600px; height: 860px; border-radius: 16px; background: #0c0f1a; box-shadow: 0 40px 90px -30px rgba(15,20,36,.55); overflow: hidden; }
+.bar { height: 52px; background: #161a28; display: flex; align-items: center; gap: 10px; padding: 0 20px; color: #9aa1b8; font-size: 18px; }
+.bar i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.bar span { margin-left: 18px; }
+pre { margin: 0; padding: 30px 36px; font-family: Mono, monospace; font-size: 25px; line-height: 1.6; color: #d7dbe8; white-space: pre-wrap; }
+.p { color: #7fd1a8; } .c { color: #fff; } .dim { color: #7d859a; } .acc { color: #9aa2ff; }
+.cur { display: inline-block; width: 13px; height: 28px; background: #d7dbe8; vertical-align: -5px; }
+</style></head>
+<body>
+<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span id="ttl">Windows PowerShell · mobius</span></div><pre id="out"></pre></div>
+<script>
+// window.run({cmd, lines, note}) types the command, then prints the real start-up output line by line.
+const out = document.getElementById("out");
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+window.run = async ({ cmd, lines, note }) => {
+  let html = "";
+  const show = (cur) => { out.innerHTML = html + (cur ? '<span class="cur"></span>' : ""); };
+  if (note) { html += `<span class="dim"># ${esc(note)}</span>\n`; }
+  html += '<span class="p">PS C:\\mobius&gt;</span> '; show(true); await sleep(700);
+  for (const ch of cmd) { html += `<span class="c">${esc(ch)}</span>`; show(true); await sleep(55); }
+  await sleep(450); html += "\n"; show(false);
+  for (const l of lines) { await sleep(l.trim() ? 380 : 150); html += (/^\s*(Console|Lab|Sign in)/.test(l) ? `<span class="acc">${esc(l)}</span>` : esc(l)) + "\n"; show(false); }
+  await sleep(300); show(true);
+  return true;
+};
+</script>
+</body></html>

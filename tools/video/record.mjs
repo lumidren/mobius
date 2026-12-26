@@ -36,7 +36,7 @@ function routeSafe() {
   return null;
 }
 
-const page = await connect(9334, "http://127.0.0.1:5420/");
+const page = await connect(9334, process.env.VOICE_URL || "http://127.0.0.1:5420/");
 let finished = false;
 const stop = async (why) => {
   if (finished) return;

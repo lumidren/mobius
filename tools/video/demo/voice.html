@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mobius narration voice</title></head>
+<body style="font:14px sans-serif;background:#111;color:#ccc;padding:12px">
+Narration window: keep it open while the recorder runs. Its audio goes to the headphones only.
+<script>
+// A silent audio context keeps this window's audio session visible in the Windows mixer, so the recorder can check its route.
+window.addEventListener("click", () => window.__ac?.resume());
+const ac = window.__ac = new AudioContext();
+const g = ac.createGain(); g.gain.value = 0; const o = ac.createOscillator(); o.connect(g).connect(ac.destination); o.start();
+speechSynthesis.getVoices();
+</script></body></html>

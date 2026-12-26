@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team Mobius: Submission Index</title>
+<style>
+@font-face { font-family: Inter; src: url("../../../mobius/web/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Mono; src: url("../../../mobius/web/fonts/jetbrains-mono.woff2") format("woff2"); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:root { --ink: #0f1424; --muted: #4f586c; --faint: #8a92a6; --line: #e3e6ee; --soft: #f6f7fb; --accent: #4f54e0; --accent-soft: #eef0ff;
+  --red: #d9433b; --blue: #2f7fe0; --grc: #129a6e; }
+html, body { margin: 0; }
+body { font-family: Inter, "Segoe UI", sans-serif; color: var(--ink); font-size: 9.2pt; line-height: 1.4; }
+.page { width: 210mm; height: 297mm; padding: 12mm 15mm 10mm; overflow: hidden; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.top img { height: 26px; }
+.meta { font-family: Mono, monospace; font-size: 7.8pt; color: var(--faint); text-align: right; }
+h1 { font-size: 22pt; letter-spacing: -.025em; margin: 12px 0 3px; font-weight: 760; line-height: 1.08; }
+.lede { color: var(--muted); font-size: 10.5pt; margin: 0; }
+.team { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin-top: 10px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.card .k { font-size: 7.4pt; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); font-weight: 600; }
+.card .v { font-weight: 680; font-size: 10.5pt; margin-top: 2px; }
+.card .s { font-family: Mono, monospace; font-size: 8.4pt; color: var(--muted); }
+h2 { font-size: 11pt; margin: 11px 0 4px; font-weight: 720; display: flex; align-items: baseline; gap: 8px; }
+h2 .n { font-family: Mono, monospace; font-size: 8pt; color: var(--accent); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 7.4pt; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 4.5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.f { font-family: Mono, monospace; font-size: 8.3pt; font-weight: 600; white-space: nowrap; }
+td.p { color: var(--faint); white-space: nowrap; font-size: 8.6pt; }
+td.d { color: var(--muted); font-size: 8.9pt; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.r { background: var(--red); } .b { background: var(--blue); } .g { background: var(--grc); } .a { background: var(--accent); }
+code { font-family: Mono, monospace; font-size: 8.4pt; background: var(--soft); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+.run { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.run .card .cmd { font-family: Mono, monospace; font-size: 8.6pt; margin-top: 4px; line-height: 1.7; }
+.foot { margin-top: auto; display: flex; justify-content: space-between; color: var(--faint); font-size: 7.8pt; padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><img src="../../brand/mobius-lockup.svg" alt="Mobius"><div class="meta">INTEGRATED CYBERSECURITY CAPSTONE<br>CNC 418 · CNC 411 · CNC 419 · DR. HATABA</div></div>
+  <h1>Submission index</h1>
+  <p class="lede">Team Mobius, final deliverable for Sunday 27 December 2026. One platform where GRC, Red and Blue work as one closed loop.</p>
+
+  <div class="team">
+    <div class="card"><div class="k">Team member</div><div class="v">Mustafa Ahmed Gomaa</div><div class="s">320230077 · Red, GRC, console</div></div>
+    <div class="card"><div class="k">Team member</div><div class="v">Omar Mohamed Ali</div><div class="s">320230069 · Blue, integration</div></div>
+    <div class="card"><div class="k">Repository</div><div class="v">github.com/lumidren/mobius</div><div class="s">branch main · CI on every push</div></div>
+  </div>
+
+  <h2><span class="n">01</span>Technical reports</h2>
+  <table>
+    <tr><th>File</th><th>Pages</th><th>Contents beyond the common sections</th></tr>
+    <tr><td class="f"><span class="dot r"></span>Team_Mobius_CNC418_Report.pdf</td><td class="p">8</td><td class="d">Full four-step attack-chain trace; programmatic PoC verification across the campaign</td></tr>
+    <tr><td class="f"><span class="dot b"></span>Team_Mobius_CNC411_Report.pdf</td><td class="p">9</td><td class="d">Labelled confusion matrix (TP, TN, FP, FN, precision, recall, F1, accuracy); XAI sample; concept drift</td></tr>
+    <tr><td class="f"><span class="dot g"></span>Team_Mobius_CNC419_Report.pdf</td><td class="p">9</td><td class="d">Mapping rationale; flagged conflict; optimiser output; BIA validation (RTO + WRT ≤ MTD, independent RPO); AAR and breach notification</td></tr>
+    <tr><td class="f"><span class="dot a"></span>Team_Mobius_Integration_Appendix.pdf</td><td class="p">3</td><td class="d">Bonus: end-to-end data flow with the real trace, 13 chaos tests, closed-loop evasion round logs</td></tr>
+  </table>
+  <p class="lede" style="font-size:8.8pt;margin-top:5px">Every report has: title and roster with IDs, architecture diagram with the Red–Blue–GRC data flow, tools and models, open architectural questions, M01 and its course modules (and the attempted E module), four ADRs, AI FinOps (tokens, cost, latency per run), screenshots, sample JSON and SARIF, deployment guide, division of work.</p>
+
+  <h2><span class="n">02</span>Milestone 1 artifacts, final versions</h2>
+  <table>
+    <tr><td class="f">Team_Mobius_SRS_Final.pdf</td><td class="p">7</td><td class="d">Final frozen SRS: all 59 features (M01–M12, E01–E08) implemented, each with its code and test</td></tr>
+    <tr><td class="f">Team_Mobius_Business_Model_Canvas.pdf</td><td class="p">1</td><td class="d">One-page business model canvas</td></tr>
+    <tr><td class="f">Team_Mobius_OpenAPI.json</td><td class="p">–</td><td class="d">OpenAPI 3.0.3 for API-01 to API-04 with the four JSON Schemas inlined; a test checks it matches the code</td></tr>
+  </table>
+
+  <h2><span class="n">03</span>Narrated demo videos (3–5 minutes each)</h2>
+  <table>
+    <tr><td class="f"><span class="dot r"></span>Team_Mobius_CNC418_Demo.mp4</td><td class="d">Start-up, live campaign, proof gate and allowlist, findings handed to GRC (API-03)</td></tr>
+    <tr><td class="f"><span class="dot b"></span>Team_Mobius_CNC411_Demo.mp4</td><td class="d">Start-up, detection with SHAP explanation, human approval and self-DoS guard, incident handed to GRC (API-04)</td></tr>
+    <tr><td class="f"><span class="dot g"></span>Team_Mobius_CNC419_Demo.mp4</td><td class="d">Start-up, unseen regulation, conflict, optimiser, CISO sign-off, BIA rejection, risk moved by API-03/04</td></tr>
+  </table>
+
+  <h2><span class="n">04</span>Run it</h2>
+  <div class="run">
+    <div class="card"><div class="k">The graded layout (four microservices)</div><div class="cmd">docker compose up --build -d<br>docker compose run --rm purple</div><div class="s" style="margin-top:4px">grc :8419 · red :8420 · blue :8421 · lab internal</div></div>
+    <div class="card"><div class="k">What else is in the repository</div><div class="d" style="font-size:8.8pt;margin-top:4px">Dockerfile, three compose layouts, <code>.env.example</code> (no secrets, gitleaks in CI), synthetic seed data, mock peer JSON in <code>mobius/fixtures</code>, 147 tests, README with setup. n8n is not used: SOAR and the integration bus are built in.</div></div>
+  </div>
+
+  <div class="foot"><span>All lab organisations, people, assets and incidents are fictional. Measured results from runs on 23 December 2026.</span><span>Team Mobius</span></div>
+</div>
+</body>
+</html>

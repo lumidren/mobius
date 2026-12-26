@@ -158,7 +158,7 @@ def deploy() -> str:
         ["One course alone with mock peer JSON (SRS A-04)", "<code>docker compose -f docker-compose.standalone.yml up --build</code>"],
         ["Without Docker, everything on one laptop (http://127.0.0.1:8418)", "<code>py mobius.py</code>"],
         ["An unseen lab layout for the live demo", "<code>py mobius.py serve --variant delta7</code>"],
-        ["All 146 tests · fault-injection suite", "<code>py mobius.py test</code> · <code>py mobius.py chaos</code>"],
+        ["All 147 tests · fault-injection suite", "<code>py mobius.py test</code> · <code>py mobius.py chaos</code>"],
     ]) + "<p class='small'>Settings and defaults are in <code>.env.example</code> (no secrets committed). Sign in with a one-click demo persona: Red Team Operator, SOC Analyst, CISO, Platform Administrator or Auditor. "
          "Seed data, mock peer payloads and sample artifacts are in <code>mobius/data</code>, <code>mobius/fixtures</code> and <code>docs/samples</code>.</p>")
 

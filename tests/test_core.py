@@ -292,3 +292,13 @@ class TestOpenApi(unittest.TestCase):
         self.assertEqual(len(refs), 3)
         for ref in refs:
             self.assertTrue((root / "docs" / ref).resolve().exists(), ref)
+
+    def test_submitted_copy_is_self_contained_and_current(self):
+        import sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        sys.path.insert(0, str(root / "tools"))
+        import bundle_openapi
+        submitted = (root / "docs" / "submission" / "Team_Mobius_OpenAPI.json").read_text(encoding="utf-8")
+        self.assertEqual(submitted, bundle_openapi.render(), "run py tools/bundle_openapi.py")
+        self.assertNotIn("../mobius/core/schemas", submitted)

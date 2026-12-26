@@ -1,5 +1,6 @@
 """The integrated platform (E05 - E08): closed loop, trace, chaos, quality gates, FinOps and the evasion round."""
 import os
+import time
 import unittest
 
 from helpers import Client, boot
@@ -132,7 +133,7 @@ class TestFinops(unittest.TestCase):
         admin.request("POST", "/admin/plan", {"plan": "starter"})
         app.store.set_setting("plan", "starter")
         for _ in range(2):
-            app.store.put("red_run", f"run-fake-{_}", {"run_id": f"run-fake-{_}", "started_utc": app.red.runs()[0]["started_utc"], "status": "done", "finding_ids": []})
+            app.store.put("red_run", f"run-fake-{_}", {"run_id": f"run-fake-{_}", "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": "done", "finding_ids": []})
         self.assertEqual(red.post("/red/campaigns", {})[0], 403)
         app.store.set_setting("plan", "enterprise")
         for _ in range(2):

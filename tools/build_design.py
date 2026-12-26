@@ -18,6 +18,8 @@ PAGES = {
     "defence-slides.html": "docs/study/2-Defence-Slides.pdf",
     "hand-in-checklist.html": "docs/study/6-Hand-In-Checklist.pdf",
     "video-scripts.html": "docs/study/7-Video-Recording-Scripts.pdf",
+    "code-exam-guide.html": "docs/study/8-Code-Exam-Guide.pdf",
+    "part1-running-order.html": "docs/study/9-Part1-Running-Order.pdf",
     "business-canvas.html": "docs/submission/Team_Mobius_Business_Model_Canvas.pdf",
     "submission-index.html": "docs/submission/Team_Mobius_Submission_Index.pdf",
 }

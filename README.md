@@ -17,8 +17,7 @@
   <a href="#measured-results">Results</a> ·
   <a href="#inside-the-console">Screens</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="docs/submission">Submission</a> ·
-  <a href="docs/study">Study pack</a>
+  <a href="docs/submission">Submission</a>
 </p>
 
 ---
@@ -62,7 +61,7 @@ No install step: Python 3.12 and the standard library only. Edge or Chrome is us
 | Clear the demo database | `py mobius.py reset` |
 | Retake the screenshots | `py tools/screenshots.py` (console running, one loop done) |
 
-Settings are environment variables; [`.env.example`](.env.example) lists every one with its default and no secrets. Demo personas sign in with one click; their details are in `mobius/data/demo_users.json`. A step-by-step guide for the defence laptop is in [`docs/study/3-Run-With-Docker.txt`](docs/study/3-Run-With-Docker.txt).
+Settings are environment variables; [`.env.example`](.env.example) lists every one with its default and no secrets. Demo personas sign in with one click; their details are in `mobius/data/demo_users.json`.
 
 </details>
 
@@ -152,7 +151,6 @@ Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more
 | Folder | Contents |
 |---|---|
 | [`docs/submission`](docs/submission) | The hand-in set: `Team_Mobius_CNC418_Report`, `_CNC411_Report`, `_CNC419_Report` (8 pages each), the integration appendix, the final frozen SRS and the business model canvas |
-| [`docs/study`](docs/study) | The defence pack: a five-page simple explainer, the slide deck, the Docker run guide, the A-to-Z study guide, the question bank, the hand-in checklist and the video recording scripts |
 | [`docs/samples`](docs/samples) | Real JSON and SARIF from measured runs |
 | [`docs/brand`](docs/brand) | The logo kit |
 
@@ -172,7 +170,7 @@ How each PDF is rebuilt is listed in [`docs/README.md`](docs/README.md).
 | Mock peer-course JSON payloads | [`mobius/fixtures`](mobius/fixtures): asset profiles (API-01), findings (API-03), incidents (API-04) for standalone mode |
 | Sample JSON / SARIF artifacts | [`docs/samples`](docs/samples) |
 | n8n workflow JSONs | Not used: the SOAR engine and the integration bus are built into the services (`mobius/blue/soar.py`, `mobius/core`), so there is no n8n export |
-| Setup commands | [Run it](#run-it) above; the defence-laptop guide is `docs/study/3-Run-With-Docker.txt` |
+| Setup commands | [Run it](#run-it) above |
 
 ## Repository map
 
@@ -189,8 +187,8 @@ mobius/
   web/                 the console (plain JavaScript and CSS)
   data/ fixtures/      synthetic company, demo users, traceability, sample regulation, mock peer JSON
 tests/                 147 tests
-tools/                 smoke tests, screenshots, PDF builders, brand kit, video pipeline
-docs/                  submission, study pack, samples, decisions, brand, screenshots
+tools/                 smoke tests, screenshots, PDF builders, brand kit
+docs/                  submission, samples, decisions, brand, screenshots
 ```
 
 ## Limits

@@ -202,4 +202,4 @@ docs/                  submission, samples, decisions, brand, screenshots
 
 ## Team
 
-**Team Mobius**: Mustafa Ahmed Gomaa (Red, GRC, console) and Omar Mohamed Ali (Blue, integration). Fall 2026, supervised by Dr. Hataba. All organisations, people, assets and incidents in the lab are fictional.
+**Team Mobius**: Mustafa Ahmed Gomaa and Omar Mohamed Ali, who built every part together. Fall 2026, supervised by Dr. Hataba. All organisations, people, assets and incidents in the lab are fictional.

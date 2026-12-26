@@ -443,7 +443,7 @@ class PurpleEngine:
         plan = PLANS[plan_key]
         assets = len(app.assets())
         connectors = len({d.vendor for d in DRIVERS})
-        today = time.strftime("%Y-%m-%d")
+        today = time.strftime("%Y-%m-%d", time.gmtime())      # runs are stamped in UTC
         campaigns_today = sum(1 for r in (app.red.runs() if app.red else []) if r["started_utc"].startswith(today))
         return {
             "provider": app.ai.provider_setting(), "routing": app.ai.routing_table(),
@@ -472,7 +472,7 @@ class PurpleEngine:
 
     def campaign_allowed(self) -> tuple[bool, str]:
         plan = PLANS[self.store.setting("plan", "enterprise")]
-        today = time.strftime("%Y-%m-%d")
+        today = time.strftime("%Y-%m-%d", time.gmtime())      # runs are stamped in UTC
         used = sum(1 for r in self.app.red.runs() if r["started_utc"].startswith(today))
         if used >= plan["campaigns_per_day"]:
             return False, f"the {plan['label']} plan allows {plan['campaigns_per_day']} Red campaigns per day and {used} already ran"

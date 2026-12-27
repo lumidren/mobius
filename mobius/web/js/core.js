@@ -201,13 +201,29 @@ export function tabs(items, initial) {
       row?.click();
     }
   }
-  // items may carry a `group`: tabs of one group sit together under a small caption, and the bar wraps instead of scrolling
+  // items may carry a `group`: then the page gets two levels, a row of sections and, under it, only the tabs of the open section
   const groups = [];
   for (const i of items) { const name = i.group || ""; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push(i); }
-  for (const g of groups) bar.append(h("div", { class: "tab-group" }, g.name && h("span", {}, g.name),
-    h("div", {}, g.items.map((i) => h("button", { "data-id": i.id, role: "tab", onClick: () => show(i) }, i.label)))));
-  show(current);
-  return frag(bar, pane);
+  if (groups.length < 2) {
+    bar.append(...items.map((i) => h("button", { "data-id": i.id, role: "tab", onClick: () => show(i) }, i.label)));
+    show(current);
+    return frag(bar, pane);
+  }
+  const sections = h("div", { class: "tab-sections", role: "tablist", "aria-label": "sections", style: `--n:${groups.length}` });
+  const lastIn = {};                                                                       // reopening a section returns to the tab last used in it
+  const groupOf = (item) => groups.find((g) => g.items.includes(item));
+  function open(item) {
+    const g = groupOf(item);
+    lastIn[g.name] = item;
+    sections.querySelectorAll("button").forEach((b) => { const on = b.dataset.group === g.name; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+    mount(bar, g.items.length > 1 ? g.items.map((i) => h("button", { "data-id": i.id, role: "tab", onClick: () => open(i) }, i.label)) : null);
+    bar.hidden = g.items.length < 2;
+    show(item);
+  }
+  sections.append(...groups.map((g) => h("button", { "data-group": g.name, role: "tab", onClick: () => open(lastIn[g.name] || g.items[0]) },
+    h("b", {}, g.name), h("small", {}, g.items.length > 1 ? g.items.map((i) => i.label).join(" · ") : g.items[0].label))));
+  open(current);
+  return frag(sections, bar, pane);
 }
 
 export function toast(message, tone = "") {

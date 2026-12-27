@@ -403,11 +403,12 @@ async function traceTab() {
 export async function grcView() {
   return h("div", {},
     pageHead("CISO and compliance portal", "Regulations, controls, risk and resilience, kept current by evidence from the Red and Blue teams."),
+    // ordered as the story runs: what changed (risk), what the law asks (compliance), what to do about it (treatment), can we recover (resilience)
     tabs([{ id: "exec", label: "Executive view", render: executiveTab, group: "Overview" },
-      { id: "reg", label: "Regulations", render: regulationsTab, group: "Compliance" }, { id: "map", label: "Mapping", render: mappingTab, group: "Compliance" },
-      { id: "conf", label: "Conflicts", render: conflictsTab, group: "Compliance" }, { id: "gaps", label: "Gaps and drift", render: gapsTab, group: "Compliance" },
-      { id: "pol", label: "Policies", render: policiesTab, group: "Compliance" }, { id: "ai", label: "AI registry", render: registryTab, group: "Compliance" },
-      { id: "assets", label: "Assets and threats", render: assetsTab, group: "Risk" }, { id: "risk", label: "Risk register", render: risksTab, group: "Risk" },
-      { id: "treat", label: "Treatment and sign-off", render: treatmentTab, group: "Risk" },
-      { id: "res", label: "Resilience", render: resilienceTab, group: "Continuity" }, { id: "trace", label: "Traceability", render: traceTab, group: "Evidence" }]));
+      { id: "risk", label: "Risk register", render: risksTab, group: "Risk" }, { id: "assets", label: "Assets and threats", render: assetsTab, group: "Risk" },
+      { id: "reg", label: "Regulations", render: regulationsTab, group: "Compliance" }, { id: "conf", label: "Conflicts", render: conflictsTab, group: "Compliance" },
+      { id: "map", label: "Mapping", render: mappingTab, group: "Compliance" }, { id: "gaps", label: "Gaps and drift", render: gapsTab, group: "Compliance" },
+      { id: "treat", label: "Treatment and sign-off", render: treatmentTab, group: "Decisions" }, { id: "pol", label: "Policies", render: policiesTab, group: "Decisions" },
+      { id: "res", label: "Resilience", render: resilienceTab, group: "Resilience" },
+      { id: "trace", label: "Traceability", render: traceTab, group: "Evidence" }, { id: "ai", label: "AI registry", render: registryTab, group: "Evidence" }]));
 }

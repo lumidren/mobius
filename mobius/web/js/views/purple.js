@@ -1,5 +1,5 @@
 // Purple Team: closed loop, unified trace timeline, evasion round and chaos suite (E07, E08)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty } from "../core.js";
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const wanted = () => new URLSearchParams(location.hash.split("?")[1] || "").get("run");
@@ -13,6 +13,7 @@ async function loopTab() {
     const r = await api.post("/purple/loop", { hostname: target.value, wait_for_human_sec: human.checked ? 180 : 0 });
     mount(out, card("Closed loop running", h("div", {}, human.checked && note("When step 5 is reached, sign in as the SOC analyst in another tab and approve the pending incident. The loop waits up to 3 minutes.", "warn"),
       jobLog(r.job_id, (job) => { if (job.result) mount(result, summary(job.result)); toast("Closed loop finished", "good"); })), { sub: r.run_id }));
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   const result = h("div", {});
   const summary = (s) => h("div", {},
@@ -30,7 +31,7 @@ async function loopTab() {
     note("One button runs the whole platform: GRC publishes criticality, Red attacks and proves, GRC raises inherent risk, Blue detects, explains and contains, Blue virtual-patches and replays Red's exploits, GRC lowers residual risk and drafts the review."),
     can("purple.run") ? card("Run the closed loop", h("div", { class: "row" }, h("label", { class: "field" }, "Target", target),
       h("label", { class: "check" }, human, "Pause for a real SOC analyst approval"), h("button", { class: "primary", onClick: (e) => go(e.currentTarget) }, "Run")),
-      { sub: "takes about 30 seconds; starts from a clean telemetry slate" }) : note("Your role can watch exercises. The CISO or the administrator starts them."),
+      { sub: "starts from a clean telemetry slate" }) : needsRole("purple.run", "start an exercise"),
     out, result);
 }
 
@@ -73,7 +74,7 @@ async function evasionTab() {
     note("Closed-loop evasion round. Round 1: a plain attack against a signature WAF. Round 2: Red mutates timing and encoding to slip past the signatures. Then Blue adapts with virtual patches, and round 3 repeats the evasive attack."),
     can("purple.run") ? card("Run the evasion round", h("div", { class: "row" }, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => {
       const r = await api.post("/purple/evasion", { hostname: "pay-portal" });
-      mount(out, card("Evasion round running", jobLog(r.job_id, (job) => { if (job.result) mount(out, board(job.result)); }), { sub: "three Red campaigns, about two minutes" })); }) }, "Start"))) : null,
+      mount(out, card("Evasion round running", jobLog(r.job_id, (job) => { if (job.result) mount(out, board(job.result)); }), { sub: "three Red campaigns, about two minutes" })); }) }, "Start"))) : needsRole("purple.run", "start an evasion round"),
     out);
 }
 
@@ -87,7 +88,7 @@ async function chaosTab() {
   const service = h("select", { "aria-label": "service" }, ["grc", "red", "blue"].map((s) => h("option", { value: s }, s.toUpperCase())));
   return h("div", {},
     note("Each test sends a real HTTP request through the API gateway: duplicates, out-of-order updates, malformed JSON, a peer outage and an AI-provider timeout. The suite cleans up after itself."),
-    can("chaos.run") ? card("Run the chaos suite", h("div", { class: "row" }, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => show(await api.post("/purple/chaos")), "Chaos suite finished") }, "Run all fault-injection tests"))) : null,
+    can("chaos.run") ? card("Run the chaos suite", h("div", { class: "row" }, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => show(await api.post("/purple/chaos")), "Chaos suite finished") }, "Run all fault-injection tests"))) : needsRole("chaos.run", "run the fault-injection tests or take a service down"),
     out,
     can("chaos.run") ? card("Manual outage", h("div", {}, h("div", { class: "row" }, service,
       h("button", { onClick: (e) => act(e.currentTarget, async () => { await api.post("/purple/chaos/outage", { service: service.value, seconds: 60 }); refresh(); }, "Outage started for 60 seconds") }, "Take its peer API down for 60 s"),

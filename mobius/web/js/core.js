@@ -87,6 +87,28 @@ export const api = {
 export const can = (perm) => !!state.user && state.user.permissions.includes(perm);
 export function logout() { state.user = null; state.token = null; localStorage.removeItem("mobius_token"); location.hash = "#/login"; }
 
+// Which demo persona holds each action permission, so a page can say who may press a hidden button.
+const ACTION_OWNER = {
+  "red.run": ["Red Team Operator", "red.operator"],
+  "blue.operate": ["SOC Analyst", "soc.analyst"], "blue.approve": ["SOC Analyst", "soc.analyst"],
+  "purple.run": ["CISO / Risk Owner", "ciso"], "grc.edit": ["CISO / Risk Owner", "ciso"], "grc.signoff": ["CISO / Risk Owner", "ciso"],
+  "chaos.run": ["Platform Administrator", "admin"], "admin.manage": ["Platform Administrator", "admin"],
+};
+
+/** Shown in place of an action the signed-in role may not take: says who can, with a one-click switch to that persona. */
+export function needsRole(perm, action) {
+  if (can(perm)) return null;
+  const [title, username] = ACTION_OWNER[perm] || ["another role", ""];
+  const mine = state.user?.role_title || "your role";
+  const sw = username && h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => {
+    const out = await api.post("/auth/demo-login", { username });
+    localStorage.setItem("mobius_token", out.token);
+    location.reload();
+  }) }, `Switch to ${title}`);
+  return h("div", { class: "note warn role-note" },
+    h("span", {}, `You are signed in as ${mine}, which can view this page but cannot ${action}. Only the ${title} can.`), sw);
+}
+
 /** Run an async action from a button: disables it, shows errors as a toast. */
 export async function act(button, fn, okMessage) {
   const label = button?.textContent;

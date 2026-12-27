@@ -1,5 +1,5 @@
 // Red Operator Console (CNC 418)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty } from "../core.js";
 import { barList, donut, chainFlow } from "../charts.js";
 
 let currentRun = null;
@@ -36,8 +36,10 @@ async function campaignTab() {
     const out = await api.post("/red/campaigns", { asset_ids: [...picked], profile, ...extra });
     currentRun = out.run_id;
     mount(logBox, card("Live campaign log", jobLog(out.job_id, () => toast("Campaign finished", "good")), { sub: out.run_id }));
+    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   return h("div", {},
+    needsRole("red.run", "launch a campaign"),
     targets.stale && note("GRC is unreachable. The ranking below uses the last good copy of the asset profiles (stale).", "warn"),
     card("Targets ranked from GRC asset profiles (API-01)", table([
       { label: "", render: (t) => h("input", { type: "checkbox", checked: picked.has(t.asset_id), "aria-label": `select ${t.hostname}`,
@@ -145,7 +147,7 @@ async function guardTab() {
     card("Hard-coded target allowlist", h("div", {}, kv([["Allowed networks", tags(g.allowlist.allowed_networks)], ["Can configuration widen it?", badge("no", "good")],
       ["Enforced", g.allowlist.enforced], ["Attacker identity in the lab", mono(g.attacker_identity)]]),
       h("hr"), h("h4", {}, "Try to make Red leave the lab"),
-      h("div", { class: "row", style: "margin-top:6px" }, input, can("red.run") && h("button", { onClick: (e) => test(e.currentTarget) }, "Test this URL")), out)),
+      h("div", { class: "row", style: "margin-top:6px" }, input, can("red.run") && h("button", { onClick: (e) => test(e.currentTarget) }, "Test this URL")), needsRole("red.run", "test a URL against the allowlist"), out)),
     card("Loop prevention and rate governor", kv([["Step budget per campaign", fmt.num(g.step_budget)], ["Maximum request rate", `${g.max_requests_per_second} per second, halved after any HTTP 429`],
       ["Duplicate suppression", g.duplicate_suppression], ["Proof gate", g.proof_gate], ["Out-of-band listener", `${g.oob_listener.base} (${g.oob_listener.total_hits} callbacks received)`]])),
     run && card("Refusals in the latest campaign", table([{ label: "Control", key: "control" }, { label: "URL", render: (r) => mono(r.url) }, { label: "Reason", key: "reason" }],
@@ -162,8 +164,10 @@ async function mobileTab() {
     const out = await api.post("/red/campaigns", { asset_ids: [mobile.asset_id], capture: JSON.parse(text.value) });
     currentRun = out.run_id;
     mount(logBox, card("Live campaign log", jobLog(out.job_id), { sub: out.run_id }));
+    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   return h("div", {},
+    needsRole("red.run", "test the mobile API"),
     note("Mobile backends are tested from a description of their traffic: an OpenAPI document found during recon, or a HAR capture from a proxy. Paste a capture below, or use the sample."),
     card("Captured mobile traffic (HAR)", h("div", {}, text, h("div", { class: "row", style: "margin-top:8px" },
       can("red.run") && mobile && h("button", { class: "primary", onClick: (e) => go(e.currentTarget) }, "Analyse and test the mobile API"),

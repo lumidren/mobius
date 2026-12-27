@@ -1,5 +1,5 @@
 // Shell: sign-in, sidebar built from the signed-in role's permissions, hash routing, and Mission control.
-import { h, mount, api, state, can, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono } from "./core.js";
+import { h, mount, api, state, can, needsRole, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono } from "./core.js";
 import { loopDiagram, gauge } from "./charts.js";
 import { redView } from "./views/red.js";
 import { blueView } from "./views/blue.js";
@@ -135,6 +135,7 @@ async function overview() {
     ring.setActive(0);
     mount(logBox, card("Closed loop running", jobLog(out.job_id, () => { ring.setActive(null); toast("Closed loop finished", "good"); setTimeout(route, 1200); },
       (line) => { const m = /^STEP (\d)/.exec(line.message); if (m) ring.setActive(Math.min(3, Number(m[1]) - 1)); }), { sub: out.run_id }));
+    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   const residual = posture?.mean_residual ?? latest?.grc.mean_residual[2] ?? null;
@@ -159,6 +160,7 @@ async function overview() {
     pageHead("Mission control", "Each team's output is the next team's input, and every hand-over is a real API call you can inspect.",
       can("purple.run") && h("button", { class: "primary", onClick: (e) => run(e.currentTarget) }, icon("play"), "Run the closed loop"),
       h("a", { class: "btn", href: "#/purple" }, "Open trace timeline")),
+    needsRole("purple.run", "run the closed loop"),
     h("div", { class: "hero" }, card("Closed loop", ring.el, { sub: latestRun ? `last exercise ${latestRun.run_id}` : "no exercise yet" }), postureCard),
     logBox,
     latest ? h("div", { class: "grid g4" },

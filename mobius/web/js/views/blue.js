@@ -1,5 +1,5 @@
 // SOC Analyst Workbench (CNC 411)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty } from "../core.js";
 import { contributionBars, confusionMatrix, lineChart, barList, stageStrip, donut } from "../charts.js";
 
 const TACTICS = [["Initial Access", "Initial access"], ["Execution", "Execution"], ["Persistence", "Persist"], ["Privilege Escalation", "Privilege"], ["Credential Access", "Credentials"],
@@ -13,12 +13,14 @@ async function incidentDrawer(row) {
   const noteBox = h("input", { placeholder: "Justification (required, kept in the audit log)", size: 48 });
   const d = drawer(i.title, h("div", {}), `${i.technique} · ${i.tactic}`);
   const decide = (btn, approve) => act(btn, async () => {
+    if (!noteBox.value.trim()) { noteBox.focus(); throw new Error("Type a short justification in the box first. It is kept in the audit log."); }
     await api.post(`/blue/incidents/${i.incident_id}/approval`, { approve, note: noteBox.value });
     d.close(); toast(approve ? "Containment approved and executed" : "Containment denied", "good"); refresh();
   });
   const x = i.xai;
   mount(d.body,
     x.uncertain && note(`Low confidence: ${x.uncertain_reasons.join("; ")}. The platform took no automatic action.`, "warn"),
+    pending.length && !can("blue.approve") && needsRole("blue.approve", "approve or deny this containment"),
     pending.length && can("blue.approve") ? card("Your decision is needed", h("div", {},
       h("p", {}, `This incident affects ${i.asset_hostname}, a Tier ${i.asset_tier} asset. Read the explanation below, then approve or deny.`),
       table([{ label: "Proposed action", render: (a) => h("b", {}, `${a.intent.replace("_", " ")} ${a.target}`) }, { label: "Impact", key: "impact" },
@@ -53,6 +55,7 @@ async function incidentDrawer(row) {
     card("Correlation with the Red exercise", kv([["Exercise run", i.exercise_run_id ? mono(i.exercise_run_id) : "none (not part of an exercise)"],
       ["Tagged events", i.correlation.tagged_events], ["Attack stages seen", tags(i.correlation.stages)], ["Note", i.correlation.note],
       ["Sent to GRC (API-04)", i.delivery?.delivered ? status("delivered") : i.delivery?.queued ? badge("queued in outbox", "warn") : "-"]])),
+    i.status !== "resolved" && needsRole("blue.operate", "resolve incidents"),
     can("blue.operate") && i.status !== "resolved" && h("div", { class: "row" },
       h("button", { onClick: (e) => act(e.currentTarget, async () => { await api.post(`/blue/incidents/${i.incident_id}/resolve`, { note: "resolved by analyst", release: true }); d.close(); refresh(); }) },
         "Resolve and release containment"),
@@ -162,7 +165,7 @@ async function simulatorTab() {
     mount(out, note(body.scenario === "background" ? `Background: ${r.parsed} benign log lines ingested, ${r.incidents.length} incident(s) raised.`
       : `${r.scenario.replaceAll("_", " ")} (${r.variant}): ${r.lines} log lines from ${r.sources.join(", ")} over ${r.via}, spanning ${r.span_sec} s. ${r.incidents?.length ?? "See the"} incident(s).`, "good"));
   });
-  if (!can("blue.operate")) return note("Your role can view the SOC workbench but cannot run simulations.");
+  if (!can("blue.operate")) return needsRole("blue.operate", "run attack simulations");
   return h("div", {},
     note("Each button emits the raw logs a real device would write for that attack (FortiGate, Cisco, Windows, Linux). They enter through the same collectors and parsers as live telemetry."),
     card("Attack simulator", h("div", {}, h("div", { class: "row", style: "margin-bottom:12px" }, h("label", { class: "field" }, "Variant", variant), h("label", { class: "field" }, "Transport", transport)),
@@ -203,7 +206,7 @@ async function patchTab() {
     note("Virtual patching closes the gap between finding a flaw and fixing the code. Blue writes a WAF rule for the vulnerable parameter, then replays Red's own proof of concept. A patch counts only if the replay is blocked and a normal request still works."),
     card("Patch the findings of a Red campaign", h("div", { class: "row" }, pick,
       can("blue.operate") && h("button", { class: "primary", disabled: !runs.runs.length, onClick: (e) => act(e.currentTarget, async () => { await api.post("/blue/virtual-patch", { run_id: pick.value }); refresh(); }, "Patches deployed and re-tested") },
-        "Deploy virtual patches and re-test"))),
+        "Deploy virtual patches and re-test"), needsRole("blue.operate", "deploy virtual patches"))),
     card("Results", table([
       { label: "Finding", render: (p) => h("div", {}, h("b", {}, p.finding_title), h("div", { class: "faint small mono" }, p.vuln_class)) },
       { label: "Result", render: (p) => status(p.status) },

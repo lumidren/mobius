@@ -1,5 +1,5 @@
 // Purple Team: closed loop, unified trace timeline, evasion round and chaos suite (E07, E08)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty, reveal } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty, reveal, field } from "../core.js";
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const wanted = () => new URLSearchParams(location.hash.split("?")[1] || "").get("run");
@@ -29,7 +29,7 @@ async function loopTab() {
   if (last) mount(result, summary(last.summary));
   return h("div", {},
     note("One button runs the whole platform: GRC publishes criticality, Red attacks and proves, GRC raises inherent risk, Blue detects, explains and contains, Blue virtual-patches and replays Red's exploits, GRC lowers residual risk and drafts the review."),
-    can("purple.run") ? card("Run the closed loop", h("div", { class: "row" }, h("label", { class: "field" }, "Target", target),
+    can("purple.run") ? card("Run the closed loop", h("div", { class: "row" }, field("Target", target),
       h("label", { class: "check" }, human, "Pause for a real SOC analyst approval"), h("button", { class: "primary", onClick: (e) => go(e.currentTarget) }, "Run")),
       { sub: "starts from a clean telemetry slate" }) : needsRole("purple.run", "start an exercise"),
     out, result);

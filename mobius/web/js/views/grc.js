@@ -1,5 +1,5 @@
 // Executive CISO and Compliance Portal (CNC 419)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, frag } from "../core.js";
+import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, frag, field, need, atLeast, confirmAction } from "../core.js";
 import { lineChart, barList, sparkline, riskMatrix, donut } from "../charts.js";
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -48,9 +48,9 @@ function signoffTable(items) {
       : can("grc.signoff") ? signoffButtons(s) : h("span", { class: "faint small" }, "only the CISO can sign") }], items);
 }
 function signoffButtons(s) {
-  const why = h("input", { placeholder: "Signed rationale (at least 20 characters)", size: 34 });
-  const go = (btn, approve) => act(btn, async () => { await api.post(`/grc/signoffs/${s.signoff_id}/decision`, { approve, rationale: why.value }); refresh(); }, approve ? "Signed and approved" : "Rejected");
-  return h("div", { class: "row" }, why, h("button", { class: "primary sm", onClick: (e) => go(e.currentTarget, true) }, "Sign and approve"), h("button", { class: "danger sm", onClick: (e) => go(e.currentTarget, false) }, "Reject"));
+  const why = h("input", { placeholder: "Rationale, 20+ characters", size: 34 });
+  const go = (btn, approve) => act(btn, async () => { need(why, atLeast(20), "Write at least 20 characters: the rationale is signed and kept."); await api.post(`/grc/signoffs/${s.signoff_id}/decision`, { approve, rationale: why.value }); refresh(); }, approve ? "Signed and approved" : "Rejected");
+  return h("div", { class: "row" }, field("Signed rationale", why, { hidden: true }), h("button", { class: "primary sm", onClick: (e) => go(e.currentTarget, true) }, "Sign and approve"), h("button", { class: "danger sm", onClick: (e) => go(e.currentTarget, false) }, "Reject"));
 }
 
 // ---------------------------------------------------------------- assets
@@ -93,7 +93,7 @@ function ingestResult(r) {
 async function regulationsTab() {
   const f = await api.get("/grc/frameworks");
   const result = h("div", {});
-  const question = h("input", { value: "How quickly must a personal data breach be reported?", size: 60, "aria-label": "question" });
+  const question = h("input", { value: "How quickly must a personal data breach be reported?", size: 60 });
   const answer = h("div", { style: "margin-top:10px" });
   const ask = (btn) => act(btn, async () => {
     const r = await api.post("/grc/ask", { question: question.value });
@@ -101,16 +101,16 @@ async function regulationsTab() {
       { label: "Relevance", key: "score", num: true }, { label: "Matched terms", render: (c) => tags(c.matched_terms) }], r.citations),
       h("p", { class: "faint small" }, `Citations valid: ${r.citations_valid ? "yes, every cited clause exists in the knowledge base" : "NO"}. Written by the ${r.generated_by} engine.`));
   });
-  const file = h("input", { type: "file", accept: ".pdf,.txt,.md", "aria-label": "regulation file" });
+  const file = h("input", { type: "file", accept: ".pdf,.txt,.md" });
   const done = (r) => { mount(result, ingestResult(r)); toast("Regulation ingested", "good"); };
   return h("div", {},
     card("Regulatory knowledge base", table([{ label: "Framework", render: (x) => h("div", {}, h("b", {}, x.name), h("div", { class: "faint small mono" }, x.key)) },
       { label: "Kind", key: "kind" }, { label: "Area", key: "area" }, { label: "Clauses", key: "clauses", num: true },
       { label: "Source", render: (x) => x.source === "uploaded" ? badge(`uploaded: ${x.uploaded.filename}`, "info") : badge("pre-loaded", "neutral") }], f.frameworks), { flush: true }),
-    card("Ask the knowledge base", h("div", {}, h("div", { class: "row" }, question, h("button", { class: "primary", onClick: (e) => ask(e.currentTarget) }, "Ask")), answer),
+    card("Ask the knowledge base", h("div", {}, h("div", { class: "row" }, field("Question", question), h("button", { class: "primary", onClick: (e) => ask(e.currentTarget) }, "Ask")), answer),
       { sub: "retrieval-augmented: the answer may only use clauses it retrieved, and must cite them" }),
-    edit() && card("Upload an unseen regulation", h("div", { class: "row" }, file,
-      h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { if (!file.files[0]) throw new Error("choose a PDF or text file first"); done(await api.upload("/grc/documents", file.files[0])); }) }, "Ingest file"),
+    edit() && card("Upload an unseen regulation", h("div", { class: "row" }, field("Regulation file", file),
+      h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { need(file, () => file.files[0], "Choose a PDF, .txt or .md file first."); done(await api.upload("/grc/documents", file.files[0])); }) }, "Ingest file"),
       h("button", { onClick: (e) => act(e.currentTarget, async () => done(await api.post("/grc/documents/sample"))) }, "Use the bundled sample circular (PDF)")),
       { sub: "any PDF with a text layer, or .txt / .md" }),
     result);
@@ -153,13 +153,13 @@ async function conflictsTab() {
     kv([["Obligation", c.obligation], ["Applies to", c.scope], ["Measured", tags(Object.entries(c.params).map(([k, v]) => `${k}=${v}`))], ["Source", c.source]]));
   return h("div", {}, note("Both citations are shown side by side. Mobius explains why they collide and lists options, but it does not choose: a person with legal authority decides and signs.", "warn"),
     conflicts.map((c) => {
-      const option = h("select", { "aria-label": "resolution option" }, c.resolution_options.map((o) => h("option", { value: o }, o)));
-      const why = h("input", { placeholder: "Note for the CISO", size: 30 });
+      const option = h("select", {}, c.resolution_options.map((o) => h("option", { value: o }, o)));
+      const why = h("input", { size: 30 });
       return card(`${c.left.label}  versus  ${c.right.label}`, h("div", {},
-        h("div", { class: "split", style: "border:1px solid var(--line);border-radius:6px;margin-bottom:12px" }, side(c.left), side(c.right)),
+        h("div", { class: "split", style: "border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:12px" }, side(c.left), side(c.right)),
         h("p", {}, h("b", {}, "Why they conflict: "), c.explanation),
         c.decision ? note(`Decided by ${c.decision.signer}: ${c.decision.chosen_option}. Rationale: ${c.decision.rationale}`, "good")
-          : edit() ? h("div", { class: "row" }, option, why, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => {
+          : edit() ? h("div", { class: "row" }, field("Resolution", option), field("Note for the CISO (optional)", why), h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => {
             await api.post(`/grc/conflicts/${c.conflict_id}/decision`, { option: option.value, note: why.value || "submitted for legal review" }); refresh(); }, "Sent for CISO sign-off") }, "Propose this resolution")) : null),
         { right: status(c.status), sub: c.kind.replaceAll("_", " ") });
     }));
@@ -220,11 +220,11 @@ async function registryTab() {
 async function riskDrawer(row) {
   const d = await api.get(`/grc/risks/${row.risk_id}`), r = d.risk;
   const dr = drawer(`${r.risk_id}  ${r.title}`, h("div", {}), `${r.hostname} · ${r.objective}`);
-  const treat = (btn, body) => act(btn, async () => { await api.post(`/grc/risks/${r.risk_id}/treatment`, body); dr.close(); refresh(); }, "Treatment recorded");
+  const treat = (btn, body, check) => act(btn, async () => { check?.(); await api.post(`/grc/risks/${r.risk_id}/treatment`, body); dr.close(); refresh(); }, "Treatment recorded");
   const sg = h("select", { "aria-label": "safeguard" }, d.safeguards.map((s) => h("option", { value: s.safeguard_id }, `${s.name} (${fmt.usd(s.annual_cost_usd)}/yr)`)));
   const tr = h("select", { "aria-label": "transfer option" }, d.transfer_options.map((o) => h("option", { value: o.option_id }, `${o.name} (${fmt.usd(o.annual_premium_usd)}/yr)`)));
-  const change = h("input", { placeholder: "What activity will be stopped?", size: 34 });
-  const just = h("input", { placeholder: "Business justification (20+ characters)", size: 38 });
+  const change = h("input", { placeholder: "What activity will be stopped?", size: 34, "aria-label": "Activity that will be stopped" });
+  const just = h("input", { placeholder: "Business justification, 20+ characters", size: 38, "aria-label": "Business justification" });
   mount(dr.body,
     h("div", { class: "grid g4" }, tile("Inherent", r.inherent.normalised, r.inherent.native_level), tile("Control effectiveness", fmt.pct(r.control_effectiveness, 0)),
       tile("Residual", r.residual.normalised, r.residual.level), tile("Residual loss / year", fmt.usd(r.money.residual_ale_usd), `of ${fmt.usd(r.money.ale_usd)}`)),
@@ -244,14 +244,14 @@ async function riskDrawer(row) {
         h("div", { class: "row" }, h("b", { style: "width:70px" }, "Mitigate"), d.safeguards.length ? sg : h("span", { class: "faint" }, "no safeguard addresses this objective"),
           d.safeguards.length ? h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "mitigate", safeguard_ids: [sg.value], implemented: true }) }, "Implement") : null),
         h("div", { class: "row" }, h("b", { style: "width:70px" }, "Transfer"), tr, h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "transfer", option_id: tr.value }) }, "Transfer")),
-        h("div", { class: "row" }, h("b", { style: "width:70px" }, "Avoid"), change, h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "avoid", change: change.value }) }, "Avoid")),
-        h("div", { class: "row" }, h("b", { style: "width:70px" }, "Accept"), just, h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "accept", justification: just.value }) }, "Request acceptance")),
+        h("div", { class: "row" }, h("b", { style: "width:70px" }, "Avoid"), h("div", { class: "field" }, change), h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "avoid", change: change.value }, () => need(change, (v) => v.length >= 10, "Describe the change in at least 10 characters.")) }, "Avoid")),
+        h("div", { class: "row" }, h("b", { style: "width:70px" }, "Accept"), h("div", { class: "field" }, just), h("button", { class: "sm", onClick: (e) => treat(e.currentTarget, { strategy: "accept", justification: just.value }, () => need(just, atLeast(20), "Write at least 20 characters of business justification.")) }, "Request acceptance")),
         h("p", { class: "faint small" }, "Acceptance has no effect until a CISO signs it: the risk stays in PENDING_CISO_APPROVAL.")) : null)));
 }
 
 async function risksTab() {
   const d = await api.get("/grc/risks");
-  const method = h("select", { "aria-label": "methodology" }, Object.entries(d.methods).map(([k, v]) => h("option", { value: k, selected: k === d.method }, v)));
+  const method = h("select", { "aria-label": "methodology", disabled: !edit() }, Object.entries(d.methods).map(([k, v]) => h("option", { value: k, selected: k === d.method }, v)));
   method.addEventListener("change", () => act(null, async () => { await api.post("/grc/risks/method", { method: method.value }); refresh(); }, "Register re-scored"));
   const p = d.posture;
   return h("div", {},
@@ -278,7 +278,7 @@ async function risksTab() {
 
 async function treatmentTab() {
   const [s, so] = await Promise.all([api.get("/grc/safeguards"), api.get("/grc/signoffs")]);
-  const budget = h("input", { type: "number", value: s.annual_budget_usd, min: 0, step: 5000, style: "width:140px", "aria-label": "budget in USD" });
+  const budget = h("input", { type: "number", value: s.annual_budget_usd, min: 0, step: 5000, style: "width:140px" });
   const out = h("div", {});
   const show = (r) => mount(out,
     h("div", { class: "grid g4" }, tile("Risk removed per year", fmt.usd(r.risk_reduction_usd), `${r.risk_reduction_percent}% of ${fmt.usd(r.ale_before_usd)}`),
@@ -291,23 +291,23 @@ async function treatmentTab() {
     card("Effect on each risk", table([{ label: "Risk", render: (x) => h("div", {}, x.title, h("div", { class: "faint small" }, x.asset)) }, { label: "Loss before", render: (x) => fmt.usd(x.ale_before_usd), num: true },
       { label: "Loss after", render: (x) => fmt.usd(x.ale_after_usd), num: true }, { label: "Removed", render: (x) => fmt.usd(x.reduction_usd), num: true }, { label: "By", render: (x) => tags(x.safeguards) }], r.per_risk.slice(0, 14)), { flush: true }));
   if (s.latest_run) show(s.latest_run);
-  const exc = { control: h("input", { placeholder: "Control id, for example CTL-03", size: 26 }), reason: h("input", { placeholder: "Reason for the exception (20+ characters)", size: 44 }) };
+  const exc = { control: h("input", { size: 14 }), reason: h("input", { size: 44 }) };
   return h("div", {},
-    card("Budget-constrained optimiser", h("div", { class: "row" }, h("label", { class: "field" }, "Annual budget (USD)", budget),
+    card("Budget-constrained optimiser", h("div", { class: "row" }, field("Annual budget (USD)", budget),
       edit() ? h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => show(await api.post("/grc/optimise", { budget: Number(budget.value) }))) }, "Find the best portfolio") : null,
       h("span", { class: "muted small" }, "Exact search (branch and bound), not a heuristic and not a language model. Two safeguards on one risk combine as (1 - a) x (1 - b)."))),
     out,
     card("Sign-offs", signoffTable(so.signoffs), { flush: true, sub: "risk acceptances, policy exceptions, legal conflicts and reviews stay PENDING until a CISO signs" }),
-    edit() && card("Request a policy exception", h("div", { class: "row" }, exc.control, exc.reason,
-      h("button", { onClick: (e) => act(e.currentTarget, async () => { await api.post("/grc/exceptions", { control_id: exc.control.value.trim(), reason: exc.reason.value }); refresh(); }, "Exception sent for sign-off") }, "Request"))));
+    edit() && card("Request a policy exception", h("div", { class: "row" }, field("Control ID", exc.control, { hint: "For example CTL-03" }), field("Reason for the exception", exc.reason, { hint: "At least 20 characters" }),
+      h("button", { onClick: (e) => act(e.currentTarget, async () => { need(exc.control, (v) => v.trim(), "Enter the control ID."); need(exc.reason, atLeast(20), "Write at least 20 characters."); await api.post("/grc/exceptions", { control_id: exc.control.value.trim(), reason: exc.reason.value }); refresh(); }, "Exception sent for sign-off") }, "Request"))));
 }
 
 // ------------------------------------------------------------ resilience
 async function resilienceTab() {
   const [bia, assets, csirt, clocks, aars, sla] = await Promise.all([api.get("/grc/bia"), api.get("/grc/assets"), api.get("/grc/csirt"), api.get("/grc/clocks"), api.get("/grc/aars"), api.get("/grc/sla/sample")]);
   // --- BIA editor with live validation
-  const pick = h("select", { "aria-label": "asset" }, bia.rows.map((r) => h("option", { value: r.asset_id }, r.hostname)));
-  const fields = Object.fromEntries(["rto", "wrt", "mtd", "rpo", "backup_interval"].map((k) => [k, h("input", { type: "number", min: 0, style: "width:90px", "aria-label": k })]));
+  const pick = h("select", {}, bia.rows.map((r) => h("option", { value: r.asset_id }, r.hostname)));
+  const fields = Object.fromEntries(["rto", "wrt", "mtd", "rpo", "backup_interval"].map((k) => [k, h("input", { type: "number", min: 0, style: "width:90px" })]));
   const verdict = h("div", {});
   const fill = () => { const r = bia.rows.find((x) => x.asset_id === pick.value); for (const k of Object.keys(fields)) fields[k].value = r[k] ?? r.rpo; check(); };
   const body = () => ({ rto_minutes: +fields.rto.value, wrt_minutes: +fields.wrt.value, mtd_minutes: +fields.mtd.value, rpo_minutes: +fields.rpo.value, backup_interval_minutes: +fields.backup_interval.value });
@@ -315,8 +315,8 @@ async function resilienceTab() {
     mount(verdict, note(v.proof ? `${v.proof.statement}  ->  ${v.valid ? "VALID" : "REJECTED"}. ${v.errors.join(" ")} ${v.warnings.join(" ")}` : v.errors.join(" "), v.valid ? (v.warnings.length ? "warn" : "good") : "critical")); };
   pick.addEventListener("change", fill); Object.values(fields).forEach((f) => f.addEventListener("input", check)); fill();
   // --- site recommender
-  const sAsset = h("select", { "aria-label": "asset" }, assets.assets.filter((a) => a.criticality_tier <= 2).map((a) => h("option", { value: a.asset_id }, a.hostname)));
-  const sBudget = h("input", { type: "number", value: 150000, step: 10000, style: "width:120px", "aria-label": "budget" });
+  const sAsset = h("select", {}, assets.assets.filter((a) => a.criticality_tier <= 2).map((a) => h("option", { value: a.asset_id }, a.hostname)));
+  const sBudget = h("input", { type: "number", value: 150000, step: 10000, style: "width:120px" });
   const sOut = h("div", { style: "margin-top:10px" });
   const site = (btn) => act(btn, async () => { const r = await api.post("/grc/site", { asset_id: sAsset.value, budget: +sBudget.value });
     mount(sOut, note(`${r.recommended_name} (${r.verdict.replaceAll("_", " ")}). ${r.reason} ${r.best_affordable_exposure || ""}`, r.verdict === "recommended" ? "good" : "warn"),
@@ -326,7 +326,7 @@ async function resilienceTab() {
         { label: "Meets data", render: (o) => badge(o.meets_data_loss ? "yes" : "no", o.meets_data_loss ? "good" : "critical") },
         { label: "In budget", render: (o) => badge(o.affordable ? "yes" : "no", o.affordable ? "good" : "warn") }], r.options)); });
   // --- SLA auditor
-  const slaText = h("textarea", { value: sla.text, "aria-label": "SLA text" });
+  const slaText = h("textarea", { value: sla.text });
   const slaOut = h("div", { style: "margin-top:10px" });
   const audit = (btn) => act(btn, async () => { const r = await api.post("/grc/sla/audit", { text: slaText.value, asset_id: sAsset.value });
     mount(slaOut, note(`Enforceability score ${r.enforceability_score} of 100: ${r.verdict}. ${r.counts.high} high, ${r.counts.medium} medium, ${r.counts.low} low issue(s).`, r.enforceability_score >= 80 ? "good" : "critical"),
@@ -334,7 +334,7 @@ async function resilienceTab() {
         { label: "Clause text", render: (f) => f.quote ? h("span", { class: "small" }, "“", f.quote, "”") : h("span", { class: "faint" }, "missing from the document") },
         { label: "Why it matters", render: (f) => h("span", { class: "small" }, f.why) }, { label: "Suggested fix", render: (f) => h("span", { class: "small muted" }, f.fix) }], r.findings)); });
   // --- breach clocks
-  const incident = h("select", { "aria-label": "incident" }, clocks.incidents.map((i) => h("option", { value: i.incident_id }, `${i.title} (${i.asset})`)));
+  const incident = h("select", {}, clocks.incidents.map((i) => h("option", { value: i.incident_id }, `${i.title} (${i.asset})`)));
   const clockRow = (rec) => rec.clocks.map((c) => ({ ...c, incident_id: rec.incident_id, asset: rec.asset }));
   const countdown = (c) => { const el = h("span", { class: "countdown" }); const tick = () => { const s = Math.round((new Date(c.due_utc) - Date.now()) / 1000);
     const a = Math.abs(s); el.textContent = `${s < 0 ? "-" : ""}${String(Math.floor(a / 3600)).padStart(2, "0")}:${String(Math.floor((a % 3600) / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
@@ -347,18 +347,20 @@ async function resilienceTab() {
       { label: "Result", render: (r) => r.valid ? (r.warnings.length ? h("span", { title: r.warnings.join(" ") }, badge("valid, warning", "warn")) : badge("valid", "good")) : badge("invalid", "critical") }], bia.rows),
       { flush: true, sub: "RPO is a separate axis: it is checked against how often backups run" }),
     bia.dependency_issues.length ? card("Recovery-time conflicts between dependent assets", table([{ label: "Asset", key: "asset" }, { label: "Depends on", key: "depends_on" }, { label: "Problem", key: "detail" }], bia.dependency_issues), { flush: true }) : null,
-    card("Change BIA values (invalid combinations are rejected)", h("div", {}, h("div", { class: "row" }, h("label", { class: "field" }, "Asset", pick),
-      ...[["rto", "RTO min"], ["wrt", "WRT min"], ["mtd", "MTD min"], ["rpo", "RPO min"], ["backup_interval", "Backup every (min)"]].map(([k, l]) => h("label", { class: "field" }, l, fields[k])),
+    card("Change BIA values (invalid combinations are rejected)", h("div", {}, h("div", { class: "row" }, field("Asset", pick),
+      ...[["rto", "RTO min"], ["wrt", "WRT min"], ["mtd", "MTD min"], ["rpo", "RPO min"], ["backup_interval", "Backup every (min)"]].map(([k, l]) => field(l, fields[k])),
       edit() ? h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { await api.post(`/grc/bia/${pick.value}`, body()); refresh(); }, "BIA values saved") }, "Save") : null), h("div", { style: "margin-top:10px" }, verdict))),
     h("div", { class: "grid g2" },
-      card("Off-site resumption recommender", h("div", {}, h("div", { class: "row" }, h("label", { class: "field" }, "Asset", sAsset), h("label", { class: "field" }, "Annual budget (USD)", sBudget),
+      card("Off-site resumption recommender", h("div", {}, h("div", { class: "row" }, field("Asset", sAsset), field("Annual budget (USD)", sBudget),
         h("button", { class: "primary", onClick: (e) => site(e.currentTarget) }, "Recommend a site")), sOut)),
-      card("Vendor SLA auditor", h("div", {}, slaText, h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "primary", onClick: (e) => audit(e.currentTarget) }, "Audit this SLA"),
+      card("Vendor SLA auditor", h("div", {}, field("SLA text", slaText), h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "primary", onClick: (e) => audit(e.currentTarget) }, "Audit this SLA"),
         h("span", { class: "muted small" }, "Paste any SLA. The sample is a synthetic contract.")), slaOut))),
     card("CSIRT role matrix", table([{ label: "Activity", key: "activity" }, ...csirt.roles.map((role, i) => ({ label: role, render: (r) => r.assignments[i] === "-" ? h("span", { class: "faint" }, "-") : h("b", {}, r.assignments[i]) }))], csirt.matrix),
       { flush: true, sub: Object.entries(csirt.legend).map(([k, v]) => `${k} = ${v}`).join("; ") }),
     card("Statutory breach-notification clocks", h("div", {},
-      edit() && clocks.incidents.length ? h("div", { class: "row", style: "margin-bottom:12px" }, incident, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { await api.post("/grc/clocks", { incident_id: incident.value }); refresh(); }, "Clocks started") },
+      edit() && clocks.incidents.length ? h("div", { class: "row", style: "margin-bottom:12px" }, field("Incident", incident), h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => {
+        if (!await confirmAction("Declare a personal data breach?", "This starts the legal notification clocks for this incident. A started clock cannot be cancelled here.", "Declare breach")) return;
+        await api.post("/grc/clocks", { incident_id: incident.value }); toast("Clocks started", "good"); refresh(); }) },
         "Declare a personal data breach and start the clocks")) : null,
       table([{ label: "Regime", render: (c) => h("div", {}, h("b", {}, c.regime), h("div", { class: "faint small" }, c.asset)) }, { label: "Notify", key: "notify" }, { label: "Rule", key: "rule" },
         { label: "Due", render: (c) => fmt.date(c.due_utc) }, { label: "Time left", render: (c) => c.notified_utc ? h("span", { class: "faint" }, "stopped") : countdown(c) }, { label: "Status", render: (c) => status(c.status) },

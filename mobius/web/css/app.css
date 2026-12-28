@@ -190,6 +190,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; font-feature-settings
   label.check { min-height: 44px; }
   input[type="checkbox"] { width: 24px; height: 24px; }
   input[type="range"] { min-height: 32px; }
+  .toast .icon-btn { width: 44px; height: 44px; }
   details > summary { padding-block: 11px; }
 }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -217,11 +218,22 @@ button.ghost { border-color: transparent; background: transparent; color: var(--
 button.sm { padding: 5px 10px; font-size: 12px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 input, select, textarea { font: inherit; padding: 8px 11px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-2); color: var(--ink); max-width: 100%; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 1px; border-radius: var(--r-sm); }
 input::placeholder, textarea::placeholder { color: var(--ink-3); }
 textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 12.5px; }
-label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ink-2); font-weight: 550; }
-label.field input, label.field select { font-weight: 400; }
+.field { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; max-width: 100%; }
+.field label { font-size: 12.5px; line-height: 18px; color: var(--ink-2); font-weight: 550; }
+.field small { font-size: 12px; color: var(--ink-3); }
+.field-error { font-size: 12.5px; font-weight: 550; line-height: 1.4; color: var(--critical); white-space: normal; max-width: 44ch; }
+[aria-invalid="true"], [aria-invalid="true"]:focus { border-color: var(--st-critical); }
+/* a labelled field in a row: buttons and text beside it line up with the control, not with the label */
+.row:has(> .field) { align-items: flex-start; }
+.row:has(> .field) > :not(.field) { margin-top: 24px; }
+.row:has(> .field) > span:not(.badge), .row:has(> .field) > label.check { margin-top: 32px; }
+.row:has(> .field > label.vh) > :not(.field), .row:has(> .field > input:first-child) > :not(.field) { margin-top: 0; }
+@media (max-width: 620px) { .row:has(> .field) { flex-direction: column; align-items: stretch; } .row:has(> .field) > :not(.field):not(.badge) { margin-top: 0; justify-content: center; } .field input:not([type="number"]), .field select { width: 100%; } }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 label.check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
 input[type="range"] { padding: 0; accent-color: var(--accent); }
 input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; }
@@ -293,11 +305,19 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 @keyframes slide { from { transform: translateX(22px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .drawer > header { position: sticky; top: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 18px 22px; display: flex; gap: 12px; align-items: flex-start; z-index: 2; }
+html { scrollbar-gutter: stable; }
+html.layered { overflow: hidden; background: color-mix(in srgb, #101622 40%, var(--bg)); }
+.drawer-back.center { justify-content: center; align-items: center; padding: 20px; }
+.confirm { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--r); box-shadow: var(--shadow-2); padding: 22px; animation: rise .18s cubic-bezier(.2,.8,.2,1); }
+.confirm h2 { font-size: 17px; } .confirm p { margin: 10px 0 20px; color: var(--ink-2); } .confirm .row { justify-content: flex-end; }
+@keyframes rise { from { transform: translateY(8px); opacity: .6; } to { transform: none; opacity: 1; } }
 .drawer > header h2 { font-size: 19px; letter-spacing: -0.02em; } .drawer > header .close { margin-left: auto; }
 .drawer > .content { padding: 22px; }
 .toasts { position: fixed; right: 22px; bottom: 22px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
-.toast { background: var(--surface-3); color: var(--ink); border: 1px solid var(--border-2); border-left: 3px solid var(--accent); padding: 11px 15px; border-radius: var(--r-sm); font-size: 13px; max-width: 420px; box-shadow: var(--shadow-2); animation: slide .2s; }
+.toast { background: var(--surface-3); color: var(--ink); border: 1px solid var(--border-2); border-left: 3px solid var(--accent); padding: 8px 8px 8px 15px; border-radius: var(--r-sm); font-size: 13px; max-width: 420px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-2); animation: slide .2s; }
+.toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .toast .icon-btn { width: 28px; height: 28px; min-height: 0; border-color: transparent; background: none; }
 .toast.error { border-left-color: var(--st-critical); } .toast.good { border-left-color: var(--st-good); }
+@media (max-width: 560px) { .toasts { left: 16px; right: 16px; bottom: 16px; } .toast { max-width: none; } }
 .tooltip { position: fixed; z-index: 70; background: var(--surface-3); color: var(--ink); border: 1px solid var(--border-2); padding: 8px 11px; border-radius: var(--r-sm); font-size: 12px; pointer-events: none; max-width: 320px; line-height: 1.45; box-shadow: var(--shadow-2); }
 .tooltip b { display: block; margin-bottom: 2px; }
 

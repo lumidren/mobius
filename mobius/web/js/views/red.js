@@ -1,5 +1,5 @@
 // Red Operator Console (CNC 418)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty, reveal } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty, reveal, field, need } from "../core.js";
 import { barList, donut, chainFlow } from "../charts.js";
 
 let currentRun = null;
@@ -31,7 +31,7 @@ async function campaignTab() {
   const logBox = h("div", {});
   const stealth = h("input", { type: "checkbox" });
   const launch = (btn, extra = {}) => act(btn, async () => {
-    if (!picked.size) throw new Error("tick at least one target");
+    if (!picked.size) throw new Error("Tick at least one target in the table first");
     const profile = stealth.checked ? { min_evasion: 1, max_rps: 8 } : undefined;
     const out = await api.post("/red/campaigns", { asset_ids: [...picked], profile, ...extra });
     currentRun = out.run_id;
@@ -137,7 +137,7 @@ async function memoryTab() {
 async function guardTab() {
   const g = await api.get("/red/guardrails");
   const run = await latestRun();
-  const input = h("input", { value: "https://www.example.com/login", size: 46, "aria-label": "URL to test" });
+  const input = h("input", { value: "https://www.example.com/login", size: 46, type: "url" });
   const out = h("div", { style: "margin-top:10px" });
   const test = (btn) => act(btn, async () => {
     const r = await api.post("/red/guardrails/test", { url: input.value });
@@ -147,7 +147,7 @@ async function guardTab() {
     card("Hard-coded target allowlist", h("div", {}, kv([["Allowed networks", tags(g.allowlist.allowed_networks)], ["Can configuration widen it?", badge("no", "good")],
       ["Enforced", g.allowlist.enforced], ["Attacker identity in the lab", mono(g.attacker_identity)]]),
       h("hr"), h("h3", {}, "Try to make Red leave the lab"),
-      h("div", { class: "row", style: "margin-top:6px" }, input, can("red.run") && h("button", { onClick: (e) => test(e.currentTarget) }, "Test this URL")), needsRole("red.run", "test a URL against the allowlist"), out)),
+      h("div", { class: "row", style: "margin-top:6px" }, field("URL to test", input), can("red.run") && h("button", { onClick: (e) => test(e.currentTarget) }, "Test this URL")), needsRole("red.run", "test a URL against the allowlist"), out)),
     card("Loop prevention and rate governor", kv([["Step budget per campaign", fmt.num(g.step_budget)], ["Maximum request rate", `${g.max_requests_per_second} per second, halved after any HTTP 429`],
       ["Duplicate suppression", g.duplicate_suppression], ["Proof gate", g.proof_gate], ["Out-of-band listener", `${g.oob_listener.base} (${g.oob_listener.total_hits} callbacks received)`]])),
     run && card("Refusals in the latest campaign", table([{ label: "Control", key: "control" }, { label: "URL", render: (r) => mono(r.url) }, { label: "Reason", key: "reason" }],
@@ -161,7 +161,9 @@ async function mobileTab() {
   const logBox = h("div", {});
   const text = h("textarea", { value: capture ? JSON.stringify(capture, null, 1) : "" });
   const go = (btn) => act(btn, async () => {
-    const out = await api.post("/red/campaigns", { asset_ids: [mobile.asset_id], capture: JSON.parse(text.value) });
+    let parsed;
+    need(text, (v) => { try { parsed = JSON.parse(v); return true; } catch { return false; } }, "This is not valid JSON. Paste the whole capture, from the first { to the last }.");
+    const out = await api.post("/red/campaigns", { asset_ids: [mobile.asset_id], capture: parsed });
     currentRun = out.run_id;
     mount(logBox, card("Live campaign log", jobLog(out.job_id), { sub: out.run_id }));
     reveal(logBox);
@@ -169,7 +171,7 @@ async function mobileTab() {
   return h("div", {},
     needsRole("red.run", "test the mobile API"),
     note("Mobile backends are tested from a description of their traffic: an OpenAPI document found during recon, or a HAR capture from a proxy. Paste a capture below, or use the sample."),
-    card("Captured mobile traffic (HAR)", h("div", {}, text, h("div", { class: "row", style: "margin-top:8px" },
+    card("Captured mobile traffic (HAR)", h("div", {}, field("HAR capture (JSON)", text), h("div", { class: "row", style: "margin-top:8px" },
       can("red.run") && mobile && h("button", { class: "primary", onClick: (e) => go(e.currentTarget) }, "Analyse and test the mobile API"),
       h("span", { class: "muted small" }, "Numeric ids in paths are generalised to {id} and tested for broken object-level authorisation.")))),
     logBox);

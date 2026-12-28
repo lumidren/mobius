@@ -116,14 +116,57 @@ export function needsRole(perm, action) {
     h("span", {}, `You are signed in as ${mine}, which can view this page but cannot ${action}. Only the ${title} can.`), sw);
 }
 
-/** Run an async action from a button: disables it, shows errors as a toast. */
+/** Run an async action from a button: disables it, shows a spinner, and reports errors beside the field that caused them or as a toast. */
 export async function act(button, fn, okMessage) {
-  const label = button?.textContent;
-  if (button) { button.disabled = true; button.prepend(h("span", { class: "spinner" })); }
+  const spinner = h("span", { class: "spinner", "aria-hidden": "true" }), focused = button && document.activeElement === button;
+  document.querySelectorAll(".toast.error").forEach((t) => t.remove());                       // a new try replaces the old complaint
+  if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); button.prepend(spinner); }
+  let problem = null;
   try { const out = await fn(); if (okMessage) toast(okMessage, "good"); return out; }
-  catch (e) { toast(e.details?.length ? `${e.message}: ${e.details.join("; ")}` : e.message, "error"); return null; }
-  finally { if (button) { button.disabled = false; button.textContent = label; } }
+  catch (e) { problem = e; return null; }
+  finally {
+    if (button) { button.disabled = false; button.removeAttribute("aria-busy"); spinner.remove(); }
+    if (problem instanceof FieldError) problem.show();
+    else {
+      if (problem) toast(problem.details?.length ? `${problem.message}: ${problem.details.join("; ")}` : problem.message, "error");
+      if (focused && button.isConnected && document.activeElement === document.body) button.focus();   // disabling a button drops its focus
+    }
+  }
 }
+
+// ---------------------------------------------------------------- forms
+let ids = 0;
+const newId = (kind) => `${kind}-${++ids}`;
+/** A control with its visible label above it. `hidden` keeps the label for screen readers only, for tight spots such as table cells. */
+export function field(label, control, { hint, hidden } = {}) {
+  control.id ||= newId("field");
+  const help = hint && h("small", { id: newId("hint") }, hint);
+  if (help) control.setAttribute("aria-describedby", help.id);
+  return h("div", { class: "field" }, h("label", { for: control.id, class: hidden ? "vh" : null }, label), control, help);
+}
+/** A problem with one input. act() shows it under that input, moves focus there, and removes it as soon as the value is right. */
+export class FieldError extends Error {
+  constructor(input, message, test) { super(message); this.input = input; this.test = test; }
+  show() {
+    const { input } = this, before = input.getAttribute("aria-describedby");
+    input.dispatchEvent(new Event("clear-error"));
+    const text = h("span", { class: "field-error", id: newId("error"), role: "alert" }, this.message);
+    input.after(text);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", [text.id, before].filter(Boolean).join(" "));
+    const clear = () => {
+      text.remove(); input.removeAttribute("aria-invalid");
+      if (before) input.setAttribute("aria-describedby", before); else input.removeAttribute("aria-describedby");
+      input.removeEventListener("input", recheck); input.removeEventListener("clear-error", clear);
+    };
+    const recheck = () => { if (!this.test || this.test(input.value)) clear(); };
+    input.addEventListener("input", recheck); input.addEventListener("clear-error", clear);
+    input.focus();
+  }
+}
+/** need(input, (value) => value.length > 3, "Say what is missing") stops an action before it reaches the server. */
+export function need(input, test, message) { if (!test(input.value)) throw new FieldError(input, message, test); }
+export const atLeast = (n) => (v) => v.trim().length >= n;
 
 // ------------------------------------------------------------- formatting
 export const fmt = {
@@ -239,22 +282,63 @@ export function tabs(items, initial) {
   return frag(sections, bar, pane);
 }
 
+/** Confirmations leave by themselves; errors stay until they are dismissed or the action is tried again. */
 export function toast(message, tone = "") {
-  const t = h("div", { class: `toast ${tone}` }, message);
-  document.getElementById("toasts").append(t);
-  setTimeout(() => t.remove(), tone === "error" ? 7000 : 3500);
+  const box = document.getElementById("toasts");
+  const t = h("div", { class: `toast ${tone}`, "aria-live": tone === "error" ? "assertive" : null }, h("span", {}, message),
+    h("button", { class: "icon-btn", "aria-label": "Dismiss", onClick: () => t.remove() }, icon("close")));
+  box.append(t);
+  while (box.children.length > 3) box.firstChild.remove();
+  if (tone !== "error") setTimeout(() => t.remove(), 5000);
 }
-export function drawer(title, content, sub) {
-  const close = () => { back.remove(); document.removeEventListener("keydown", onKey); };
-  const onKey = (e) => { if (e.key === "Escape") close(); };
-  const back = h("div", { class: "drawer-back", onClick: (e) => { if (e.target === back) close(); } },
-    h("div", { class: "drawer", role: "dialog", "aria-label": title },
-      h("header", {}, h("div", {}, h("h2", {}, title), sub && h("div", { class: "muted small" }, sub)), h("button", { class: "close", onClick: close }, "Close")),
-      h("div", { class: "content" }, content)));
+
+// -------------------------------------------------------------- overlays
+// One stack for everything that opens over the page. The newest layer has the focus and answers Escape; what lies under it is inert,
+// so neither Tab nor a screen reader can reach it. Closing gives the focus back to the control that opened it.
+const layers = [];
+function openLayer(back, focusOn, onClose) {
+  const opener = document.activeElement, under = layers.at(-1)?.back || document.getElementById("app");
+  const layer = { back, close: () => {
+    if (!layers.includes(layer)) return;
+    layers.splice(layers.indexOf(layer), 1);
+    back.remove();
+    under.inert = false;
+    document.documentElement.classList.toggle("layered", layers.length > 0);
+    (opener?.isConnected && opener !== document.body ? opener : document.getElementById("main")).focus({ preventScroll: true });
+    onClose?.();
+  } };
+  back.addEventListener("click", (e) => { if (e.target === back) layer.close(); });
+  under.inert = true;
   document.body.append(back);
-  document.addEventListener("keydown", onKey);
-  back.querySelector(".close").focus();
+  document.documentElement.classList.add("layered");
+  layers.push(layer);
+  back.querySelector(focusOn).focus();
+  return layer.close;
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") layers.at(-1)?.close(); });
+export const closeLayers = () => { while (layers.length) layers.at(-1).close(); };
+
+export function drawer(title, content, sub) {
+  const id = newId("title");
+  let close = () => {};
+  const back = h("div", { class: "drawer-back" },
+    h("div", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-labelledby": id },
+      h("header", {}, h("div", {}, h("h2", { id }, title), sub && h("div", { class: "muted small" }, sub)), h("button", { class: "close", onClick: () => close() }, "Close")),
+      h("div", { class: "content" }, content)));
+  close = openLayer(back, ".close");
   return { close, body: back.querySelector(".content") };
+}
+
+/** Ask before something that cannot be taken back. Resolves to true only when the person presses the named action. */
+export function confirmAction(title, text, verb) {
+  return new Promise((resolve) => {
+    const head = newId("title"), body = newId("text");
+    let close = () => {}, agreed = false;
+    const back = h("div", { class: "drawer-back center" }, h("div", { class: "confirm", role: "alertdialog", "aria-modal": "true", "aria-labelledby": head, "aria-describedby": body },
+      h("h2", { id: head }, title), h("p", { id: body }, text),
+      h("div", { class: "row" }, h("button", { class: "cancel", onClick: () => close() }, "Cancel"), h("button", { class: "danger", onClick: () => { agreed = true; close(); } }, verb))));
+    close = openLayer(back, ".cancel", () => resolve(agreed));
+  });
 }
 
 /** Live log for a background job. Polls until the job ends, then calls onDone(job). */

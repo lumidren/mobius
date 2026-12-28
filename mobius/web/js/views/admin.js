@@ -1,5 +1,5 @@
 // Platform Administrator and AI Governance (M01-06, E04, E05, E06)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, status, tags, mono, fmt, note, badge } from "../core.js";
+import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, status, tags, mono, fmt, note, badge, field, need, confirmAction } from "../core.js";
 import { barList } from "../charts.js";
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -12,7 +12,9 @@ async function usersTab() {
     card("Single sign-on", kv([["Identity provider", mono(u.sso.issuer)], ["Token", u.sso.token], ["Session length", `${u.sso.session_hours} hours`]])),
     card("Users", table([{ label: "User", render: (x) => h("div", {}, h("b", {}, x.display_name), h("div", { class: "faint small mono" }, x.username)) }, { label: "Role", key: "role_title" },
       { label: "Home workspace", key: "home" }, { label: "State", render: (x) => x.disabled ? badge("disabled", "critical") : badge("active", "good") },
-      { label: "", render: (x) => manage() ? h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => { await api.post(`/admin/users/${x.username}`, { disabled: !x.disabled }); refresh(); }) }, x.disabled ? "Enable" : "Disable") : "" }], u.users), { flush: true }),
+      { label: "", render: (x) => manage() ? h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => {
+        if (!x.disabled && !await confirmAction(`Disable ${x.display_name}?`, "They can no longer sign in until an administrator enables the account again.", "Disable account")) return;
+        await api.post(`/admin/users/${x.username}`, { disabled: !x.disabled }); toast(`${x.display_name} ${x.disabled ? "enabled" : "disabled"}`, "good"); refresh(); }) }, x.disabled ? "Enable" : "Disable") : "" }], u.users), { flush: true }),
     card("Role-based access control matrix", table([{ label: "Permission", render: (p) => h("div", {}, mono(p), h("div", { class: "faint small" }, u.permissions[p])) },
       ...roles.map(([, r]) => ({ label: r.title, render: (p) => r.permissions.includes(p) ? badge("yes", "good") : h("span", { class: "faint" }, "-") }))], perms),
       { flush: true, sub: "one table, checked by the API gateway on every request" }));
@@ -32,8 +34,8 @@ async function auditTab() {
 
 async function finopsTab() {
   const f = await api.get("/admin/finops");
-  const daily = h("input", { type: "number", value: f.budgets.daily_tokens, step: 10000, style: "width:130px", "aria-label": "daily token budget" });
-  const perRun = h("input", { type: "number", value: f.budgets.per_run_tokens, step: 5000, style: "width:130px", "aria-label": "per-run token budget" });
+  const daily = h("input", { type: "number", value: f.budgets.daily_tokens, step: 10000, min: 0, style: "width:130px" });
+  const perRun = h("input", { type: "number", value: f.budgets.per_run_tokens, step: 5000, min: 0, style: "width:130px" });
   const plan = h("select", { "aria-label": "plan" }, Object.entries(f.entitlements.plans).map(([k, p]) => h("option", { value: k, selected: k === f.entitlements.plan }, `${p.label} (${fmt.usd(p.price_usd_year)}/yr)`)));
   const e = f.unit_economics, ent = f.entitlements;
   return h("div", {},
@@ -48,7 +50,7 @@ async function finopsTab() {
     card("Per-task metering", table([{ label: "Task", render: (r) => mono(r.task) }, { label: "Calls", key: "calls", num: true }, { label: "Tokens in", render: (r) => fmt.num(r.tokens_in), num: true },
       { label: "Tokens out", render: (r) => fmt.num(r.tokens_out), num: true }, { label: "Mean latency", render: (r) => `${r.mean_latency_ms} ms`, num: true }, { label: "Fallbacks", key: "fallbacks", num: true },
       { label: "If external", render: (r) => fmt.usdSmall(r.if_external_usd), num: true }], Object.entries(f.by_task).map(([task, v]) => ({ task, ...v })), { empty: "No AI call has been metered yet." }), { flush: true }),
-    card("Token budgets", h("div", {}, h("div", { class: "row" }, h("label", { class: "field" }, "Daily tokens", daily), h("label", { class: "field" }, "Per-run tokens", perRun),
+    card("Token budgets", h("div", {}, h("div", { class: "row" }, field("Daily tokens", daily), field("Per-run tokens", perRun),
       manage() ? h("button", { class: "primary", onClick: (ev) => act(ev.currentTarget, async () => { await api.post("/admin/finops/budgets", { daily: +daily.value, per_run: +perRun.value }); refresh(); }, "Budgets saved") }, "Save") : null),
       h("p", { class: "muted small", style: "margin-top:8px" }, `Used today: ${fmt.num(f.budgets.daily_used)} tokens (${f.budgets.daily_used_percent}%). When a budget is spent, the router falls back to the shortest deterministic wording, so features keep working.`))),
     card("Licence plan and entitlements", h("div", {}, h("div", { class: "row" }, plan, manage() ? h("button", { onClick: (ev) => act(ev.currentTarget, async () => { await api.post("/admin/plan", { plan: plan.value }); refresh(); }, "Plan changed") }, "Apply plan") : null,
@@ -80,7 +82,7 @@ async function aiTab() {
 
 async function systemTab() {
   const s = await api.get("/admin/system");
-  const variant = h("input", { value: "kilo7", size: 12, "aria-label": "variant name" });
+  const variant = h("input", { value: "kilo7", size: 12 });
   const mode = h("select", { "aria-label": "mode" }, ["integrated", "standalone"].map((m) => h("option", { value: m, selected: m === s.mode }, m)));
   return h("div", {},
     h("div", { class: "grid g5" }, tile("Events", fmt.num(s.store.events)), tile("Findings", s.store.findings), tile("Incidents", s.store.incidents), tile("Risks", s.store.risks), tile("Audit entries", fmt.num(s.store.audit_entries))),
@@ -89,9 +91,11 @@ async function systemTab() {
       kv([["This process serves", mono(s.service)], ["Peer URLs", mono(JSON.stringify(s.peers))], ["Started", fmt.date(s.started_utc)]]))),
     s.lab && card("Lab targets", h("div", {}, kv([["Current layout", mono(s.lab.variant)], ["Brand shown by the target", s.lab.brand], ["Apps", Object.entries(s.lab.apps).map(([k, v]) => h("div", { class: "small" }, `${k}: `, mono(v)))],
       ["Logs shipped to Blue", fmt.num(s.lab.logs_shipped)]]),
-      manage() ? h("div", { class: "row", style: "margin-top:12px" }, variant, h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { await api.post("/admin/lab/variant", { variant: variant.value }); refresh(); }, "A new unseen target is deployed") },
+      manage() ? h("div", { class: "row", style: "margin-top:12px" }, field("Layout name", variant), h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { need(variant, (v) => v.trim(), "Type a word for the layout, for example kilo7."); await api.post("/admin/lab/variant", { variant: variant.value }); refresh(); }, "A new unseen target is deployed") },
         "Deploy an unseen target layout"), h("span", { class: "muted small" }, "Any word gives a different, repeatable layout: routes, parameters, filters and which weaknesses exist all change. Use 'alpha' for the reference layout.")) : null)),
-    manage() ? card("Demo controls", h("div", { class: "row" }, h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => { await api.post("/admin/reset"); refresh(); }, "Telemetry, incidents and device state cleared") }, "Reset telemetry and incidents"),
+    manage() ? card("Demo controls", h("div", { class: "row" }, h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => {
+      if (!await confirmAction("Reset telemetry and incidents?", "This clears telemetry, incidents and lab device state. It cannot be undone. Findings, the risk register and the audit log stay.", "Reset now")) return;
+      await api.post("/admin/reset"); toast("Telemetry, incidents and device state cleared", "good"); refresh(); }) }, "Reset telemetry and incidents"),
       h("span", { class: "muted small" }, "Keeps findings, the risk register and the audit log."))) : null);
 }
 

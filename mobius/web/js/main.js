@@ -1,5 +1,5 @@
 // Shell: sign-in, sidebar built from the signed-in role's permissions, hash routing, and Mission control.
-import { h, mount, api, state, can, needsRole, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono, loading, loadError, reveal } from "./core.js";
+import { h, mount, api, state, can, needsRole, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono, loading, loadError, reveal, field, need, FieldError, closeLayers } from "./core.js";
 import { loopDiagram, gauge } from "./charts.js";
 import { redView } from "./views/red.js";
 import { blueView } from "./views/blue.js";
@@ -102,6 +102,7 @@ async function route() {
     history.replaceState(null, "", `${location.pathname}${location.search}#${active.path}`);
   }
   sideMenu.toggle(false);
+  closeLayers();
   shell(active);
   if (shown !== active) { mount(main, loading()); window.scrollTo(0, 0); }  // the same page again keeps its content and scroll until the new one is ready
   main.setAttribute("aria-busy", "true");
@@ -115,6 +116,8 @@ async function route() {
 }
 
 async function loginView() {
+  closeLayers();
+  sideMenu.toggle(false);
   for (const id of ["sidebar", "topbar"]) { const el = document.getElementById(id); el.hidden = true; mount(el); }
   clearInterval(clockTimer);
   document.getElementById("app").classList.add("anon");
@@ -122,10 +125,16 @@ async function loginView() {
   document.title = "Sign in | Mobius";
   const [info, hl] = await Promise.all([api.get("/auth/personas").catch(() => ({ personas: [], demo_login: false })), api.get("/health").catch(() => null)]);
   const signIn = async (fn) => { const out = await fn(); state.token = out.token; state.user = out.user; localStorage.setItem("mobius_token", out.token); location.hash = `#/${out.user.home}`; route(); };
-  const user = h("input", { name: "username", autocomplete: "username", placeholder: "username", "aria-label": "Username" });
-  const pass = h("input", { name: "password", type: "password", autocomplete: "current-password", placeholder: "password", "aria-label": "Password" });
-  const form = h("form", { class: "row", onSubmit: (e) => { e.preventDefault(); act(e.submitter, () => signIn(() => api.post("/auth/login", { username: user.value, password: pass.value }))); } },
-    user, pass, h("button", { type: "submit" }, "Sign in"));
+  const user = h("input", { name: "username", autocomplete: "username", autocapitalize: "none", spellcheck: "false" });
+  const pass = h("input", { name: "password", type: "password", autocomplete: "current-password" });
+  const peek = h("button", { type: "button", "aria-pressed": "false", onClick: () => { const show = pass.type === "password"; pass.type = show ? "text" : "password"; peek.setAttribute("aria-pressed", show); } }, "Show password");
+  const form = h("form", { class: "stack", novalidate: true, onSubmit: (e) => { e.preventDefault(); act(e.submitter, async () => {
+    need(user, (v) => v.trim(), "Enter your username.");
+    need(pass, (v) => v, "Enter your password.");
+    await signIn(() => api.post("/auth/login", { username: user.value.trim(), password: pass.value }).catch((err) => {
+      throw err.status === 401 ? new FieldError(pass, "That username and password do not match. Check both and try again.") : err; }));
+  }); } },
+    field("Username", user), field("Password", pass), h("div", { class: "row" }, h("button", { type: "submit", class: "primary" }, "Sign in"), peek));
   const ring = loopDiagram([
     { step: "GRC", name: "Publishes what matters", value: "Criticality", color: TEAM.grc, api: "API-01 →" },
     { step: "Red", name: "Proves what is exploitable", value: "Evidence", color: TEAM.red, api: "API-02, API-03 →" },

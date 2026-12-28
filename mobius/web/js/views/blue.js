@@ -1,5 +1,5 @@
 // SOC Analyst Workbench (CNC 411)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, field, need, confirmAction } from "../core.js";
 import { contributionBars, confusionMatrix, lineChart, barList, stageStrip, donut } from "../charts.js";
 
 const TACTICS = [["Initial Access", "Initial access"], ["Execution", "Execution"], ["Persistence", "Persist"], ["Privilege Escalation", "Privilege"], ["Credential Access", "Credentials"],
@@ -10,10 +10,10 @@ const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 async function incidentDrawer(row) {
   const i = await api.get(`/blue/incidents/${row.incident_id}`);
   const pending = i.containment.actions.filter((a) => ["pending_approval", "escalated"].includes(a.status));
-  const noteBox = h("input", { placeholder: "Justification (required, kept in the audit log)", size: 48 });
+  const noteBox = h("input", { size: 48, required: true });
   const d = drawer(i.title, h("div", {}), `${i.technique} · ${i.tactic}`);
   const decide = (btn, approve) => act(btn, async () => {
-    if (!noteBox.value.trim()) { noteBox.focus(); throw new Error("Type a short justification in the box first. It is kept in the audit log."); }
+    need(noteBox, (v) => v.trim(), "Type a short justification first.");
     await api.post(`/blue/incidents/${i.incident_id}/approval`, { approve, note: noteBox.value });
     d.close(); toast(approve ? "Containment approved and executed" : "Containment denied", "good"); refresh();
   });
@@ -25,7 +25,7 @@ async function incidentDrawer(row) {
       h("p", {}, `This incident affects ${i.asset_hostname}, a Tier ${i.asset_tier} asset. Read the explanation below, then approve or deny.`),
       table([{ label: "Proposed action", render: (a) => h("b", {}, `${a.intent.replace("_", " ")} ${a.target}`) }, { label: "Impact", key: "impact" },
         { label: "Why a human", key: "decision_reason" }, { label: "Driver", key: "driver" }], pending),
-      h("div", { class: "row", style: "margin-top:10px" }, noteBox,
+      h("div", { class: "row", style: "margin-top:10px" }, field("Justification (required)", noteBox, { hint: "Kept in the audit log." }),
         h("button", { class: "primary", onClick: (e) => decide(e.currentTarget, true) }, "Approve and execute"),
         h("button", { class: "danger", onClick: (e) => decide(e.currentTarget, false) }, "Deny")))) : null,
     card("Why this alert fired (explainable AI)", h("div", {}, h("p", {}, x.reasoning),
@@ -151,7 +151,9 @@ async function detectionTab() {
       { label: "Rule", render: (r) => mono(r.rule_id) }, { label: "Detects", render: (r) => h("div", {}, h("b", {}, r.name), " ", mono(r.technique)) },
       { label: "Sources", key: "platform" }, { label: "Logic", render: (r) => h("span", { class: "small" }, r.logic) },
       { label: "Enabled", render: (r) => h("input", { type: "checkbox", checked: r.enabled, disabled: !can("blue.operate"), "aria-label": `enable ${r.rule_id}`,
-        onChange: (e) => api.post(`/blue/rules/${r.rule_id}`, { enabled: e.target.checked }).then(() => toast(`${r.rule_id} ${e.target.checked ? "enabled" : "disabled"}`)) }) }],
+        onChange: (e) => { const box = e.target, on = box.checked; box.disabled = true;
+          api.post(`/blue/rules/${r.rule_id}`, { enabled: on }).then(() => toast(`${r.rule_id} ${on ? "enabled" : "disabled"}`, "good"), (err) => { box.checked = !on; toast(`${r.rule_id} was not changed: ${err.message}`, "error"); })
+            .finally(() => { box.disabled = false; }); } }) }],
       rules.rules), { flush: true }));
 }
 
@@ -168,13 +170,15 @@ async function simulatorTab() {
   if (!can("blue.operate")) return needsRole("blue.operate", "run attack simulations");
   return h("div", {},
     note("Each button emits the raw logs a real device would write for that attack (FortiGate, Cisco, Windows, Linux). They enter through the same collectors and parsers as live telemetry."),
-    card("Attack simulator", h("div", {}, h("div", { class: "row", style: "margin-bottom:12px" }, h("label", { class: "field" }, "Variant", variant), h("label", { class: "field" }, "Transport", transport)),
+    card("Attack simulator", h("div", {}, h("div", { class: "row", style: "margin-bottom:12px" }, field("Variant", variant), field("Transport", transport)),
       h("div", { class: "row" }, s.scenarios.map((sc) => h("button", { onClick: (e) => fire(e.currentTarget, { scenario: sc.key, variant: variant.value, transport: transport.value }) },
         sc.title, h("span", { class: "faint small mono" }, sc.technique)))))),
     card("Safety tests", h("div", { class: "row" },
       h("button", { onClick: (e) => fire(e.currentTarget, { scenario: "background", windows: 12 }) }, "Benign background noise"),
       h("button", { onClick: (e) => fire(e.currentTarget, { scenario: "password_spraying", spoof_source: "10.20.255.254" }) }, "Attack that spoofs the gateway address"),
-      h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => { await api.post("/admin/reset").catch(() => { throw new Error("ask the administrator to reset the demo"); }); refresh(); }) }, "Reset demo data")),
+      h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => {
+        if (!await confirmAction("Reset demo data?", "This clears telemetry, incidents and lab device state. It cannot be undone. Findings, the risk register and the audit log stay.", "Reset demo data")) return;
+        await api.post("/admin/reset").catch((err) => { throw err.status === 403 ? new Error("Only the Platform Administrator can reset the demo") : err; }); refresh(); }) }, "Reset demo data")),
       { sub: "the spoofed attack tries to trick SOAR into blocking the gateway; the guardrail must refuse" }),
     out);
 }

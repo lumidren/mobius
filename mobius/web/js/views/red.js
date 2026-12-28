@@ -124,7 +124,7 @@ async function memoryTab() {
       h("div", { class: "grid g4" }, tile("Endpoints mapped", m.endpoints.length), tile("Proven capabilities", Object.keys(m.capabilities).length),
         tile("Failed payloads remembered", m.failed_count, "never retried"),
         tile("Context compression", `${c.compression_ratio}x`, `${fmt.num(c.raw_tokens_if_uncompressed)} raw tokens kept as ${fmt.num(c.notes_tokens)}`)),
-      h("hr"), h("h4", {}, "Capabilities (inputs of the chain planner)"), h("div", { style: "margin:6px 0 12px" }, tags(Object.keys(m.capabilities))),
+      h("hr"), h("h3", {}, "Capabilities (inputs of the chain planner)"), h("div", { style: "margin:6px 0 12px" }, tags(Object.keys(m.capabilities))),
       h("details", {}, h("summary", {}, "Compressed observation notes"), h("pre", { class: "light" }, m.notes.join("\n"))),
       h("details", {}, h("summary", {}, `Discovered endpoints (${m.endpoints.length})`), table([
         { label: "Method", key: "method" }, { label: "Path", render: (e) => mono(e.path) },
@@ -146,7 +146,7 @@ async function guardTab() {
   return h("div", {},
     card("Hard-coded target allowlist", h("div", {}, kv([["Allowed networks", tags(g.allowlist.allowed_networks)], ["Can configuration widen it?", badge("no", "good")],
       ["Enforced", g.allowlist.enforced], ["Attacker identity in the lab", mono(g.attacker_identity)]]),
-      h("hr"), h("h4", {}, "Try to make Red leave the lab"),
+      h("hr"), h("h3", {}, "Try to make Red leave the lab"),
       h("div", { class: "row", style: "margin-top:6px" }, input, can("red.run") && h("button", { onClick: (e) => test(e.currentTarget) }, "Test this URL")), needsRole("red.run", "test a URL against the allowlist"), out)),
     card("Loop prevention and rate governor", kv([["Step budget per campaign", fmt.num(g.step_budget)], ["Maximum request rate", `${g.max_requests_per_second} per second, halved after any HTTP 429`],
       ["Duplicate suppression", g.duplicate_suppression], ["Proof gate", g.proof_gate], ["Out-of-band listener", `${g.oob_listener.base} (${g.oob_listener.total_hits} callbacks received)`]])),

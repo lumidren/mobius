@@ -67,8 +67,8 @@ async function evasionTab() {
       { label: "Adaptations", render: (x) => x.red.adaptations, num: true }, { label: "Blue detected", render: (x) => x.blue.detected ? badge(`${x.blue.source}, ${fmt.pct(x.blue.confidence, 0)}`, "good") : badge("missed", "critical") },
       { label: "MTTD", render: (x) => fmt.secs(x.blue.mttd_sec), num: true }, { label: "Containment", render: (x) => status(x.blue.containment) }], r.rounds), { flush: true, sub: `target ${r.target}` }),
     r.rounds.map((x) => card(`Round ${x.round}: what each side did`, h("div", { class: "grid g2" },
-      h("div", {}, h("h4", {}, "Red adaptations"), x.red.adaptation_log.length ? h("ul", { style: "margin:6px 0 0;padding-left:18px" }, x.red.adaptation_log.map((l) => h("li", { class: "small" }, l.replace(/^\[[^\]]+\] adapting: /, "")))) : h("p", { class: "faint" }, "none needed")),
-      h("div", {}, h("h4", {}, "Blue explanation"), h("p", { class: "small" }, x.blue.explanation || "no detection"), x.blue.adaptation && note(x.blue.adaptation, "good"))))));
+      h("div", {}, h("h3", {}, "Red adaptations"), x.red.adaptation_log.length ? h("ul", { style: "margin:6px 0 0;padding-left:18px" }, x.red.adaptation_log.map((l) => h("li", { class: "small" }, l.replace(/^\[[^\]]+\] adapting: /, "")))) : h("p", { class: "faint" }, "none needed")),
+      h("div", {}, h("h3", {}, "Blue explanation"), h("p", { class: "small" }, x.blue.explanation || "no detection"), x.blue.adaptation && note(x.blue.adaptation, "good"))))));
   if (past[0]) mount(out, board(past[0]));
   return h("div", {},
     note("Closed-loop evasion round. Round 1: a plain attack against a signature WAF. Round 2: Red mutates timing and encoding to slip past the signatures. Then Blue adapts with virtual patches, and round 3 repeats the evasive attack."),

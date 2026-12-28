@@ -149,7 +149,7 @@ async function mappingTab() {
 async function conflictsTab() {
   const { conflicts } = await api.get("/grc/conflicts");
   if (!conflicts.length) return note("No conflicting obligations in the current knowledge base. Upload the sample circular on the Regulations tab to see one involving an unseen regulation.");
-  const side = (c) => h("div", {}, h("h4", {}, c.label, pageRef(c.page)), h("b", {}, c.title), h("p", { style: "margin-top:6px" }, c.text),
+  const side = (c) => h("div", {}, h("h3", {}, c.label, pageRef(c.page)), h("b", {}, c.title), h("p", { style: "margin-top:6px" }, c.text),
     kv([["Obligation", c.obligation], ["Applies to", c.scope], ["Measured", tags(Object.entries(c.params).map(([k, v]) => `${k}=${v}`))], ["Source", c.source]]));
   return h("div", {}, note("Both citations are shown side by side. Mobius explains why they collide and lists options, but it does not choose: a person with legal authority decides and signs.", "warn"),
     conflicts.map((c) => {
@@ -212,7 +212,7 @@ async function registryTab() {
       kv([["Type", m.kind], ["Data minimisation", m.data_minimisation], ["Autonomous privilege limits", h("ul", { style: "margin:0;padding-left:18px" }, m.autonomous_privilege_limits.map((x) => h("li", {}, x)))],
         ["Prompt-injection controls", h("ul", { style: "margin:0;padding-left:18px" }, m.prompt_injection_controls.map((x) => h("li", {}, x)))], ["Human oversight", m.human_oversight],
         ["ISO/IEC 42001 controls", tags(m.iso42001_controls)], ["Routing", m.provider_routing.length ? m.provider_routing.map((x) => h("div", { class: "small" }, mono(x.task), ` (${x.sensitivity}) -> ${x.routed_to}`)) : "not a language model"]]),
-      h("h4", { style: "margin:12px 0 6px" }, "Compliance checks"), table([{ label: "Check", key: "check" }, { label: "Result", render: (c) => badge(c.pass ? "pass" : "fail", c.pass ? "good" : "critical") },
+      h("h3", { style: "margin:12px 0 6px" }, "Compliance checks"), table([{ label: "Check", key: "check" }, { label: "Result", render: (c) => badge(c.pass ? "pass" : "fail", c.pass ? "good" : "critical") },
         { label: "Basis", render: (c) => h("span", { class: "small muted" }, c.basis) }], m.compliance_checks)), { right: badge(m.compliant ? "compliant" : "action needed", m.compliant ? "good" : "critical"), sub: `${m.team} team` })));
 }
 
@@ -387,7 +387,7 @@ async function traceTab() {
   const f = await api.get("/grc/frameworks");
   const pick = h("select", { "aria-label": "control objective" }, Object.entries(f.objectives).map(([k, v]) => h("option", { value: k, selected: k === "APPSEC.INPUT_VALIDATION" }, v.name)));
   const out = h("div", {});
-  const col = (title, items, text) => h("div", {}, h("h4", {}, `${title} (${items.length})`), h("div", { class: "pill-list" }, items.length ? items.map(text) : h("div", { class: "faint" }, "none")));
+  const col = (title, items, text) => h("div", {}, h("h3", {}, `${title} (${items.length})`), h("div", { class: "pill-list" }, items.length ? items.map(text) : h("div", { class: "faint" }, "none")));
   const load = async () => { const t = await api.get(`/grc/trace?objective=${pick.value}`); const of = (k) => t.nodes.filter((n) => n.kind === k);
     mount(out, card(`${t.objective_name}: clause to risk`, h("div", { class: "cols5" },
       col("Regulatory clauses", of("clause"), (n) => h("div", {}, n.label, h("small", {}, n.title))),

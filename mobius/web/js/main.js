@@ -179,10 +179,10 @@ async function overview() {
         { label: "Chain", render: (r) => r.complete_chain ? badge("complete", "good") : badge("partial", "neutral") },
       ], runs.runs.slice(0, 7), { empty: "No exercise has run yet." }), { flush: true, sub: "one row per exercise run ID" })),
     card("Deployment", h("div", { class: "grid g3", style: "margin-bottom:0" },
-      h("div", {}, h("h4", {}, "Mode"), h("p", { style: "margin-top:8px" }, status(health.mode === "integrated" ? "delivered" : "partial"), " ",
+      h("div", {}, h("h3", {}, "Mode"), h("p", { style: "margin-top:8px" }, status(health.mode === "integrated" ? "delivered" : "partial"), " ",
         health.mode === "integrated" ? "Integrated: subsystems call each other over live HTTP." : "Standalone: peer answers come from JSON fixtures.")),
-      h("div", {}, h("h4", {}, "Lab targets"), h("div", { style: "margin-top:8px" }, health.lab ? Object.entries(health.lab.apps).map(([k, v]) => h("div", { class: "small" }, `${k}  `, mono(v))) : "not running in this process")),
-      h("div", {}, h("h4", {}, "Safety"), h("p", { class: "small muted", style: "margin-top:8px" }, "Red can only reach loopback and the lab subnet. Every dataset is synthetic. A language model never decides a finding, a risk score or an approval.")))));
+      h("div", {}, h("h3", {}, "Lab targets"), h("div", { style: "margin-top:8px" }, health.lab ? Object.entries(health.lab.apps).map(([k, v]) => h("div", { class: "small" }, `${k}  `, mono(v))) : "not running in this process")),
+      h("div", {}, h("h3", {}, "Safety"), h("p", { class: "small muted", style: "margin-top:8px" }, "Red can only reach loopback and the lab subnet. Every dataset is synthetic. A language model never decides a finding, a risk score or an approval.")))));
 }
 
 // Deep links for demos and for tools/screenshots.py:  /?demo=ciso&theme=light#/grc?tab=risk

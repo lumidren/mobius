@@ -13,18 +13,31 @@
 
 <p align="center">
   <a href="#run-it">Run it</a> ·
+  <a href="#one-exercise-end-to-end">The loop</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#measured-results">Results</a> ·
   <a href="#inside-the-console">Screens</a> ·
+  <a href="#measured-results">Results</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="docs/submission">Submission</a>
+  <a href="#where-each-deliverable-is">Deliverables</a>
 </p>
 
 ---
 
-Most organisations run offence, defence and governance as three teams that hand each other PDFs. **Mobius joins them into one loop.** GRC says which systems matter most. Red attacks those and reports only what it can prove. Blue detects the attack, explains why it fired, and contains it without taking the business down. GRC then recalculates risk, in money, from what really happened, and that decides what the next exercise targets.
+**Red, Blue and GRC working as one loop, with proof at every step.** Most organisations run them as three teams that hand each other PDFs. Mobius joins them into one loop: GRC says which systems matter most, Red attacks those and reports only what it can prove, Blue detects the attack, explains the alert and contains it, and GRC recalculates risk, in money, from what really happened. That new risk decides what the next exercise targets.
 
-Every hand-over is a real, schema-checked API call between separate services, and every step of one exercise is joined by a single run ID you can follow from the asset to the after-action review.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-mission-control.png"><img src="docs/img/02-mission-control.png" alt="Mission control after one closed loop: 25 verified findings, 11 validated patches, attacker blocked" width="100%"></picture></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><b>25 of 35</b><br>guesses proven; the other 10 discarded</td>
+    <td align="center"><b>0</b><br>findings exported without proof</td>
+    <td align="center"><b>0.979</b><br>detector F1 on 433 held-out windows</td>
+    <td align="center"><b>11</b><br>patches validated by replaying the attack</td>
+    <td align="center"><b>21.7 → 34.6 → 21.5</b><br>mean residual risk: before, after Red, after Blue</td>
+  </tr>
+</table>
+
+<p align="center"><sub>One run against the payments portal; the F1 is from the labelled test set. The lab, its logs and its data are synthetic. <a href="#measured-results">All results</a> · <a href="#limits">Limits</a></sub></p>
 
 Built for the integrated cybersecurity capstone: **CNC 418** Red · **CNC 411** Blue · **CNC 419** GRC.
 
@@ -65,9 +78,31 @@ Settings are environment variables; [`.env.example`](.env.example) lists every o
 
 </details>
 
-## How it works
+## One exercise, end to end
 
-<p align="center"><img src="docs/img/architecture.png" alt="Architecture: Red, GRC and Blue services, the API gateway and the isolated lab" width="100%"></p>
+Press **Run the closed loop** in Mission control, or run `py mobius.py demo`. Every hand-over between teams (API-01 to API-04) is a real, schema-checked call, and one run ID joins all of it, from the asset to the after-action review.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant G as GRC
+    participant R as Red
+    participant L as Lab
+    participant B as Blue
+    G->>R: API-01 which assets matter, and how much
+    G->>B: API-01 the same profiles
+    R->>L: API-02 attack traffic, tagged with the run ID
+    L-->>R: proof, or the guess is discarded
+    R->>G: API-03 verified findings
+    Note over G: residual risk rises to 34.6
+    L->>B: raw firewall and web logs
+    Note over B: detect, explain, check the guardrails
+    B->>L: contain, then patch and replay Red's attack
+    B->>G: API-04 incident, containment and timings
+    Note over G: residual risk falls to 21.5, review drafted
+```
+
+## How it works
 
 | | **Red** · CNC 418 | **Blue** · CNC 411 | **GRC** · CNC 419 |
 |---|---|---|---|
@@ -85,7 +120,16 @@ Settings are environment variables; [`.env.example`](.env.example) lists every o
 | `API-03` | Red → GRC | Verified findings with proof, CVSS and reproduction steps |
 | `API-04` | Blue → GRC | Incident with ATT&CK technique, containment and timings |
 
-Invalid input gets HTTP 422 and nothing is stored. A repeated delivery is safe (idempotency key) and a conflicting one gets 409. If a peer is down, messages wait in an outbox and replay later. Services authenticate with HMAC-signed tokens. Everything is written to an append-only, hash-chained audit log that the database itself refuses to change.
+What happens when a call goes wrong:
+
+| Situation | What Mobius does |
+|---|---|
+| Invalid input | HTTP 422, and nothing is stored |
+| Same message twice | Accepted once (idempotency key) |
+| Same key, different content | HTTP 409 |
+| Peer is down | The message waits in an outbox and is replayed later |
+| Unknown caller | Refused: services sign their calls with HMAC tokens |
+| Someone edits history | The audit log is hash-chained, and the database refuses changes to it |
 
 **Three design rules hold everything together:**
 
@@ -93,51 +137,85 @@ Invalid input gets HTTP 422 and nothing is stored. A repeated delivery is safe (
 - **The model cannot cheat.** Blue's features come from an allow-listed view of each event. The exercise run ID is not on the list, and a test checks that feature vectors are identical with and without it.
 - **A language model never decides.** Every AI task has a deterministic fallback. The default provider is a local engine that needs no network. Ollama and Anthropic adapters can be switched on in Admin.
 
+## Inside the console
+
+| Red: a proven four-step chain | Blue: why the alert fired |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-red-chain.png"><img src="docs/img/06-red-chain.png" alt="A proven attack chain, step by step"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-blue-xai.png"><img src="docs/img/18-blue-xai.png" alt="Exact feature contributions behind one alert"></picture> |
+
+| GRC: two laws that collide | GRC: the live risk register |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-grc-conflicts.png"><img src="docs/img/13-grc-conflicts.png" alt="PCI-DSS retention against GDPR erasure, side by side"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-grc-risk-register.png"><img src="docs/img/14-grc-risk-register.png" alt="Risk register with the inherent risk matrix"></picture> |
+
+| One run, one trace | Red: the findings of a campaign |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-trace-timeline.png"><img src="docs/img/03-trace-timeline.png" alt="106 trace entries joined by one run ID"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/dark-red-findings.png"><img src="docs/img/05-red-findings.png" alt="Verified findings by severity and proof method"></picture> |
+
+- Dark and light themes; the pictures above follow your GitHub theme.
+- Fits phone screens and supports the keyboard. Tables sort and filter; resets and breach declarations ask for confirmation first.
+- Every tab has its own link, for example `http://127.0.0.1:8418/?demo=ciso&theme=dark#/grc?tab=risk`.
+- No framework and no build step: plain JavaScript modules, served exactly as they are in the repository.
+
 ## Measured results
 
-Everything below comes from runs of this code on 23 December 2026. Nothing is estimated. The lab, its logs and its data are synthetic. Raw captures are in [`docs/samples`](docs/samples).
+Everything here comes from runs of this code on 23 December 2026; nothing is estimated. A clean rerun of the loop on 28 December gave the same findings, risk values and trace length. Raw captures are in [`docs/samples`](docs/samples).
 
-**Red**, one campaign per target:
+### Red: what was proven
 
 | Target | Verified | Discarded | Chains | Unverified exported | Time |
-|---|---|---|---|---|---|
+|---|---:|---:|---:|---:|---:|
 | Payments portal (web) | 25 | 10 | 4 | 0 | 18 s |
 | Support chatbot (LLM) | 5 | 0 | 1 | 0 | 5 s |
 | Mobile banking API | 6 | 2 | 1 | 0 | 1 s |
 
-Worst chains: administrator session takeover (CVSS 9.3, four proven steps), forged admin token on the mobile API (9.8), admin console reached with a leaked key (9.1). On two re-skinned "unseen" builds, with different routes and parameter names, the same agent proved 22 and 20 findings.
+| Worst chains | CVSS |
+|---|---:|
+| Forged admin token on the mobile API | 9.8 |
+| Administrator session takeover, four proven steps | 9.3 |
+| Admin console reached with a leaked key | 9.1 |
 
-**Blue**, behaviour model on 433 held-out labelled windows:
+On two "unseen" builds, with different routes and parameter names, the same agent proved 22 and 20 findings.
 
-| TP | TN | FP | FN | Precision | Recall | F1 | AUC |
-|---|---|---|---|---|---|---|---|
-| 228 | 195 | 1 | 9 | 0.996 | 0.962 | 0.979 | 0.993 |
+### Blue: what was detected
 
-On eight stealth attack variants the model never saw, 160 of 160 windows were alerted or escalated to a human. Eleven virtual patches were validated by replaying Red's own proof of concept (HTTP 200 before, 403 after, normal traffic still 200).
-
-**GRC**, closed loop on the payments portal: mean residual risk **21.7** before the exercise, **34.6** once Red proved its findings, **21.5** after Blue's containment and patches. The budget optimiser at USD 250,000 solves the portfolio exactly by branch and bound (16,384 combinations, 635 explored): a USD 242,000 selection cuts yearly expected loss from USD 2.48 M to USD 1.03 M (58.5 %), return on security investment 4.99.
-
-**Integration**: one run leaves 106 trace entries joined by its run ID. 13 of 13 fault-injection tests pass (duplicates, conflicts, malformed JSON, out-of-order events, peer outage with replay, AI timeout). In the evasion round, 16 findings got through a signature WAF, 16 again when Red slowed down and encoded its payloads, and 9 after Blue's virtual patches. AI cost: 15 calls and 4,871 tokens per loop, USD 0 on the local engine, about USD 0.055 at external prices.
-
-**Quality**: 147 automated tests. CI runs them on Linux and Windows, scans for secrets, builds the image and drives the full loop across the four containers.
-
-## Inside the console
-
-| Mission control | Red: a proven chain |
+| Test | Result |
 |---|---|
-| ![Mission control](docs/img/02-mission-control.png) | ![Attack chain](docs/img/06-red-chain.png) |
+| 433 held-out labelled windows | 228 true positives, 195 true negatives, **1** false alarm, **9** missed |
+| Precision · recall · F1 · AUC | 0.996 · 0.962 · **0.979** · 0.993 |
+| Eight stealth variants the model never saw | 160 of 160 windows alerted or escalated to a human |
+| Virtual patches | 11 validated: Red's attack gets 200 before and 403 after, normal traffic still gets 200 |
 
-| Blue: why the alert fired | GRC: conflicting obligations |
+### GRC: what it means in money
+
+| Question | Answer |
 |---|---|
-| ![SHAP explanation](docs/img/18-blue-xai.png) | ![Conflicts](docs/img/13-grc-conflicts.png) |
+| Mean residual risk: before → after Red's proof → after Blue's response | 21.7 → 34.6 → **21.5** |
+| Best use of a USD 250,000 budget | A USD 242,000 portfolio |
+| Expected yearly loss with it | USD 2.48 M → **USD 1.03 M** (58.5 % less) |
+| Return on security investment | 4.99 |
+| How it was found | Exact branch and bound: 635 nodes explored out of 16,384 combinations |
 
-| GRC: risk register | One run, one trace |
+### Red against Blue: the evasion round
+
+| Round | Red's findings | WAF blocks | Blue detected it |
+|---|---:|---:|---|
+| 1. Plain attack against a signature WAF | 16 | 26 | yes |
+| 2. Red slows down and encodes its payloads | 16 | 15 | yes |
+| 3. Same attack after Blue's virtual patches | **9** | 38 | yes |
+
+### The platform itself
+
+| Check | Result |
 |---|---|
-| ![Risk register](docs/img/14-grc-risk-register.png) | ![Trace timeline](docs/img/03-trace-timeline.png) |
-
-Dark and light themes, UTC everywhere, and every page and tab can be opened by link, for example `http://127.0.0.1:8418/?demo=ciso&theme=dark#/grc?tab=risk`.
+| Fault injection: duplicates, conflicts, bad JSON, wrong order, peer outage, AI timeout | 13 of 13 pass |
+| Trace of one exercise | 106 entries joined by one run ID |
+| AI use per loop | 15 calls, 4,871 tokens: USD 0 on the local engine, about USD 0.055 at external prices |
+| Automated tests | 147, on Linux and Windows |
+| CI on every push | Tests, secret scan, image build, and the full loop across the four containers |
 
 ## Architecture
+
+<p align="center"><img src="docs/img/architecture.png" alt="Architecture: Red, GRC and Blue services, the API gateway and the isolated lab" width="100%"></p>
 
 - **One codebase, four services.** `grc`, `red`, `blue` and `lab` run from one image and share nothing but the REST contracts and a private network (`172.28.0.0/24`), the only subnet Red's allowlist accepts besides loopback. The single-process layout runs exactly the same code path, over the same REST calls.
 - **Standard library only.** HTTP server, router, JSON Schema validator, PDF text reader, logistic regression and exact SHAP are all written here. No third-party package is installed anywhere.
@@ -145,16 +223,6 @@ Dark and light themes, UTC everywhere, and every page and tab can be opened by l
 - **EVE-NG** is allowed only as the network lab under CNC 411. Everything graded runs from `docker-compose.yml`.
 
 Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more detail is in [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) and [`CONTRACTS.md`](docs/architecture/CONTRACTS.md).
-
-## Documents
-
-| Folder | Contents |
-|---|---|
-| [`docs/submission`](docs/submission) | The hand-in set: `Team_Mobius_CNC418_Report`, `_CNC411_Report`, `_CNC419_Report` (8 pages each), the integration appendix, the final frozen SRS and the business model canvas |
-| [`docs/samples`](docs/samples) | Real JSON and SARIF from measured runs |
-| [`docs/brand`](docs/brand) | The logo kit |
-
-How each PDF is rebuilt is listed in [`docs/README.md`](docs/README.md).
 
 ## Where each deliverable is
 
@@ -171,6 +239,8 @@ How each PDF is rebuilt is listed in [`docs/README.md`](docs/README.md).
 | Sample JSON / SARIF artifacts | [`docs/samples`](docs/samples) |
 | n8n workflow JSONs | Not used: the SOAR engine and the integration bus are built into the services (`mobius/blue/soar.py`, `mobius/core`), so there is no n8n export |
 | Setup commands | [Run it](#run-it) above |
+
+The [submission index](docs/submission/Team_Mobius_Submission_Index.pdf) lists the hand-in set on one page. [`docs/README.md`](docs/README.md) maps the folder and says how each PDF is rebuilt.
 
 ## Repository map
 

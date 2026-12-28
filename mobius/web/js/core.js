@@ -40,6 +40,8 @@ const ICONS = {
   arrow: "M5 12h14 M13 6l6 6-6 6",
   loopback: "M20 7v4a4 4 0 01-4 4H5 M9 19l-4-4 4-4",
   chev: "M9 6l6 6-6 6",
+  menu: "M4 7h16 M4 12h16 M4 17h16",
+  close: "M6 6l12 12 M18 6L6 18",
 };
 /** A small line icon. Static markup from the table above, never from data. */
 export function icon(name) {
@@ -52,7 +54,11 @@ export const TEAM = { loop: "var(--accent)", red: "var(--team-red)", blue: "var(
 // ---------------------------------------------------------------- theme
 export const theme = {
   get: () => localStorage.getItem("mobius_theme") || "dark",
-  apply: (name) => { document.documentElement.dataset.theme = name; localStorage.setItem("mobius_theme", name); },
+  apply: (name) => {
+    document.documentElement.dataset.theme = name;
+    localStorage.setItem("mobius_theme", name);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  },
   toggle: () => { theme.apply(theme.get() === "dark" ? "light" : "dark"); return theme.get(); },
 };
 theme.apply(theme.get());
@@ -66,7 +72,8 @@ async function call(method, path, body, extra = {}) {
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
   let payload = body;
   if (body !== undefined && !(body instanceof Blob) && !(body instanceof ArrayBuffer)) { headers["Content-Type"] = "application/json"; payload = JSON.stringify(body); }
-  const resp = await fetch(`/api/v1${path}`, { method, headers, body: payload });
+  const resp = await fetch(`/api/v1${path}`, { method, headers, body: payload })
+    .catch(() => { throw new ApiError(0, { error: "cannot reach the Mobius server. Check that it is running, then try again" }); });
   if (extra.raw) return resp;
   const data = await resp.json().catch(() => ({}));
   if (resp.status === 401 && state.token) { logout(); throw new ApiError(401, { error: "session expired, sign in again" }); }
@@ -168,7 +175,13 @@ export function pageHead(title, description, ...actions) {
     actions.filter(Boolean).length ? h("div", { class: "actions" }, actions) : null);
 }
 export const note = (text, tone = "") => h("div", { class: `note ${tone}` }, text);
-export const empty = (text) => h("div", { class: "empty" }, text);
+/** Says there is nothing here and, when `action` is given ([label, href]), where to go to change that. */
+export const empty = (text, action) => h("div", { class: "empty" }, text, action && h("div", {}, h("a", { class: "btn", href: action[1] }, action[0])));
+/** Placeholder blocks while a page or tab loads. They fade in late, so a fast answer never flashes. */
+export const loading = () => h("div", { class: "skeleton", role: "status", "aria-label": "Loading" }, h("i"), h("i"), h("i"));
+export const loadError = (what, e, retry) => h("div", { class: "note critical role-note", role: "alert" }, h("span", {}, `${what} could not load: ${e.message}.`), h("button", { class: "sm", onClick: retry }, "Try again"));
+/** Scroll a freshly added block into view, without the animation when the system asks for less motion. */
+export const reveal = (el) => el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
 /** columns: [{label, key | render(row), num, width}] */
 export function table(columns, rows, opts = {}) {

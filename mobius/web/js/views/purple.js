@@ -1,5 +1,5 @@
 // Purple Team: closed loop, unified trace timeline, evasion round and chaos suite (E07, E08)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty, reveal } from "../core.js";
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const wanted = () => new URLSearchParams(location.hash.split("?")[1] || "").get("run");
@@ -13,7 +13,7 @@ async function loopTab() {
     const r = await api.post("/purple/loop", { hostname: target.value, wait_for_human_sec: human.checked ? 180 : 0 });
     mount(out, card("Closed loop running", h("div", {}, human.checked && note("When step 5 is reached, sign in as the SOC analyst in another tab and approve the pending incident. The loop waits up to 3 minutes.", "warn"),
       jobLog(r.job_id, (job) => { if (job.result) mount(result, summary(job.result)); toast("Closed loop finished", "good"); })), { sub: r.run_id }));
-    out.scrollIntoView({ behavior: "smooth", block: "start" });
+    reveal(out);
   });
   const result = h("div", {});
   const summary = (s) => h("div", {},
@@ -37,7 +37,7 @@ async function loopTab() {
 
 async function timelineTab() {
   const runs = (await api.get("/purple/runs")).runs;
-  if (!runs.length) return empty("No exercise has run yet.");
+  if (!runs.length) return empty("No exercise has run yet.", ["Open the Closed loop tab", "#/purple?tab=loop"]);
   const pick = h("select", { "aria-label": "run" }, runs.map((r) => h("option", { value: r.run_id, selected: r.run_id === wanted() }, `${r.run_id}  (${r.entries} entries${r.complete_chain ? ", full chain" : ""})`)));
   const out = h("div", {});
   let filter = null;

@@ -1,5 +1,5 @@
 // Shell: sign-in, sidebar built from the signed-in role's permissions, hash routing, and Mission control.
-import { h, mount, api, state, can, needsRole, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono } from "./core.js";
+import { h, mount, api, state, can, needsRole, logout, toast, act, card, tile, pageHead, table, status, fmt, note, jobLog, badge, icon, theme, TEAM, mono, loading, loadError, reveal } from "./core.js";
 import { loopDiagram, gauge } from "./charts.js";
 import { redView } from "./views/red.js";
 import { blueView } from "./views/blue.js";
@@ -22,19 +22,38 @@ const ROUTES = [
 const PERSONA = { red_operator: ["red", "red"], soc_analyst: ["blue", "blue"], ciso: ["grc", "grc"], admin: ["admin", "admin"], auditor: ["eye", "loop"] };
 let clockTimer = null;
 
+// Below 880px the sidebar is a slide-in menu; above it the sidebar is always there and none of this applies.
+const sideMenu = {
+  toggle(open) {
+    const app = document.getElementById("app"), was = app.classList.contains("nav-open");
+    if (was === open) return;
+    app.classList.toggle("nav-open", open);
+    document.querySelector(".main-col").inert = open;                       // the page behind the menu cannot take focus
+    document.querySelector(".menu-btn")?.setAttribute("aria-expanded", open);
+    (open ? document.querySelector("#sidebar .nav a.active") || document.querySelector("#sidebar .nav a") : document.querySelector(".menu-btn"))?.focus();
+  },
+};
+document.getElementById("nav-back").addEventListener("click", () => sideMenu.toggle(false));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") sideMenu.toggle(false); });
+matchMedia("(min-width: 881px)").addEventListener("change", (e) => { if (e.matches) sideMenu.toggle(false); });
+// The address bar holds the route (#/grc), so the skip link moves focus itself instead of changing the hash.
+document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); document.getElementById("main").focus(); });
+
 function shell(active) {
   document.body.dataset.team = active.team;
   document.body.dataset.eyebrow = active.eyebrow;
-  const nav = h("nav", { class: "nav" });
+  document.body.dataset.page = active.label;
+  document.title = `${active.label} | Mobius`;
+  const nav = h("nav", { class: "nav", "aria-label": "Main" });
   let group = "";
   for (const r of ROUTES.filter((r) => can(r.perm))) {
     if (r.group !== group) { group = r.group; nav.append(h("div", { class: "nav-group" }, group)); }
-    nav.append(h("a", { href: `#${r.path}`, class: r === active ? "active" : "", "aria-current": r === active ? "page" : null, style: `--tc:${TEAM[r.team]}` },
+    nav.append(h("a", { href: `#${r.path}`, class: r === active ? "active" : "", "aria-current": r === active ? "page" : null, style: `--tc:${TEAM[r.team]}`, onClick: () => sideMenu.toggle(false) },
       icon(r.icon), r.label, r.course && h("small", {}, r.course)));
   }
-  const lab = h("div", { class: "lab" }, h("span", { class: "pulse off" }), "Checking the lab");
-  mount(document.getElementById("sidebar"), brand(), nav,
-    h("div", { class: "side-foot" }, lab, "Synthetic data only. Red can reach loopback and the lab subnet, nothing else."));
+  mount(document.getElementById("sidebar"),
+    h("div", { class: "side-head" }, brand(), h("button", { class: "icon-btn close-menu", "aria-label": "Close menu", onClick: () => sideMenu.toggle(false) }, icon("close"))), nav,
+    h("div", { class: "side-foot" }, h("div", { class: "lab", id: "lab-state" }, h("span", { class: "pulse off" }), "Checking the lab"), "Synthetic data only. Red can reach loopback and the lab subnet, nothing else."));
   const u = state.user;
   const themeBtn = h("button", { class: "icon-btn", "aria-label": "Switch between dark and light", title: "Dark or light",
     onClick: () => { const now = theme.toggle(); mount(themeBtn, icon(now === "dark" ? "sun" : "moon")); } }, icon(theme.get() === "dark" ? "sun" : "moon"));
@@ -42,23 +61,34 @@ function shell(active) {
   clearInterval(clockTimer);
   clockTimer = setInterval(() => { clock.textContent = utc(); }, 1000);
   mount(document.getElementById("topbar"),
+    h("button", { class: "icon-btn menu-btn", "aria-label": "Open menu", "aria-expanded": "false", "aria-controls": "sidebar", onClick: () => sideMenu.toggle(true) }, icon("menu")),
     h("div", { class: "grow" }, h("span", { class: "crumb" }, active.group), h("b", {}, active.label)),
     clock, h("span", { id: "mode-badge" }), themeBtn,
-    h("div", { class: "who" }, h("div", { class: "avatar" }, u.display_name.split(" ").filter((w) => /^[A-Za-z]/.test(w)).map((w) => w[0]).slice(0, 2).join("")),
+    h("div", { class: "who" }, h("div", { class: "avatar", title: u.display_name, "aria-hidden": "true" }, u.display_name.split(" ").filter((w) => /^[A-Za-z]/.test(w)).map((w) => w[0]).slice(0, 2).join("")),
       h("div", {}, h("b", {}, u.display_name), h("span", {}, u.username))),
     h("button", { class: "icon-btn", "aria-label": "Sign out", title: "Sign out", onClick: logout }, icon("out")));
+  systemState();
+}
+
+/** Mode badge and lab line. Also re-read after an action, because an administrator can change both. */
+function systemState() {
   api.get("/health").then((hl) => {
+    const lab = document.getElementById("lab-state");
+    if (!lab) return;
     mount(document.getElementById("mode-badge"), badge(`${hl.mode} mode`, hl.mode === "integrated" ? "good" : "warn"));
     mount(lab, h("span", { class: `pulse ${hl.lab ? "" : "off"}` }), hl.lab ? h("span", {}, "Lab online · layout ", mono(hl.lab.variant)) : "Lab not in this process");
   }).catch(() => {});
 }
 
+let turn = 0, shown = null;
 async function route() {
+  const mine = ++turn;                                                      // a slower, older page load must not replace a newer one
   const main = document.getElementById("main");
   const path = (location.hash.replace(/^#/, "") || "/").split("?")[0];
   if (!state.user) {
     if (state.token) { try { state.user = await api.get("/auth/me"); } catch { state.token = null; } }
-    if (!state.user) return loginView();
+    if (mine !== turn) return;
+    if (!state.user) { shown = null; return loginView(); }
   }
   document.getElementById("app").classList.remove("anon");
   if (path === "/login") { location.hash = `#/${state.user.home || ""}`; return; }
@@ -66,9 +96,21 @@ async function route() {
   const active = allowed.find((r) => r.path === path) || allowed.find((r) => r.path === `/${state.user.home}`) || allowed[0];
   document.getElementById("sidebar").hidden = false;
   document.getElementById("topbar").hidden = false;
+  const asked = ROUTES.find((r) => r.path === path);
+  if (asked && asked !== active) {                                          // say why another page opened instead of switching silently
+    toast(`${state.user.role_title} cannot open ${asked.label}. Showing ${active.label} instead.`);
+    history.replaceState(null, "", `${location.pathname}${location.search}#${active.path}`);
+  }
+  sideMenu.toggle(false);
   shell(active);
-  mount(main, h("div", { class: "empty" }, h("span", { class: "spinner" })));
-  try { mount(main, await active.view()); } catch (e) { mount(main, note(`This page could not load: ${e.message}`, "critical")); }
+  if (shown !== active) { mount(main, loading()); window.scrollTo(0, 0); }  // the same page again keeps its content and scroll until the new one is ready
+  main.setAttribute("aria-busy", "true");
+  let view;
+  try { view = await active.view(); } catch (e) { view = loadError("This page", e, route); }
+  if (mine !== turn) return;
+  mount(main, view);
+  main.removeAttribute("aria-busy");
+  shown = active;
   main.focus({ preventScroll: true });
 }
 
@@ -77,6 +119,7 @@ async function loginView() {
   clearInterval(clockTimer);
   document.getElementById("app").classList.add("anon");
   document.body.dataset.team = "loop";
+  document.title = "Sign in | Mobius";
   const [info, hl] = await Promise.all([api.get("/auth/personas").catch(() => ({ personas: [], demo_login: false })), api.get("/health").catch(() => null)]);
   const signIn = async (fn) => { const out = await fn(); state.token = out.token; state.user = out.user; localStorage.setItem("mobius_token", out.token); location.hash = `#/${out.user.home}`; route(); };
   const user = h("input", { name: "username", autocomplete: "username", placeholder: "username", "aria-label": "Username" });
@@ -135,7 +178,7 @@ async function overview() {
     ring.setActive(0);
     mount(logBox, card("Closed loop running", jobLog(out.job_id, () => { ring.setActive(null); toast("Closed loop finished", "good"); setTimeout(route, 1200); },
       (line) => { const m = /^STEP (\d)/.exec(line.message); if (m) ring.setActive(Math.min(3, Number(m[1]) - 1)); }), { sub: out.run_id }));
-    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    reveal(logBox);
   });
 
   const residual = posture?.mean_residual ?? latest?.grc.mean_residual[2] ?? null;

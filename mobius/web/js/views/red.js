@@ -1,5 +1,5 @@
 // Red Operator Console (CNC 418)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, jobLog, drawer, badge, empty, reveal } from "../core.js";
 import { barList, donut, chainFlow } from "../charts.js";
 
 let currentRun = null;
@@ -36,7 +36,7 @@ async function campaignTab() {
     const out = await api.post("/red/campaigns", { asset_ids: [...picked], profile, ...extra });
     currentRun = out.run_id;
     mount(logBox, card("Live campaign log", jobLog(out.job_id, () => toast("Campaign finished", "good")), { sub: out.run_id }));
-    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    reveal(logBox);
   });
   return h("div", {},
     needsRole("red.run", "launch a campaign"),
@@ -68,7 +68,7 @@ async function latestRun() {
 
 async function findingsTab() {
   const run = await latestRun();
-  if (!run) return empty("No campaign yet.");
+  if (!run) return empty("No campaign has run yet, so there are no findings to show.", ["Open the Campaign tab", "#/red?tab=campaign"]);
   const { findings } = await api.get(`/red/findings?run_id=${run.run_id}`);
   const by = (k) => findings.filter((f) => f.severity === k).length;
   return h("div", {},
@@ -100,7 +100,7 @@ async function findingsTab() {
 
 async function gateTab() {
   const run = await latestRun();
-  if (!run || !run.gate) return empty("Run a campaign first.");
+  if (!run || !run.gate) return empty("Nothing here until a campaign has run.", ["Open the Campaign tab", "#/red?tab=campaign"]);
   const g = run.gate;
   return h("div", {},
     note("Anti-hallucination gate. The planner is allowed to guess; a guess becomes a finding only when a verifier returns proof. Everything else stops here."),
@@ -117,7 +117,7 @@ async function gateTab() {
 async function memoryTab() {
   const run = await latestRun();
   const targets = run ? Object.values(run.per_target) : [];
-  if (!targets.length) return empty("Run a campaign first.");
+  if (!targets.length) return empty("Nothing here until a campaign has run.", ["Open the Campaign tab", "#/red?tab=campaign"]);
   return h("div", {}, targets.map((t) => {
     const m = t.memory, c = m.context;
     return card(`Agent memory for ${t.hostname}`, h("div", {},
@@ -164,7 +164,7 @@ async function mobileTab() {
     const out = await api.post("/red/campaigns", { asset_ids: [mobile.asset_id], capture: JSON.parse(text.value) });
     currentRun = out.run_id;
     mount(logBox, card("Live campaign log", jobLog(out.job_id), { sub: out.run_id }));
-    logBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    reveal(logBox);
   });
   return h("div", {},
     needsRole("red.run", "test the mobile API"),

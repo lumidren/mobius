@@ -11,6 +11,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +41,10 @@ SHOTS = [
     ("dark-sign-in", None, "dark", "#/login"),
     ("dark-mission-control", "ciso", "dark", "#/"),
     ("dark-red-findings", "ciso", "dark", "#/red?tab=findings"),
+    ("dark-red-chain", "ciso", "dark", "#/red?tab=findings&open=administrator%20session%20takeover"),
+    ("dark-blue-xai", "ciso", "dark", "#/blue?tab=incidents&open=Exploit%20Public-Facing"),
+    ("dark-grc-conflicts", "ciso", "dark", "#/grc?tab=conf"),
+    ("dark-trace-timeline", "ciso", "dark", "#/purple?tab=timeline"),
     ("dark-blue-incidents", "ciso", "dark", "#/blue?tab=incidents"),
     ("dark-grc-risk-register", "ciso", "dark", "#/grc?tab=risk"),
 ]
@@ -61,5 +66,6 @@ if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else ""
     out = ROOT / "docs" / "img"
     out.mkdir(parents=True, exist_ok=True)
-    results = [shoot(*shot, out) for shot in SHOTS if only in shot[0]]
+    with ThreadPoolExecutor(3) as pool:                       # three browsers at a time: quick, and still light on a laptop
+        results = list(pool.map(lambda shot: shoot(*shot, out), [s for s in SHOTS if only in s[0]]))
     sys.exit(0 if results and all(results) else 1)

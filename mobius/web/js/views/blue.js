@@ -176,7 +176,7 @@ async function simulatorTab() {
       h("button", { onClick: (e) => fire(e.currentTarget, { scenario: "background", windows: 12 }) }, "Benign background noise"),
       h("button", { onClick: (e) => fire(e.currentTarget, { scenario: "password_spraying", spoof_source: "10.20.255.254" }) }, "Attack that spoofs the gateway address"),
       h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => {
-        if (!await confirmAction("Reset demo data?", "This clears telemetry, incidents and lab device state. It cannot be undone. Findings, the risk register and the audit log stay.", "Reset demo data")) return;
+        if (!await confirmAction("Reset demo data?", "This clears telemetry, the SOC incident queue, virtual patches and lab device state. It cannot be undone. Red findings, the GRC records and the audit log stay.", "Reset demo data")) return;
         await api.post("/admin/reset").catch((err) => { throw err.status === 403 ? new Error("Only the Platform Administrator can reset the demo") : err; }); refresh(); }) }, "Reset demo data")),
       { sub: "the spoofed attack tries to trick SOAR into blocking the gateway; the guardrail must refuse" }),
     out);

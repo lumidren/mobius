@@ -93,7 +93,7 @@ async function systemTab() {
       manage() ? h("div", { class: "row", style: "margin-top:12px" }, field("Layout name", variant), h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => { need(variant, (v) => v.trim(), "Type a word for the layout, for example kilo7."); await api.post("/admin/lab/variant", { variant: variant.value }); refresh(); }, "A new unseen target is deployed") },
         "Deploy an unseen target layout"), h("span", { class: "muted small" }, "Any word gives a different, repeatable layout: routes, parameters, filters and which weaknesses exist all change. Use 'alpha' for the reference layout.")) : null)),
     manage() ? card("Demo controls", h("div", { class: "row" }, h("button", { class: "danger", onClick: (e) => act(e.currentTarget, async () => {
-      if (!await confirmAction("Reset telemetry and incidents?", "This clears telemetry, incidents and lab device state. It cannot be undone. Findings, the risk register and the audit log stay.", "Reset now")) return;
+      if (!await confirmAction("Reset telemetry and incidents?", "This clears telemetry, the SOC incident queue, virtual patches and lab device state. It cannot be undone. Red findings, the GRC records and the audit log stay.", "Reset now")) return;
       await api.post("/admin/reset"); toast("Telemetry, incidents and device state cleared", "good"); refresh(); }) }, "Reset telemetry and incidents"),
       h("span", { class: "muted small" }, "Keeps findings, the risk register and the audit log."))) : null);
 }

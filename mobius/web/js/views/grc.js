@@ -260,7 +260,7 @@ async function risksTab() {
       tile("Reduced by Blue response", p.reduced_by_blue, "containment and patches lowered residual", null, "good"),
       tile("Critical or high residual", p.residual_by_level.Critical + p.residual_by_level.High, "need treatment or a signed acceptance", null, "serious")),
     h("div", { class: "grid g-main" },
-      card("Inherent risk matrix", riskMatrix(d.risks), { sub: "number of risks at each likelihood and impact; hover a cell for the list" }),
+      card("Inherent risk matrix", riskMatrix(d.risks), { sub: "number of risks at each likelihood and impact; hover or tab to a cell for the list" }),
       card("Residual level", donut([{ name: "Critical", value: p.residual_by_level.Critical, color: "var(--st-critical)" }, { name: "High", value: p.residual_by_level.High, color: "var(--st-serious)" },
         { name: "Medium", value: p.residual_by_level.Medium, color: "var(--st-warning)" }, { name: "Low", value: p.residual_by_level.Low, color: "var(--st-good)" }], { unit: "risks", label: "risks by residual level" }),
         { sub: "after controls, response and patches" })),

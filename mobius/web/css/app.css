@@ -65,7 +65,7 @@
   --neutral: #576070;   --neutral-bg: #eef0f3;
   --series-1: #4f6bff; --series-2: #e8732f; --series-3: #0d9488;
   --grid: rgba(16, 22, 34, 0.07); --axis: rgba(16, 22, 34, 0.2);
-  --st-good: #16a34a; --st-warning: #e0a106; --st-serious: #ea7b3c; --st-critical: #dc3b4b;
+  --st-good: #16a34a; --st-warning: #b88200; --st-serious: #db6a26; --st-critical: #dc3b4b;
   --log-bg: #0d1016; --log-ink: #d6dde6;
   --shadow-1: 0 1px 2px rgba(16, 22, 34, 0.06);
   --shadow-2: 0 14px 34px -18px rgba(16, 22, 34, 0.26);
@@ -78,7 +78,9 @@ body[data-team="blue"] { --team: var(--team-blue); }
 body[data-team="grc"] { --team: var(--team-grc); }
 body[data-team="admin"] { --team: var(--ink-2); }
 
+/* the log stays dark in both themes, so its colours do not change with them */
 :root {
+  --log-step: #8b94ff; --log-good: #6fe0a6; --log-warn: #f3c552; --log-serious: #ffac6b; --log-critical: #ff7c86; --log-quiet: #8a93a4;
   --r: 12px; --r-sm: 8px; --r-xs: 6px;
   --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
@@ -299,9 +301,9 @@ td .row { flex-wrap: nowrap; white-space: nowrap; }
 .kv dt { color: var(--ink-3); font-size: 12.5px; } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 pre, .log { font-family: var(--mono); font-size: 12px; background: var(--log-bg); color: var(--log-ink); border-radius: var(--r-sm); padding: 14px 16px; overflow: auto; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--border); line-height: 1.65; }
 .log { max-height: 380px; }
-.log .step { color: var(--accent-2); font-weight: 650; display: block; margin-top: 7px; }
-.log .success { color: #6fe0a6; } .log .adapt { color: #f3c552; } .log .guardrail { color: #ffac6b; } .log .discard { color: #6f7788; }
-.log .error { color: #ff7c86; } .log .warn, .log .wait { color: #f3c552; }
+.log .step { color: var(--log-step); font-weight: 650; display: block; margin-top: 7px; }
+.log .success { color: var(--log-good); } .log .adapt, .log .warn, .log .wait { color: var(--log-warn); }
+.log .guardrail { color: var(--log-serious); } .log .discard { color: var(--log-quiet); } .log .error { color: var(--log-critical); }
 pre.light { background: var(--surface-2); color: var(--ink); }
 .note { border: 1px solid var(--border); border-left: 3px solid var(--info); border-radius: var(--r-sm); padding: 11px 15px; font-size: 13px; color: var(--ink-2); margin-bottom: 16px; background: var(--surface); }
 .note.role-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: var(--ink); }
@@ -363,6 +365,7 @@ html.layered { overflow: hidden; background: color-mix(in srgb, #101622 40%, var
 /* ----------------------------------------------------------------- charts */
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .x-label { font-size: 12px; color: var(--ink-3); text-align: center; margin-top: 4px; }
 .chart text { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); }
 .chart .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 10px; }
 .chart .legend span { display: inline-flex; align-items: center; gap: 7px; }

@@ -462,14 +462,20 @@ export function jobLog(jobId, onDone, onLine) {
 
 // ---------------------------------------------------------------- tooltip
 const tip = () => document.getElementById("tooltip");
+/** Show `content` while the pointer is on `el`, or while it has the keyboard focus (give it a tabindex for that). Escape hides it. */
 export function hover(el, content) {
-  el.addEventListener("mousemove", (e) => {
+  const place = (x, y) => {
     const t = tip();
     mount(t, typeof content === "function" ? content() : content);
     t.hidden = false;
-    const w = t.offsetWidth, x = Math.min(e.clientX + 14, window.innerWidth - w - 8);
-    t.style.left = `${x}px`; t.style.top = `${e.clientY + 14}px`;
-  });
-  el.addEventListener("mouseleave", () => { tip().hidden = true; });
+    t.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - t.offsetWidth - 8))}px`;
+    t.style.top = `${y + 14 + t.offsetHeight > innerHeight ? Math.max(8, y - t.offsetHeight - 10) : y + 14}px`;      // above the pointer when there is no room below
+  };
+  const hide = () => { tip().hidden = true; };
+  el.addEventListener("mousemove", (e) => place(e.clientX, e.clientY));
+  el.addEventListener("mouseleave", hide);
+  el.addEventListener("focus", () => { if (el.matches(":focus-visible")) { const r = el.getBoundingClientRect(); place(r.left, r.bottom - 6); } });
+  el.addEventListener("blur", hide);
+  el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tip().hidden) { e.stopPropagation(); hide(); } });
   return el;
 }

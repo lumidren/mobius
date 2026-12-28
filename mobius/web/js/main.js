@@ -246,6 +246,7 @@ async function boot() {
     try { const out = await api.post("/auth/demo-login", { username: q.get("demo") }); state.token = out.token; state.user = out.user; localStorage.setItem("mobius_token", out.token); } catch { /* fall through to the sign-in page */ }
   }
   window.addEventListener("hashchange", route);
+  window.addEventListener("mobius:changed", systemState);
   route();
 }
 boot();

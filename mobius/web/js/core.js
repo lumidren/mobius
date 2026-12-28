@@ -226,57 +226,156 @@ export const loadError = (what, e, retry) => h("div", { class: "note critical ro
 /** Scroll a freshly added block into view, without the animation when the system asks for less motion. */
 export const reveal = (el) => el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
-/** columns: [{label, key | render(row), num, width}] */
+// What a cell sorts by: severity words by how bad they are, then money, durations and plain numbers, then text. "-" always goes last.
+const RANK = { critical: 4, high: 3, medium: 2, low: 1, info: 0 };
+const UNIT = { ms: 0.001, s: 1, min: 60, h: 3600, d: 86400 };
+function cellText(cell) {                         // what the cell says, without the symbols inside badges
+  const copy = cell.cloneNode(true);
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
+  return copy.textContent.trim();
+}
+function sortValue(cell) {
+  const t = cellText(cell);
+  if (!t || t === "-" || t === "none") return null;
+  const level = /^(critical|high|medium|low|info)\s*([\d.]*)$/i.exec(t);
+  if (level) return RANK[level[1].toLowerCase()] * 1e6 + Number(level[2] || 0);
+  const n = /^\$?([+-]?[\d,]*\.?\d+)\s*(ms|s|min|h|d|%|x)?$/.exec(t);
+  return n ? Number(n[1].replaceAll(",", "")) * (UNIT[n[2]] ?? 1) : t.toLowerCase();
+}
+const compare = (a, b) => typeof a === "number" && typeof b === "number" ? a - b : typeof a === typeof b ? a.localeCompare(b, "en", { numeric: true }) : typeof a === "number" ? -1 : 1;
+const remembered = new Map();                     // filter and sort per table, so they survive a refresh or a visit to another tab
+
+/** columns: [{label, key | render(row), num, width, sort: false}]
+ *  opts: onRow(row) opens a row; filter: "what to type" adds a search box; sort: false keeps the given order; empty: text for no rows. */
 export function table(columns, rows, opts = {}) {
   if (!rows || !rows.length) return empty(opts.empty || "Nothing to show yet.");
-  const body = rows.map((row) => h("tr", { class: opts.onRow ? "click" : "", tabindex: opts.onRow ? "0" : null,
-    onClick: opts.onRow ? () => opts.onRow(row) : null, onKeydown: opts.onRow ? (e) => { if (e.key === "Enter") opts.onRow(row); } : null },
-    columns.map((c) => h("td", { class: c.num ? "num" : "" }, c.render ? c.render(row) : row[c.key] ?? "-"))));
-  return h("div", { class: "table-wrap" }, h("table", {},
-    h("thead", {}, h("tr", {}, columns.map((c) => h("th", { class: c.num ? "num" : "", style: c.width ? `width:${c.width}` : null }, c.label)))),
-    h("tbody", {}, body)));
+  const memory = opts.filter ? `${location.hash.split("?")[0]}|${opts.filter}` : null;
+  const view = (memory && remembered.get(memory)) || { q: "", col: -1, dir: 1 };
+  if (memory) remembered.set(memory, view);
+  const open = async (row, button) => {
+    button.focus({ preventScroll: true });                                                // where the focus returns when the panel closes
+    button.setAttribute("aria-busy", "true");
+    try { await opts.onRow(row); } catch (e) { toast(`Could not open this row: ${e.message}`, "error"); }
+    button.removeAttribute("aria-busy");
+  };
+  const lines = rows.map((row) => {
+    const cells = columns.map((c) => h("td", { class: c.num ? "num" : "" }, c.render ? c.render(row) : row[c.key] ?? "-"));
+    const button = opts.onRow && h("button", { class: "icon-btn row-open", "aria-label": `${opts.rowVerb || "Open"} ${opts.rowName ? opts.rowName(row) : cellText(cells[0])}`, onClick: () => open(row, button) }, icon("chev"));
+    const el = h("tr", { class: opts.onRow ? "click" : "", onClick: opts.onRow ? (e) => { if (!e.target.closest("a, button, input, select")) open(row, button); } : null },
+      cells, button && h("td", { class: "open" }, button));
+    return { el, cells };
+  });
+  const canSort = (col) => opts.sort !== false && rows.length > 2 && col.sort !== false && col.label;
+  const heads = columns.map((col, i) => h("th", { scope: "col", class: col.num ? "num" : "", style: col.width ? `width:${col.width}` : null },
+    canSort(col) ? h("button", { class: "sort", onClick: () => {
+      const first = typeof lines.map((l) => sortValue(l.cells[i])).find((v) => v !== null) === "number" ? -1 : 1;    // numbers and severities start with the largest
+      if (view.col !== i) { view.col = i; view.dir = first; } else if (view.dir === first) view.dir = -first; else view.col = -1;     // third press: back to the original order
+      apply();
+    } }, col.label) : col.label || h("span", { class: "vh" }, "Status or action")));
+  const body = h("tbody", {}, lines.map((l) => l.el));
+  const count = h("span", { class: "faint small", role: "status" });
+  const none = h("div", { class: "empty", hidden: true }, "No row matches this filter.", h("div", {}, h("button", { onClick: () => { search.value = view.q = ""; apply(); search.focus(); } }, "Clear the filter")));
+  const search = opts.filter && h("input", { type: "search", value: view.q, placeholder: opts.filter, "aria-label": opts.filter, onInput: () => { view.q = search.value; apply(); } });
+  function apply() {
+    heads.forEach((th, i) => { if (i === view.col) th.setAttribute("aria-sort", view.dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort"); });
+    if (view.col < 0) body.append(...lines.map((l) => l.el));
+    else {
+      const keyed = lines.map((l) => [sortValue(l.cells[view.col]), l.el]);
+      body.append(...keyed.sort(([a], [b]) => a === null || b === null ? (a === null) - (b === null) : view.dir * compare(a, b)).map(([, el]) => el));
+    }
+    if (!search) return;
+    const words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const { el } of lines) { const text = el.textContent.toLowerCase(), hit = words.every((w) => text.includes(w)); el.hidden = !hit; shown += hit; }
+    count.textContent = words.length ? `${shown} of ${rows.length} rows` : `${rows.length} rows`;
+    none.hidden = shown > 0;
+  }
+  if (view.col >= columns.length) view.col = -1;
+  if (view.col >= 0 || search) apply();
+  const wrap = h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, heads, opts.onRow && h("th", { scope: "col", class: "open" }, h("span", { class: "vh" }, "Open")))), body), none);
+  return search ? h("div", {}, h("div", { class: "table-tools" }, search, count), wrap) : wrap;
+}
+
+/** A set of tab buttons behaves as one stop for Tab; the arrow keys, Home and End move inside it (the WAI-ARIA tabs pattern). */
+function arrowKeys(bar) {
+  bar.addEventListener("keydown", (e) => {
+    const all = [...bar.querySelectorAll('[role="tab"]')], at = all.indexOf(document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    all[(to + all.length) % all.length].focus();
+  });
+  return bar;
+}
+const select = (b, on) => { b.classList.toggle("active", on); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; };
+
+let openTabs = null;
+/** Load the open tab again after an action changed its data. The page, the scroll position and the filters stay where they are. */
+export async function refresh() {
+  if (openTabs?.pane.isConnected) await openTabs.reload();
+  window.dispatchEvent(new Event("mobius:changed"));
 }
 
 export function tabs(items, initial) {
-  const bar = h("div", { class: "tabs", role: "tablist" });
-  const pane = h("div", {});
+  const bar = arrowKeys(h("div", { class: "tabs", role: "tablist", "aria-label": "Views" }));
+  const pane = h("div", { role: "tabpanel", id: newId("panel"), tabindex: "-1" });
   const key = `tab:${location.hash.split("?")[0]}`;
   const link = new URLSearchParams(location.hash.split("?")[1] || "");
   const linked = link.get("tab");                                                          // #/grc?tab=risk opens that tab
-  let wantOpen = link.get("open");
+  let wantOpen = link.get("open"), latest = 0;
   let current = items.find((i) => i.id === (linked || initial || sessionStorage.getItem(key))) || items[0];
+  const tabButton = (i, onClick) => h("button", { "data-id": i.id, id: `tab-${i.id}`, role: "tab", "aria-controls": pane.id, onClick }, i.label);
+  async function load(item, quiet) {
+    const mine = ++latest;                                                                 // when tabs are switched quickly, only the last one is drawn
+    const hadFocus = pane.contains(document.activeElement);
+    pane.setAttribute("aria-busy", "true");
+    if (!quiet) { pane.style.minHeight = `${pane.offsetHeight}px`; mount(pane, loading()); }   // hold the height, so the page does not jump
+    let content;
+    try { content = await item.render(); } catch (e) { content = loadError("This tab", e, () => load(item)); }
+    if (mine !== latest) return;
+    mount(pane, content);
+    pane.style.minHeight = "";
+    pane.removeAttribute("aria-busy");
+    if (hadFocus && !pane.contains(document.activeElement)) pane.focus({ preventScroll: true });
+  }
   async function show(item) {
     current = item;
     sessionStorage.setItem(key, item.id);
-    bar.querySelectorAll("button").forEach((b) => { b.classList.toggle("active", b.dataset.id === item.id); b.setAttribute("aria-selected", b.dataset.id === item.id); });
-    mount(pane, h("div", { class: "empty" }, h("span", { class: "spinner" })));
-    try { mount(pane, await item.render()); } catch (e) { mount(pane, note(`Could not load this tab: ${e.message}`, "critical")); }
+    link.set("tab", item.id); link.delete("open");
+    history.replaceState(null, "", `${location.pathname}${location.search}${location.hash.split("?")[0]}?${link}`);   // the address always names the open tab, so it can be shared or reloaded
+    document.title = `${item.label} | ${document.body.dataset.page} | Mobius`;
+    bar.querySelectorAll("button").forEach((b) => select(b, b.dataset.id === item.id));
+    pane.setAttribute("aria-label", item.label);
+    await load(item);
     if (wantOpen) {                                  // #/red?tab=findings&open=takeover opens the first row that mentions it (read-only: it only opens the detail panel)
       const row = [...pane.querySelectorAll("tbody tr.click")].find((r) => r.textContent.toLowerCase().includes(wantOpen.toLowerCase()));
       wantOpen = null;
       row?.click();
     }
   }
+  openTabs = { pane, reload: () => load(current, true) };
   // items may carry a `group`: then the page gets two levels, a row of sections and, under it, only the tabs of the open section
   const groups = [];
   for (const i of items) { const name = i.group || ""; let g = groups.find((x) => x.name === name); if (!g) groups.push(g = { name, items: [] }); g.items.push(i); }
   if (groups.length < 2) {
-    bar.append(...items.map((i) => h("button", { "data-id": i.id, role: "tab", onClick: () => show(i) }, i.label)));
+    bar.append(...items.map((i) => tabButton(i, () => show(i))));
     show(current);
     return frag(bar, pane);
   }
-  const sections = h("div", { class: "tab-sections", role: "tablist", "aria-label": "sections", style: `--n:${groups.length}` });
+  const sections = arrowKeys(h("div", { class: "tab-sections", role: "tablist", "aria-label": "Sections", style: `--n:${groups.length}` }));
   const lastIn = {};                                                                       // reopening a section returns to the tab last used in it
   const groupOf = (item) => groups.find((g) => g.items.includes(item));
+  let drawn = null;
   function open(item) {
     const g = groupOf(item);
     lastIn[g.name] = item;
-    sections.querySelectorAll("button").forEach((b) => { const on = b.dataset.group === g.name; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
-    mount(bar, g.items.length > 1 ? g.items.map((i) => h("button", { "data-id": i.id, role: "tab", onClick: () => open(i) }, i.label)) : null);
+    sections.querySelectorAll("button").forEach((b) => select(b, b.dataset.group === g.name));
+    if (drawn !== g) mount(bar, g.items.length > 1 ? g.items.map((i) => tabButton(i, () => open(i))) : null);   // keep the buttons inside one section, so the focus stays on them
+    drawn = g;
     bar.hidden = g.items.length < 2;
     show(item);
   }
-  sections.append(...groups.map((g) => h("button", { "data-group": g.name, role: "tab", onClick: () => open(lastIn[g.name] || g.items[0]) },
+  sections.append(...groups.map((g) => h("button", { "data-group": g.name, role: "tab", "aria-controls": pane.id, onClick: () => open(lastIn[g.name] || g.items[0]) },
     h("b", {}, g.name), h("small", {}, g.items.length > 1 ? g.items.map((i) => i.label).join(" · ") : g.items[0].label))));
   open(current);
   return frag(sections, bar, pane);

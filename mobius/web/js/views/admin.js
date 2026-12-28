@@ -1,8 +1,7 @@
 // Platform Administrator and AI Governance (M01-06, E04, E05, E06)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, status, tags, mono, fmt, note, badge, field, need, confirmAction } from "../core.js";
+import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, status, tags, mono, fmt, note, badge, field, need, confirmAction, refresh } from "../core.js";
 import { barList } from "../charts.js";
 
-const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const manage = () => can("admin.manage");
 
 async function usersTab() {
@@ -27,7 +26,7 @@ async function auditTab() {
     note(v.ok ? `Audit chain intact: ${v.entries} entries, head hash ${v.head_hash.slice(0, 24)}...` : `AUDIT CHAIN BROKEN at entry ${v.broken_at_seq}: ${v.reason}`, v.ok ? "good" : "critical"),
     card("Append-only audit log", table([{ label: "#", key: "seq", num: true }, { label: "Time (UTC)", render: (e) => mono(e.ts_utc.slice(0, 19).replace("T", " ")) }, { label: "Actor", render: (e) => h("div", {}, e.actor, h("div", { class: "faint small" }, e.role)) },
       { label: "Action", render: (e) => mono(e.action) }, { label: "Target", render: (e) => h("span", { class: "small" }, e.target) }, { label: "Detail", render: (e) => h("span", { class: "mono small" }, JSON.stringify(e.detail).slice(0, 90)) },
-      { label: "Hash", render: (e) => h("span", { class: "mono faint small" }, e.hash.slice(0, 12)) }], a.entries),
+      { label: "Hash", render: (e) => h("span", { class: "mono faint small" }, e.hash.slice(0, 12)) }], a.entries, { filter: "Filter the audit log" }),
       { flush: true, sub: "each entry stores the hash of the one before it; the database refuses UPDATE and DELETE on this table",
         right: h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => { const r = await api.get("/admin/audit/verify"); toast(r.ok ? `Chain verified: ${r.entries} entries` : `Broken at ${r.broken_at_seq}`, r.ok ? "good" : "error"); }) }, "Re-verify the chain") }));
 }

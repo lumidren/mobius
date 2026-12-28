@@ -145,7 +145,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; font-feature-settings
 .who div b { display: block; font-size: 13px; line-height: 1.2; }
 .who div span { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
 .main { padding: 28px; max-width: 1560px; width: 100%; }
-.main:focus { outline: none; }
+.main:focus, [role="tabpanel"]:focus { outline: none; }
 .app.anon .main { padding: 0; max-width: none; }
 .page-head { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
 .page-head .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--team); margin-bottom: 10px; }
@@ -254,9 +254,24 @@ tr:last-child td { border-bottom: none; }
 tbody tr { transition: background .1s; }
 tbody tr:hover td { background: var(--surface-2); }
 tbody tr.click { cursor: pointer; }
+th.open, td.open { width: 1px; padding: 6px 10px; text-align: right; position: sticky; right: 0; background: var(--surface); }
+.row-open { border-color: transparent; background: none; color: var(--ink-3); }
+tr.click:hover .row-open { color: var(--accent-ink); }
+.row-open[aria-busy="true"] svg { animation: breathe .8s ease-in-out infinite; }
+button.sort { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 24px; border-radius: 4px; }
+button.sort:hover { color: var(--ink); }
+button.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+button.sort::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; margin-top: 4px; opacity: 0; }
+button.sort:hover::after, button.sort:focus-visible::after { opacity: .45; }
+th[aria-sort] { color: var(--ink); } th[aria-sort] button.sort::after { opacity: 1; }
+th[aria-sort="ascending"] button.sort::after { border-color: transparent transparent currentColor; margin-top: -4px; }
+.table-tools { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+.table-tools input { width: min(320px, 100%); min-width: 0; }
+.table-tools span { white-space: nowrap; }
 tbody tr.click:hover td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
 tbody tr.selected td { background: var(--accent-soft); }
 td.num, th.num { text-align: right; }
+.main tr[hidden] { display: none; }
 td.num { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td b { font-weight: 600; }
 td .row { flex-wrap: nowrap; white-space: nowrap; }

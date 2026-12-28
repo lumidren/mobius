@@ -1,8 +1,7 @@
 // Executive CISO and Compliance Portal (CNC 419)
-import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, frag, field, need, atLeast, confirmAction } from "../core.js";
+import { h, mount, api, can, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, frag, field, need, atLeast, confirmAction, refresh } from "../core.js";
 import { lineChart, barList, sparkline, riskMatrix, donut } from "../charts.js";
 
-const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const edit = () => can("grc.edit");
 const pageRef = (p) => p ? h("span", { class: "faint small" }, ` p.${p}`) : null;
 
@@ -63,7 +62,7 @@ async function assetsTab() {
       { label: "Tier", render: (x) => tier(x.criticality_tier) }, { label: "Asset", render: (x) => h("div", {}, h("b", {}, x.display_name), h("div", { class: "faint small mono" }, `${x.hostname} ${x.ip}`)) },
       { label: "Type", render: (x) => x.asset_type.replace("_", " ") }, { label: "Owner", key: "business_owner" }, { label: "Standards", render: (x) => tags(x.applicable_standards) },
       { label: "Data", render: (x) => h("span", { class: "small" }, x.data_classes.join(", ") || "-") }, { label: "Protected", render: (x) => x.protected_infrastructure ? badge("never auto-contained", "info") : "" }],
-      a.assets), { flush: true, sub: `${a.assets.length} assets, ${a.identities.length} identities, zero real personal data` }),
+      a.assets, { filter: "Filter assets" }), { flush: true, sub: `${a.assets.length} assets, ${a.identities.length} identities, zero real personal data` }),
     card("Single points of failure", table([
       { label: "Asset", render: (s) => h("div", {}, h("b", {}, s.display_name), h("div", { class: "faint small mono" }, s.hostname)) }, { label: "Tier", render: (s) => tier(s.tier) },
       { label: "Critical services affected", key: "critical_services_affected", num: true }, { label: "Blast radius", render: (s) => h("span", { class: "small" }, s.blast_radius.join(", ")) },
@@ -132,7 +131,7 @@ async function mappingTab() {
         { label: b.value, render: (r) => h("div", {}, mono(r.b_label), pageRef(r.evidence.b_page), h("div", { class: "small muted" }, r.evidence.b_text)) },
         { label: "Relationship", render: (r) => status(r.relationship) },
         { label: "Why", render: (r) => h("div", { class: "small" }, r.rationale, h("div", { class: "faint" }, `text similarity ${r.text_similarity} (${r.text_similarity_note})`)) }],
-        m.mappings, { empty: "These two frameworks share no control objective." }), { flush: true }),
+        m.mappings, { filter: "Filter mappings", empty: "These two frameworks share no control objective." }), { flush: true }),
       card(`Only in ${a.value}`, table([{ label: "Clause", render: (r) => mono(r.a_label) }, { label: "Text", render: (r) => h("span", { class: "small" }, r.evidence.a_text) },
         { label: "Why it stands alone", render: (r) => h("span", { class: "small" }, r.rationale) }], m.framework_specific, { empty: "Every clause has a counterpart." }), { flush: true }));
   };
@@ -142,7 +141,7 @@ async function mappingTab() {
   return h("div", {},
     note("Relationships are decided by comparing each clause's objective, scope and measurable parameters. Text similarity is displayed as a supporting signal and never decides a mapping."),
     card("Compare two frameworks", h("div", { class: "row" }, a, "with", b)), out,
-    card("All frameworks at a glance", table([{ label: "", render: (k) => h("b", {}, k) }, ...keys.map((y) => ({ label: y, render: (x) => cell(x, y) }))], keys),
+    card("All frameworks at a glance", table([{ label: "", render: (k) => h("b", {}, k) }, ...keys.map((y) => ({ label: y, render: (x) => cell(x, y) }))], keys, { sort: false }),
       { flush: true, sub: "each cell: equivalent / overlapping / partially overlapping mappings" }));
 }
 
@@ -175,14 +174,14 @@ async function gapsTab() {
     mount(out, card("Clauses not fully met", table([{ label: "Clause", render: (r) => h("span", {}, mono(r.label), pageRef(r.page)) }, { label: "Requirement", key: "title" },
       { label: "State", render: (r) => status(r.status) },
       { label: "What is missing", render: (r) => r.gaps.map((x) => h("div", { class: "small" }, badge(x.type.replaceAll("_", " "), x.type === "drift" ? "critical" : "warn"), " ", x.detail)) }],
-      rows, { empty: "Every clause is met." }), { flush: true, sub: `${rows.length} of ${g.rows.length} clauses` }));
+      rows, { empty: "Every clause is met.", filter: "Filter clauses" }), { flush: true, sub: `${rows.length} of ${g.rows.length} clauses` }));
   };
   pick.addEventListener("change", load); await load();
   const { controls } = await api.get("/grc/controls");
   return h("div", {}, card("Gap and drift analysis", h("div", { class: "row" }, pick, h("span", { class: "muted small" }, "A gap is a missing, partial, narrower or weaker control. Drift is a control that exists but that a verified Red finding shows failing."))), out,
     card("Organisational control library", table([{ label: "Control", render: (c) => h("div", {}, mono(c.control_id), " ", c.name) }, { label: "Objectives", render: (c) => tags(c.objectives) },
       { label: "Status", render: (c) => status(c.status) }, { label: "Covers", render: (c) => c.scope.replaceAll("_", " ") },
-      { label: "Settings", render: (c) => tags(Object.entries(c.params).map(([k, v]) => `${k}=${v}`)) }, { label: "Owner", key: "owner" }], controls), { flush: true }));
+      { label: "Settings", render: (c) => tags(Object.entries(c.params).map(([k, v]) => `${k}=${v}`)) }, { label: "Owner", key: "owner" }], controls, { filter: "Filter controls" }), { flush: true }));
 }
 
 async function policiesTab() {
@@ -269,11 +268,11 @@ async function risksTab() {
       { label: "Risk", render: (r) => h("div", {}, h("b", {}, r.title), h("div", { class: "faint small" }, mono(r.risk_id), ` ${r.hostname}`)) },
       { label: "Inherent", render: (r) => h("span", {}, severity(r.inherent.level), h("span", { class: "faint small" }, ` ${r.inherent.normalised}`)) },
       { label: "Residual", render: (r) => h("span", {}, severity(r.residual.level), h("span", { class: "faint small" }, ` ${r.residual.normalised}`)) },
-      { label: "Trend", render: (r) => sparkline(r.history.map((x) => x.residual), { label: "residual risk" }) },
+      { label: "Trend", sort: false, render: (r) => sparkline(r.history.map((x) => x.residual), { label: "residual risk" }) },
       { label: "Residual loss / yr", render: (r) => fmt.usd(r.money.residual_ale_usd), num: true },
       { label: "Evidence", render: (r) => h("span", { class: "small" }, r.finding_ids.length ? badge(`${r.finding_ids.length} Red`, "serious") : "", " ", r.incident_ids.length ? badge(`${r.incident_ids.length} Blue`, "info") : "") },
       { label: "Treatment", render: (r) => r.treatment.strategy ? h("span", {}, r.treatment.strategy, " ", status(r.treatment.status)) : h("span", { class: "faint" }, "none") }],
-      d.risks, { onRow: riskDrawer }), { flush: true, sub: `scored with ${p.method_name}; click a risk for its formula and treatment` }));
+      d.risks, { onRow: riskDrawer, rowName: (r) => r.title, filter: "Filter risks" }), { flush: true, sub: `scored with ${p.method_name}; click a risk for its formula and treatment` }));
 }
 
 async function treatmentTab() {
@@ -355,7 +354,7 @@ async function resilienceTab() {
         h("button", { class: "primary", onClick: (e) => site(e.currentTarget) }, "Recommend a site")), sOut)),
       card("Vendor SLA auditor", h("div", {}, field("SLA text", slaText), h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "primary", onClick: (e) => audit(e.currentTarget) }, "Audit this SLA"),
         h("span", { class: "muted small" }, "Paste any SLA. The sample is a synthetic contract.")), slaOut))),
-    card("CSIRT role matrix", table([{ label: "Activity", key: "activity" }, ...csirt.roles.map((role, i) => ({ label: role, render: (r) => r.assignments[i] === "-" ? h("span", { class: "faint" }, "-") : h("b", {}, r.assignments[i]) }))], csirt.matrix),
+    card("CSIRT role matrix", table([{ label: "Activity", key: "activity" }, ...csirt.roles.map((role, i) => ({ label: role, render: (r) => r.assignments[i] === "-" ? h("span", { class: "faint" }, "-") : h("b", {}, r.assignments[i]) }))], csirt.matrix, { sort: false }),
       { flush: true, sub: Object.entries(csirt.legend).map(([k, v]) => `${k} = ${v}`).join("; ") }),
     card("Statutory breach-notification clocks", h("div", {},
       edit() && clocks.incidents.length ? h("div", { class: "row", style: "margin-bottom:12px" }, field("Incident", incident), h("button", { class: "primary", onClick: (e) => act(e.currentTarget, async () => {
@@ -363,14 +362,14 @@ async function resilienceTab() {
         await api.post("/grc/clocks", { incident_id: incident.value }); toast("Clocks started", "good"); refresh(); }) },
         "Declare a personal data breach and start the clocks")) : null,
       table([{ label: "Regime", render: (c) => h("div", {}, h("b", {}, c.regime), h("div", { class: "faint small" }, c.asset)) }, { label: "Notify", key: "notify" }, { label: "Rule", key: "rule" },
-        { label: "Due", render: (c) => fmt.date(c.due_utc) }, { label: "Time left", render: (c) => c.notified_utc ? h("span", { class: "faint" }, "stopped") : countdown(c) }, { label: "Status", render: (c) => status(c.status) },
+        { label: "Due", render: (c) => fmt.date(c.due_utc) }, { label: "Time left", sort: false, render: (c) => c.notified_utc ? h("span", { class: "faint" }, "stopped") : countdown(c) }, { label: "Status", render: (c) => status(c.status) },
         { label: "", render: (c) => c.notified_utc ? h("span", { class: "small muted" }, c.evidence) : edit() ? h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => {
           await api.post(`/grc/clocks/${c.incident_id}/notified`, { key: c.key, evidence: `Notification sent, reference ${Date.now()}` }); refresh(); }, "Marked as notified") }, "Mark notified") : "" }],
         clocks.clocks.flatMap(clockRow), { empty: "No breach has been declared." })), { sub: "GDPR Art. 33, Egypt PDPL Art. 7, and any deadline found in an uploaded regulation" }),
     card("After-action reviews", table([{ label: "Review", render: (a) => h("div", {}, h("b", {}, a.title), h("div", { class: "faint small" }, `${a.asset}, Tier ${a.asset_tier}`)) },
       { label: "SLA", render: (a) => badge(a.sla_met ? "met" : "missed", a.sla_met ? "good" : "critical") }, { label: "Recommendations", render: (a) => a.recommendations.length, num: true },
       { label: "Status", render: (a) => status(a.status) }, { label: "Generated", render: (a) => fmt.time(a.generated_utc) }], aars.aars,
-      { onRow: aarDrawer, empty: "A review is drafted automatically when the Blue Team resolves an incident." }), { flush: true }));
+      { onRow: aarDrawer, rowName: (a) => a.title, empty: "A review is drafted automatically when the Blue Team resolves an incident." }), { flush: true }));
 }
 
 function aarDrawer(a) {

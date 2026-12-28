@@ -1,7 +1,6 @@
 // Purple Team: closed loop, unified trace timeline, evasion round and chaos suite (E07, E08)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty, reveal, field } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, status, mono, fmt, note, jobLog, badge, empty, reveal, field, refresh } from "../core.js";
 
-const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 const wanted = () => new URLSearchParams(location.hash.split("?")[1] || "").get("run");
 
 async function loopTab() {

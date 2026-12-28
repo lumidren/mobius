@@ -49,7 +49,7 @@ async function campaignTab() {
       { label: "Tier", render: (t) => tier(t.criticality_tier) },
       { label: "Standards", render: (t) => tags(t.applicable_standards) },
       { label: "Why this rank", render: (t) => h("span", { class: "small muted" }, t.priority_reason) },
-    ], targets.ranking), { flush: true, sub: `score = ${targets.formula}`,
+    ], targets.ranking, { filter: "Filter targets" }), { flush: true, sub: `score = ${targets.formula}`,
       right: can("red.run") && [h("label", { class: "check" }, stealth, "Stealth profile (slower, encoded payloads first)"),
         h("button", { class: "primary", onClick: (e) => launch(e.currentTarget) }, "Launch campaign")] }),
     logBox,
@@ -58,7 +58,7 @@ async function campaignTab() {
       { label: "Status", render: (r) => status(r.status) }, { label: "Verified", key: "findings", num: true },
       { label: "Discarded", render: (r) => r.gate?.discarded ?? "-", num: true }, { label: "Requests", render: (r) => r.stats?.requests ?? "-", num: true },
       { label: "Duration", render: (r) => fmt.secs(r.duration_sec), num: true },
-    ], runs.runs, { onRow: (r) => { currentRun = r.run_id; toast(`Showing ${r.run_id} in the other tabs`); }, empty: "No campaign yet. Launch one above." }), { flush: true }));
+    ], runs.runs, { onRow: (r) => { currentRun = r.run_id; toast(`The other tabs now show ${r.run_id}`, "good"); }, rowVerb: "Use in the other tabs:", empty: "No campaign yet. Launch one above." }), { flush: true }));
 }
 
 async function latestRun() {
@@ -89,7 +89,7 @@ async function findingsTab() {
       { label: "Domain", render: (f) => f.domain.replace("_", " ") }, { label: "Asset", key: "asset_hostname" },
       { label: "Proof", render: (f) => mono(f.verification.method) },
       { label: "Chain", render: (f) => f.chain_steps.length ? badge(`${f.chain_steps.length} steps`, "info") : "", num: true },
-    ], findings, { onRow: findingDrawer }), { flush: true, sub: "click a row for evidence and the proof of concept",
+    ], findings, { onRow: findingDrawer, rowName: (f) => f.title, filter: "Filter findings" }), { flush: true, sub: "click a row for evidence and the proof of concept",
       right: [h("button", { class: "sm", onClick: () => api.download(`/red/campaigns/${run.run_id}/export?format=sarif`, `${run.run_id}.sarif.json`) }, "Download SARIF 2.1.0"),
         h("button", { class: "sm", onClick: () => api.download(`/red/campaigns/${run.run_id}/export?format=json`, `${run.run_id}.findings.json`) }, "Download JSON"),
         can("red.run") && h("button", { class: "sm", onClick: (e) => act(e.currentTarget, async () => {

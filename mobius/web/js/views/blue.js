@@ -1,11 +1,10 @@
 // SOC Analyst Workbench (CNC 411)
-import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, field, need, confirmAction } from "../core.js";
+import { h, mount, api, can, needsRole, act, toast, card, tile, pageHead, table, tabs, kv, severity, status, tier, tags, mono, fmt, note, drawer, badge, empty, field, need, confirmAction, refresh } from "../core.js";
 import { contributionBars, confusionMatrix, lineChart, barList, stageStrip, donut } from "../charts.js";
 
 const TACTICS = [["Initial Access", "Initial access"], ["Execution", "Execution"], ["Persistence", "Persist"], ["Privilege Escalation", "Privilege"], ["Credential Access", "Credentials"],
   ["Lateral Movement", "Lateral move"], ["Command and Control", "Command, control"]];
 const SOURCE = { hybrid: ["rule + ML", "good"], rule: ["rule", "info"], ml: ["ML only", "warn"] };
-const refresh = () => window.dispatchEvent(new HashChangeEvent("hashchange"));
 
 async function incidentDrawer(row) {
   const i = await api.get(`/blue/incidents/${row.incident_id}`);
@@ -88,7 +87,7 @@ async function incidentsTab() {
       { label: "Confidence", render: (i) => fmt.pct(i.confidence, 0), num: true },
       { label: "Containment", render: (i) => status(i.containment_status) },
       { label: "MTTD", render: (i) => fmt.secs(i.kpi.mttd_sec), num: true }, { label: "Detected", render: (i) => fmt.time(i.timeline.detected_utc) },
-    ], incidents, { onRow: incidentDrawer, empty: "No incidents. Run a simulation, a Red campaign or the closed loop." }), { flush: true, sub: "click a row for the explanation and the decision" }));
+    ], incidents, { onRow: incidentDrawer, rowName: (i) => i.title, filter: "Filter incidents", empty: "No incidents. Run a simulation, a Red campaign or the closed loop." }), { flush: true, sub: "click a row for the explanation and the decision" }));
 }
 
 async function telemetryTab() {
@@ -110,7 +109,7 @@ async function telemetryTab() {
       { label: "Time (UTC)", render: (e) => mono(e.timestamp_utc.slice(11, 23)) }, { label: "Vendor", key: "vendor" }, { label: "Category", key: "category" },
       { label: "Action", render: (e) => mono(e.action) }, { label: "Source", render: (e) => mono(e.src_ip || "-") }, { label: "Host", render: (e) => e.hostname || "-" },
       { label: "User", render: (e) => e.user || "-" }, { label: "ATT&CK hint", render: (e) => e.mitre_hint ? mono(e.mitre_hint) : "" },
-      { label: "Exercise tag", render: (e) => e.labels.exercise_run_id ? badge("tagged", "info") : "" }], ev.events), { flush: true, sub: `${ev.count} of ${fmt.num(ev.total_stored)}` }));
+      { label: "Exercise tag", render: (e) => e.labels.exercise_run_id ? badge("tagged", "info") : "" }], ev.events, { filter: "Filter events" }), { flush: true, sub: `${ev.count} of ${fmt.num(ev.total_stored)}` }));
 }
 
 async function detectionTab() {
@@ -154,7 +153,7 @@ async function detectionTab() {
         onChange: (e) => { const box = e.target, on = box.checked; box.disabled = true;
           api.post(`/blue/rules/${r.rule_id}`, { enabled: on }).then(() => toast(`${r.rule_id} ${on ? "enabled" : "disabled"}`, "good"), (err) => { box.checked = !on; toast(`${r.rule_id} was not changed: ${err.message}`, "error"); })
             .finally(() => { box.disabled = false; }); } }) }],
-      rules.rules), { flush: true }));
+      rules.rules, { filter: "Filter rules" }), { flush: true }));
 }
 
 async function simulatorTab() {

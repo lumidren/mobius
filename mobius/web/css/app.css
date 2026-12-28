@@ -197,7 +197,8 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; 
 label.field input, label.field select { font-weight: 400; }
 label.check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
 input[type="range"] { padding: 0; accent-color: var(--accent); }
-input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; }
+td a, dd a { padding-block: 4px; }
 
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
   background: var(--neutral-bg); color: var(--neutral); }

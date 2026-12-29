@@ -150,6 +150,81 @@ def run_waf(core, rng, items, report):
             report["mismatches"].append({"patch": decoded, "path": path, "python": py, "rust": rs})
 
 
+RULE_VALUES = [None, True, False, 0, 3, 445, 200, 3.0, 2.5, "", "x", "10.0.0.1", "root", "0x17", "/internal/meta?x=1", [], {}, [1],
+               "é", "a" * 40, "outbound", "deny", "' or 1=1", "<script>", -1, 10 ** 30, "2026-11-01T09:00:00.000Z"]
+RULE_FIELDS = ["user", "hostname", "dst_ip", "dst_port", "process", "category", "action", "timestamp_utc", "event_id"]
+DETAIL_FIELDS = ["rc4", "service", "claimed_ip", "mac", "port", "qname", "logon_type", "root_shell", "path", "from_shell",
+                 "direction", "url", "self_request", "status", "count"]
+
+
+def rule_windows(seeds: int) -> list[tuple[str, list[dict]]]:
+    """Every entity's events for every simulated scenario, as the detector sees them."""
+    norm = normalize.Normalizer()
+    norm.load_assets([{"ip": ip, "hostname": host, "asset_id": host} for host, ip in logsim.HOSTS.items()])
+    out = []
+    kinds = list(logsim.SCENARIOS) + sorted(set(logsim.BENIGN))
+    for seed in range(seeds):
+        for kind in kinds:
+            for variant in ("classic", "stealth"):
+                sim = logsim.LogSim(seed * 104729 + len(kind) * 7 + len(variant))
+                t0 = datetime(2026, 11, 1, 9, 0, tzinfo=timezone.utc) + timedelta(minutes=seed * 17)
+                fn = getattr(sim, kind)
+                fn(t0, variant, 1.0) if kind in logsim.SCENARIOS else fn(t0)
+                events = [e for e in norm.parse_many(sim.lines()) if e]
+                by: dict[str, list] = {}
+                for e in events:
+                    by.setdefault(e["entity"], []).append(e)
+                out += list(by.items())
+                if kind not in logsim.SCENARIOS:
+                    break
+    return out
+
+
+def mutate_window(rng: random.Random, events: list[dict]) -> list[dict]:
+    import copy
+    events = copy.deepcopy(events)
+    for _ in range(rng.randint(1, 6)):
+        if not events:
+            break
+        e = rng.choice(events)
+        roll = rng.random()
+        if roll < 0.45 and isinstance(e.get("details"), dict):
+            e["details"][rng.choice(DETAIL_FIELDS)] = rng.choice(RULE_VALUES)
+        elif roll < 0.75:
+            e[rng.choice(RULE_FIELDS)] = rng.choice(RULE_VALUES)
+        elif roll < 0.85:
+            e.pop(rng.choice(RULE_FIELDS), None)
+        elif roll < 0.92:
+            events.append(copy.deepcopy(rng.choice(events)))
+        else:
+            e["details"] = rng.choice([{}, None, [], "x"])
+    return events
+
+
+def run_rules(core, rng, windows, mutants, report):
+    from mobius.blue import rules
+    for entity, events in windows:
+        for n in range(mutants + 1):
+            win = events if n == 0 else mutate_window(rng, events)
+            ctx = {"entity": entity if rng.random() < 0.9 else rng.choice(["backup01", "10.20.40.99", "siem01"]),
+                   "protected_ips": {"10.0.0.1", "10.10.0.1"}, "linux_admins": {"it.admin01", "root"},
+                   "expected_fanout": {"backup01", "siem01"},
+                   "authorised_scanners": {"10.20.40.99", "198.51.100.77"}}
+            disabled = set(rng.sample([r[0] for r in rules.RULES], rng.randint(0, 2)))
+            rs = core.rules(win, ctx, disabled)
+            report["rule_windows"] += 1
+            if rs is native.DEFER:
+                report["rule_deferred"] += 1
+                continue
+            try:
+                py = [h.__dict__ for h in rules.evaluate_python(win, ctx, disabled)]
+            except Exception as e:  # noqa: BLE001
+                py = ("raise", type(e).__name__)
+            if py != rs:
+                report["mismatches"].append({"rules": entity, "python": py, "rust": rs})
+            report["rule_hits"] += len(rs)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=6)
@@ -162,7 +237,8 @@ def main() -> None:
     rng = random.Random(args.seed)
     base_items = corpus(args.seeds)
     pool = [r for _, r in base_items]
-    report = {"lines": 0, "deferred": 0, "waf_checks": 0, "waf_deferred": 0, "mismatches": []}
+    report = {"lines": 0, "deferred": 0, "waf_checks": 0, "waf_deferred": 0, "rule_windows": 0, "rule_deferred": 0,
+              "rule_hits": 0, "mismatches": []}
     t0 = time.perf_counter()
     run_parsers(core, base_items, report)
     clean = dict(report)
@@ -172,10 +248,12 @@ def main() -> None:
                    for s, r in chunk for _ in range(args.mutants)]
         run_parsers(core, mutants, report)
     run_waf(core, rng, base_items, report)
+    run_rules(core, rng, rule_windows(max(2, args.seeds // 2)), max(3, args.mutants // 10), report)
     elapsed = time.perf_counter() - t0
     print(f"corpus lines        {clean['lines']}  (deferred {clean['deferred']})")
     print(f"total parser lines  {report['lines']}  handled by Rust {report['lines'] - report['deferred']}  deferred {report['deferred']}")
     print(f"WAF decisions       {report['waf_checks']}  deferred {report['waf_deferred']}")
+    print(f"rule windows        {report['rule_windows']}  deferred {report['rule_deferred']}  hits compared {report['rule_hits']}")
     print(f"mismatches          {len(report['mismatches'])}   ({elapsed:.1f} s)")
     for m in report["mismatches"][:8]:
         print("  MISMATCH", repr(m)[:900])

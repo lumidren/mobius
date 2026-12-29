@@ -14,11 +14,22 @@ This module does the minimum needed to read real documents page by page:
 
 It returns one string per page, so every extracted clause can cite its page.
 Scanned (image-only) PDFs have no text operators and yield empty pages.
+
+Uploads are hostile input: decompression is capped (64 MiB per stream, 256
+MiB per file), so a small "zip bomb" stream is refused instead of filling
+memory. The Rust core (core/src/pdf.rs) reads PDFs the same way, with the
+same limits, when it is switched on; anything it is unsure about comes back
+here.
 """
 from __future__ import annotations
 
 import re
 import zlib
+
+from ..core import native
+
+STREAM_LIMIT = 64 * 1024 * 1024
+FILE_LIMIT = 256 * 1024 * 1024
 
 OBJ = re.compile(rb"(\d+)\s+(\d+)\s+obj\b(.*?)\bendobj", re.S)
 REF = re.compile(rb"(\d+)\s+(\d+)\s+R")
@@ -28,23 +39,34 @@ class PDFError(Exception):
     pass
 
 
-def _inflate(data: bytes) -> bytes:
-    for wbits in (15, -15):
-        try:
-            return zlib.decompressobj(wbits).decompress(data)
-        except zlib.error:
-            continue
-    return b""
+class _Budget:
+    """Decompressed bytes this file may still produce."""
+
+    def __init__(self) -> None:
+        self.left = FILE_LIMIT
+
+    def inflate(self, data: bytes) -> bytes:
+        limit = min(STREAM_LIMIT, self.left)
+        for wbits in (15, -15):
+            try:
+                out = zlib.decompressobj(wbits).decompress(data, limit + 1)
+            except zlib.error:
+                continue
+            if len(out) > limit:
+                raise PDFError("a compressed stream expands beyond the size limit")
+            self.left -= len(out)
+            return out
+        return b""
 
 
-def _split_stream(body: bytes) -> tuple[bytes, bytes | None]:
+def _split_stream(body: bytes, budget: _Budget) -> tuple[bytes, bytes | None]:
     m = re.search(rb"stream\r?\n", body)
     if not m:
         return body, None
     end = body.rfind(b"endstream")
     raw = body[m.end():end if end != -1 else len(body)]
     head = body[:m.start()]
-    return head, (_inflate(raw.rstrip(b"\r\n")) or _inflate(raw)) if b"FlateDecode" in head else raw
+    return head, (budget.inflate(raw.rstrip(b"\r\n")) or budget.inflate(raw)) if b"FlateDecode" in head else raw
 
 
 class Document:
@@ -52,8 +74,9 @@ class Document:
         if not data.lstrip().startswith(b"%PDF"):
             raise PDFError("not a PDF file")
         self.objects: dict[int, tuple[bytes, bytes | None]] = {}
+        budget = _Budget()
         for m in OBJ.finditer(data):
-            self.objects[int(m.group(1))] = _split_stream(m.group(3))
+            self.objects[int(m.group(1))] = _split_stream(m.group(3), budget)
         for num, (head, stream) in list(self.objects.items()):       # unpack object streams (PDF 1.5+)
             if b"/ObjStm" in head and stream:
                 n, first = re.search(rb"/N\s+(\d+)", head), re.search(rb"/First\s+(\d+)", head)
@@ -301,6 +324,17 @@ def page_text(content: bytes, fonts: dict[bytes, dict[int, str]]) -> str:
 
 def extract_pages(data: bytes) -> list[str]:
     """Text of each page, in order. Raises PDFError if the file is not a readable PDF."""
+    fast = native.core()
+    if fast:
+        answer = fast.pdf_pages(data)
+        if isinstance(answer, list):
+            return answer
+        if isinstance(answer, str):
+            raise PDFError(answer)
+    return extract_pages_python(data)
+
+
+def extract_pages_python(data: bytes) -> list[str]:
     doc = Document(data)
     pages = [page_text(doc.contents(p), doc.fonts(p)) for p in doc.pages()]
     if not pages:

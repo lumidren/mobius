@@ -23,6 +23,8 @@ import json
 import re
 from datetime import datetime, timezone
 
+from ..core import native
+
 MONTHS = {m: i + 1 for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
 RUN_TAG = re.compile(r'exercise_run_id="([^"]+)"')
 STAGE_TAG = re.compile(r'attack_stage="([^"]+)"')
@@ -270,7 +272,34 @@ class Normalizer:
     def parse(self, source_type: str | None, raw: str) -> dict | None:
         raw = raw.rstrip("\r\n")
         source_type = source_type if source_type in PARSERS else sniff(raw)
-        event = PARSERS[source_type](raw) if source_type else None
+        event = None
+        if source_type:
+            fast = native.core()
+            event = fast.parse(source_type, raw) if fast else native.DEFER
+            if event is native.DEFER:
+                event = PARSERS[source_type](raw)
+        return self._finish(source_type, event)
+
+    def parse_many(self, items: list[tuple[str | None, str]]) -> list[dict | None]:
+        """parse() for many (source_type, raw) pairs; one round trip to the Rust core."""
+        prepared = []
+        for source_type, raw in items:
+            raw = raw.rstrip("\r\n")
+            prepared.append((source_type if source_type in PARSERS else sniff(raw), raw))
+        fast = native.core()
+        wanted = [(s, r) for s, r in prepared if s]
+        results = iter(fast.parse_many(wanted) if fast and wanted else [native.DEFER] * len(wanted))
+        out = []
+        for source_type, raw in prepared:
+            event = None
+            if source_type:
+                event = next(results)
+                if event is native.DEFER:
+                    event = PARSERS[source_type](raw)
+            out.append(self._finish(source_type, event))
+        return out
+
+    def _finish(self, source_type: str | None, event: dict | None) -> dict | None:
         if event is None:
             self.stats["unparsed"] += 1
             return None

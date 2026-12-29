@@ -1,5 +1,15 @@
 # Mobius: one image, used for the all-in-one container and for each split service.
 # Chromium is installed because Red proves XSS by running the payload in a real browser.
+
+# Stage 1: the Rust core (log parsers, rules, WAF, HTTP gateway), built as a
+# static musl binary so it runs on any Linux base image.
+FROM rust:1-alpine AS core
+RUN apk add --no-cache musl-dev
+WORKDIR /src
+COPY core ./core
+RUN cargo build --release --locked --manifest-path core/Cargo.toml
+
+# Stage 2: the platform.
 FROM python:3.12-slim
 
 RUN apt-get update \
@@ -10,11 +20,13 @@ WORKDIR /app
 COPY mobius.py ./
 COPY mobius ./mobius
 COPY tools ./tools
+COPY --from=core /src/core/target/release/mobius-core ./core/target/release/mobius-core
 
 ENV MOBIUS_BIND=0.0.0.0 \
     MOBIUS_LAB_BIND=0.0.0.0 \
     MOBIUS_DATA=/data \
     MOBIUS_BROWSER=/usr/bin/chromium \
+    MOBIUS_NATIVE=auto \
     PYTHONUNBUFFERED=1
 
 RUN useradd --create-home --uid 10001 mobius && mkdir /data && chown mobius /data

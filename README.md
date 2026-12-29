@@ -225,17 +225,37 @@ On two "unseen" builds, with different routes and parameter names, the same agen
 
 ### The Rust core
 
-The two paths that read attacker-controlled text at volume, the five log parsers and the perimeter's WAF, also run in [`core/`](core): safe, dependency-free Rust (`#![forbid(unsafe_code)]`) in its own process.
+Every path that reads attacker-controlled input runs in [`core/`](core): safe, dependency-free Rust (`#![forbid(unsafe_code)]`), in its own process, so a fault there can never take the platform down.
 
-- **ReDoS-proof.** Its regex engine speaks Python `re` syntax but runs in linear time: `^(a+)+$` against 20,000 `a`s and a `!` returns at once, where a backtracking engine would never finish.
-- **Same answers, proven.** The core either returns exactly what Python would, or defers the line to Python. Fuzzing 528,027 lines against the Python parsers gives 0 mismatches. The detection model trained through the core has the same dataset hash and the same F1, precision, recall and AUC.
-- **Faster.** About 1.2x end to end on the parsers, and 2 to 3.5x inside the core, depending on the log format (`py tools/core_bench.py`).
+| Path | What the core adds |
+|---|---|
+| **HTTP front door** on the console port | Strict request parsing: no request smuggling (`Transfer-Encoding`, conflicting `Content-Length`, folded headers are refused), header, body and connection limits, slowloris timeouts. Static files served directly; the Python API moves behind it on a private loopback port |
+| **Five log parsers** (FortiGate, Cisco, Windows, Linux, nginx) | Every event passes through here, on a regex engine with Python `re` semantics that runs in linear time |
+| **Ten correlation rules** of the SOC | Same hits, same evidence, same explanation text |
+| **WAF signatures and virtual patches** | ReDoS-proof: `^(a+)+$` against 20,000 `a`s and a `!` returns at once |
+| **PDF reader** for uploaded regulations | A zip-bomb budget (64 MiB per stream, 256 MiB per file) and linear object discovery |
+
+**Same answers, proven.** The core either returns exactly what Python would, or hands the input back to Python. CI runs, on every push:
+
+| Check | Result |
+|---|---|
+| Log lines fuzzed against the Python parsers | 528,027, 0 mismatches |
+| Rule windows (real and mutated) against the Python rules | 1,881, 0 mismatches |
+| PDFs (real files, mutants, zip bomb, deep trees) against the Python reader | 0 mismatches |
+| Detection model trained through the core | Same dataset hash, same F1 0.9785, precision 0.9956, recall 0.962, AUC 0.9925 |
+| Platform tests with the core and the gateway on | 147 of 147 |
+| In-core fuzzing (regex engines agree, no input can panic a parser, the HTTP reader, the PDF reader or the protocol) | 2 million inputs |
+| Miri (undefined-behaviour checker), clippy with warnings as errors, SBOM with 0 third-party components | clean |
+
+**Faster.** Log parsing about 1.2x end to end and 2 to 3.5x inside the core, model training 1.24x, PDF reading about 4x (`py tools/core_bench.py`).
 
 ```bash
-cargo build --release --manifest-path core/Cargo.toml
-MOBIUS_NATIVE=1 py mobius.py            # 0 = Python only (default), auto = use the core if it is built
-py tools/core_diff.py                   # differential fuzzing: must print 0 mismatches
+cargo build --release --manifest-path core/Cargo.toml     # then py mobius.py uses the core automatically
+MOBIUS_NATIVE=0 py mobius.py                              # Python only; MOBIUS_GATEWAY=0 keeps the core but not the gateway
+py tools/core_diff.py && py tools/core_pdf_diff.py docs   # differential fuzzing: both must print 0 mismatches
 ```
+
+The Docker image builds the core in a first stage, so the containers run it too.
 
 Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more detail is in [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) and [`CONTRACTS.md`](docs/architecture/CONTRACTS.md).
 
@@ -261,7 +281,7 @@ The [submission index](docs/submission/Team_Mobius_Submission_Index.pdf) lists t
 
 ```
 mobius.py              command line: serve, demo, chaos, test, reset
-core/                  Rust core: regex engine, log parsers, WAF, pipe protocol, fuzz tests
+core/                  Rust core: HTTP gateway, regex engine, log parsers, rules, WAF, PDF reader, fuzz tests
 mobius/
   core/                store, contracts and schemas, auth, audit, AI router, peer client
   api/                 HTTP server, router, route files

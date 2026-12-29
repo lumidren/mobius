@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFER = object()
 NONE = None
 
-OP_PING, OP_PARSE, OP_PARSE_MANY, OP_SIGS, OP_PATCHES = b"?", b"P", b"M", b"S", b"V"
+OP_PING, OP_PARSE, OP_PARSE_MANY, OP_SIGS, OP_PATCHES, OP_RULES = b"?", b"P", b"M", b"S", b"V", b"R"
 ST_OK, ST_NONE, ST_DEFER, ST_ERROR = 0, 1, 2, 3
 
 
@@ -158,6 +158,34 @@ class Core:
             return NONE
         self.stats["deferred"] += 1
         return DEFER
+
+    def rules(self, events: list[dict], ctx: dict, disabled) -> list[dict] | object:
+        """The correlation rules over one entity's window: a list of hit
+        dicts (rules.Hit fields), or DEFER."""
+        try:
+            def names(key):
+                # Python reads ctx[key] for these three (KeyError if absent) and ctx.get for the scanners.
+                values = ctx.get(key, ()) if key == "authorised_scanners" else ctx[key]
+                if any(not isinstance(v, str) for v in values):
+                    raise TypeError(key)
+                return sorted(values)
+            entity = ctx["entity"]
+            if not isinstance(entity, str):
+                return DEFER
+            body = {"entity": entity, "protected_ips": names("protected_ips"), "linux_admins": names("linux_admins"),
+                    "expected_fanout": names("expected_fanout"), "authorised_scanners": names("authorised_scanners"),
+                    "disabled": sorted(d for d in (disabled or ()) if isinstance(d, str))}
+            payload = json.dumps(events)
+        except (TypeError, ValueError, KeyError):
+            return DEFER
+        if not payload.isascii():
+            return DEFER
+        status, reply = self.call(OP_RULES, [json.dumps(body).encode(), payload.encode()])
+        if status != ST_OK:
+            self.stats["deferred"] += 1
+            return DEFER
+        self.stats["handled"] += 1
+        return json.loads(reply)
 
     def waf_signature(self, values: list[str]):
         """First WAF signature id matching any value, NONE, or DEFER."""

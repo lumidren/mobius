@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from ..core import native
 from .features import WEB_SIGNATURE, entropy
 
 
@@ -183,6 +184,15 @@ RULES = [
 
 
 def evaluate(events: list[dict], ctx: dict, disabled: set | None = None) -> list[Hit]:
+    fast = native.core()
+    if fast and events:
+        found = fast.rules(events, ctx, disabled)
+        if found is not native.DEFER:
+            return [Hit(**h) for h in found]
+    return evaluate_python(events, ctx, disabled)
+
+
+def evaluate_python(events: list[dict], ctx: dict, disabled: set | None = None) -> list[Hit]:
     hits = []
     for rule_id, _name, _tech, _platform, fn, _logic in RULES:
         if disabled and rule_id in disabled:

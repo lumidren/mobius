@@ -1061,7 +1061,7 @@ mod tests {
     #[test]
     fn linear_on_redos_pattern() {
         let r = Regex::new(r"^(a+)+$").unwrap();
-        let text = "a".repeat(5000) + "!";
+        let text = "a".repeat(if cfg!(miri) { 200 } else { 5000 }) + "!";
         assert!(!r.is_match(&text));
     }
 }

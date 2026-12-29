@@ -133,7 +133,7 @@ fn waf_never_panics_and_is_linear() {
         let _ = cache.first_patch("/x", &[("q", &a)], &patches);
     }
     // Catastrophic for a backtracking engine without memoisation.
-    let evil = "a".repeat(20_000) + "!";
+    let evil = "a".repeat(if cfg!(miri) { 300 } else { 20_000 }) + "!";
     let started = std::time::Instant::now();
     assert!(!Regex::new(r"^(a+)+$").unwrap().is_match(&evil));
     assert!(started.elapsed().as_secs() < 5);
@@ -148,5 +148,27 @@ fn protocol_decoder_never_panics() {
         let bytes: Vec<u8> = (0..len).map(|_| (rng.next() & 0xff) as u8).collect();
         let reply = core.handle(&bytes);
         assert!(!reply.is_empty());
+    }
+}
+
+#[test]
+fn http_parser_never_panics() {
+    use mobius_core::gateway::read_request;
+    let mut rng = Rng(0x6874_7470);
+    let seeds = [
+        "GET / HTTP/1.1\r\nHost: a\r\n\r\n",
+        "POST /api/v1/blue/ingest HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: 5\r\n\r\n{\"a\"}",
+        "GET /api/v1/health?x=1 HTTP/1.0\r\nConnection: keep-alive\r\n\r\n",
+        "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\nContent-Length: 3\r\n\r\nabc",
+    ];
+    for _ in 0..iterations() {
+        let seed = seeds[rng.below(seeds.len())];
+        let text = mutate(&mut rng, seed);
+        let mut reader = std::io::BufReader::new(text.as_bytes());
+        for _ in 0..3 {
+            if read_request(&mut reader).is_err() {
+                break;
+            }
+        }
     }
 }

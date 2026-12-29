@@ -12,4 +12,5 @@
 #![forbid(unsafe_code)]
 
 pub mod json;
+pub mod py;
 pub mod sha256;

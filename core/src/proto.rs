@@ -20,11 +20,14 @@ pub const OP_WAF_SIGNATURES: u8 = b'S';
 pub const OP_WAF_PATCHES: u8 = b'V';
 pub const OP_BENCH: u8 = b'B';
 pub const OP_RULES: u8 = b'R';
+pub const OP_PDF: u8 = b'D';
 
 pub const ST_OK: u8 = 0;
 pub const ST_NONE: u8 = 1;
 pub const ST_DEFER: u8 = 2;
 pub const ST_ERROR: u8 = 3;
+/// The input is refused, with a message (Python raises the same error).
+pub const ST_REFUSED: u8 = 4;
 
 /// Frames larger than this are refused: the platform never sends them, and
 /// a bound keeps a confused peer from making the core allocate gigabytes.
@@ -165,6 +168,24 @@ impl Core {
                         Err(_) => (ST_DEFER, Vec::new()),
                     },
                     _ => (ST_DEFER, Vec::new()),
+                })
+            }
+            OP_PDF => {
+                let [data] = fields.as_slice() else { return None };
+                Some(match crate::pdf::extract_pages(data) {
+                    crate::pdf::Outcome::Pages(pages) => {
+                        let mut body = String::from("[");
+                        for (i, p) in pages.iter().enumerate() {
+                            if i > 0 {
+                                body.push(',');
+                            }
+                            crate::json::write_str(&mut body, p);
+                        }
+                        body.push(']');
+                        (ST_OK, body.into_bytes())
+                    }
+                    crate::pdf::Outcome::Refused(msg) => (ST_REFUSED, msg.into_bytes()),
+                    crate::pdf::Outcome::Defer => (ST_DEFER, Vec::new()),
                 })
             }
             OP_BENCH => {

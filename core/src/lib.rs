@@ -7,6 +7,7 @@
 //! * `json`   - JSON that round-trips with Python's `json` module
 //! * `proto`  - the framed stdin/stdout protocol the Python bridge speaks
 //! * `gateway` - the HTTP front door: strict parsing, static files, API proxy
+//! * `pdf`    - text of uploaded PDFs, with a zip-bomb budget (`inflate`)
 //!
 //! The crate forbids `unsafe` code and has no dependencies. Anything outside
 //! the proven scope is answered with "defer", and Python handles it.
@@ -17,6 +18,7 @@ pub mod gateway;
 pub mod inflate;
 pub mod json;
 pub mod parse;
+pub mod pdf;
 pub mod proto;
 pub mod py;
 pub mod regex;

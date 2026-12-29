@@ -25,7 +25,7 @@ pub enum Outcome {
     Defer,
 }
 
-type R<T> = Result<T, Defer>;
+pub(crate) type R<T> = Result<T, Defer>;
 
 /// Marker for "hand this line to Python".
 #[derive(Debug)]
@@ -311,7 +311,7 @@ fn py_int_value(v: &Json) -> R<String> {
 }
 
 /// `strptime(s, "%Y-%m-%dT%H:%M:%S.%fZ")` in its strict form.
-fn strict_win_time(s: &str) -> R<Instant> {
+pub(crate) fn strict_win_time(s: &str) -> R<Instant> {
     let b = s.as_bytes();
     let n = b.len();
     if !(22..=27).contains(&n) || b[n - 1] != b'Z' || b[19] != b'.' {

@@ -19,6 +19,7 @@ pub const OP_PARSE_MANY: u8 = b'M';
 pub const OP_WAF_SIGNATURES: u8 = b'S';
 pub const OP_WAF_PATCHES: u8 = b'V';
 pub const OP_BENCH: u8 = b'B';
+pub const OP_RULES: u8 = b'R';
 
 pub const ST_OK: u8 = 0;
 pub const ST_NONE: u8 = 1;
@@ -155,6 +156,16 @@ impl Core {
                     patches.push(Patch { id: text(p[0])?, path: text(p[1])?, param: text(p[2])?, pattern: text(p[3])? });
                 }
                 Some(verdict_reply(self.patches.first_patch(path, &decoded, &patches)))
+            }
+            OP_RULES => {
+                let [ctx, events] = fields.as_slice() else { return None };
+                Some(match (text(ctx), text(events)) {
+                    (Some(c), Some(e)) => match crate::rules::evaluate(c, e) {
+                        Ok(hits) => (ST_OK, hits.into_bytes()),
+                        Err(_) => (ST_DEFER, Vec::new()),
+                    },
+                    _ => (ST_DEFER, Vec::new()),
+                })
             }
             OP_BENCH => {
                 // fields: repeat, (source, line)*. Reply: lines parsed per second.

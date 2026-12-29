@@ -2,6 +2,7 @@
 //!
 //! * `parse`  - the five vendor log parsers (every event goes through here)
 //! * `waf`    - the lab perimeter's signature and virtual-patch decisions
+//! * `rules`  - the deterministic correlation rules of the SOC
 //! * `regex`  - a linear-time regex engine with Python `re` semantics
 //! * `json`   - JSON that round-trips with Python's `json` module
 //! * `proto`  - the framed stdin/stdout protocol the Python bridge speaks
@@ -16,5 +17,6 @@ pub mod parse;
 pub mod proto;
 pub mod py;
 pub mod regex;
+pub mod rules;
 pub mod sha256;
 pub mod waf;

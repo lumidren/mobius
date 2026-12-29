@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/lumidren/mobius/actions/workflows/ci.yml"><img src="https://github.com/lumidren/mobius/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.12-4f54e0" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/core-Rust%20%C2%B7%200%20unsafe-4f54e0" alt="Rust core, no unsafe code">
   <img src="https://img.shields.io/badge/dependencies-0-4f54e0" alt="zero dependencies">
   <img src="https://img.shields.io/badge/tests-147-4f54e0" alt="147 tests">
   <img src="https://img.shields.io/badge/SRS%20features-59%2F59-4f54e0" alt="59 of 59 SRS features">
@@ -222,6 +223,20 @@ On two "unseen" builds, with different routes and parameter names, the same agen
 - **SQLite per service**, an append-only hash-chained audit log, and an outbox for peer outages.
 - **EVE-NG** is allowed only as the network lab under CNC 411. Everything graded runs from `docker-compose.yml`.
 
+### The Rust core
+
+The two paths that read attacker-controlled text at volume, the five log parsers and the perimeter's WAF, also run in [`core/`](core): safe, dependency-free Rust (`#![forbid(unsafe_code)]`) in its own process.
+
+- **ReDoS-proof.** Its regex engine speaks Python `re` syntax but runs in linear time: `^(a+)+$` against 20,000 `a`s and a `!` returns at once, where a backtracking engine would never finish.
+- **Same answers, proven.** The core either returns exactly what Python would, or defers the line to Python. Fuzzing 528,027 lines against the Python parsers gives 0 mismatches. The detection model trained through the core has the same dataset hash and the same F1, precision, recall and AUC.
+- **Faster.** About 1.2x end to end on the parsers, and 2 to 3.5x inside the core, depending on the log format (`py tools/core_bench.py`).
+
+```bash
+cargo build --release --manifest-path core/Cargo.toml
+MOBIUS_NATIVE=1 py mobius.py            # 0 = Python only (default), auto = use the core if it is built
+py tools/core_diff.py                   # differential fuzzing: must print 0 mismatches
+```
+
 Decisions are recorded in [`docs/architecture/adr`](docs/architecture/adr); more detail is in [`ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) and [`CONTRACTS.md`](docs/architecture/CONTRACTS.md).
 
 ## Where each deliverable is
@@ -246,6 +261,7 @@ The [submission index](docs/submission/Team_Mobius_Submission_Index.pdf) lists t
 
 ```
 mobius.py              command line: serve, demo, chaos, test, reset
+core/                  Rust core: regex engine, log parsers, WAF, pipe protocol, fuzz tests
 mobius/
   core/                store, contracts and schemas, auth, audit, AI router, peer client
   api/                 HTTP server, router, route files
@@ -257,7 +273,7 @@ mobius/
   web/                 the console (plain JavaScript and CSS)
   data/ fixtures/      synthetic company, demo users, traceability, sample regulation, mock peer JSON
 tests/                 147 tests
-tools/                 smoke tests, screenshots, PDF builders, brand kit
+tools/                 smoke tests, core differential fuzzing and benchmark, screenshots, PDF builders, brand kit
 docs/                  submission, samples, decisions, brand, screenshots
 ```
 

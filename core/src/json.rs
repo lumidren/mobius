@@ -323,6 +323,11 @@ pub fn write_str(out: &mut String, s: &str) {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
             c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c if (c as u32) > 0xffff => {
+                // JSON has no escape for astral characters: write the UTF-16 surrogate pair.
+                let v = c as u32 - 0x10000;
+                out.push_str(&format!("\\u{:04x}\\u{:04x}", 0xd800 + (v >> 10), 0xdc00 + (v & 0x3ff)));
+            }
             c if (c as u32) >= 0x7f => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }

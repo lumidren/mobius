@@ -172,3 +172,40 @@ fn http_parser_never_panics() {
         }
     }
 }
+
+#[test]
+fn pdf_reader_never_panics() {
+    use mobius_core::{inflate, pdf};
+    let mut rng = Rng(0x7064_6621);
+    let page: &[u8] = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]>>endobj\n\
+3 0 obj<</Type/Page/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>endobj\n4 0 obj<</Length 9>>stream\n\
+BT /F1 12 Tf 72 700 Td (Hi \\(x\\) \\101) Tj [(a)-300(b)] TJ <4869> Tj ET\nendstream endobj\n\
+5 0 obj<</ToUnicode 6 0 R>>endobj\n6 0 obj<<>>stream\n1 beginbfchar <48> <0048> endbfchar 1 beginbfrange <61> <62> <0061> endbfrange\nendstream endobj\n";
+    let iters = iterations() / 20;
+    for _ in 0..iters {
+        let mut b = page.to_vec();
+        for _ in 0..1 + rng.below(6) {
+            if b.is_empty() {
+                break;
+            }
+            let pos = rng.below(b.len());
+            match rng.below(4) {
+                0 => b[pos] = (rng.next() & 0xff) as u8,
+                1 => {
+                    b.truncate(pos.max(1));
+                }
+                2 => {
+                    let frag: &[u8] = [&b"endobj"[..], b" 0 R", b"stream\n", b"(", b"\\", b"<<", b">>", b"999999999999999999"][rng.below(8)];
+                    b.splice(pos..pos, frag.iter().copied());
+                }
+                _ => {
+                    let end = (pos + rng.below(40)).min(b.len());
+                    b.drain(pos..end);
+                }
+            }
+        }
+        let _ = pdf::extract_pages(&b);
+        let _ = inflate::zlib(&b, 1 << 20);
+        let _ = inflate::raw(&b[b.len() / 2..], 1 << 20);
+    }
+}

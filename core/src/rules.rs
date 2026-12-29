@@ -497,7 +497,7 @@ mod tests {
 
     #[test]
     fn python_float_format() {
-        assert_eq!(py_fixed(3.14159, 2).unwrap(), "3.14");
+        assert_eq!(py_fixed(1.23456, 2).unwrap(), "1.23");
         assert_eq!(py_fixed(25.6, 0).unwrap(), "26");
         assert!(py_fixed(2.5, 0).is_err());
         assert!((entropy("aabb") - 1.0).abs() < 1e-12);

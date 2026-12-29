@@ -55,7 +55,7 @@ def sample_window(kind: str, variant: str, seed: int, normalizer: Normalizer, in
     malicious = kind in logsim.SCENARIOS
     entity = getattr(sim, kind)(t0, variant, intensity) if malicious else getattr(sim, kind)(t0)
     entity = normalizer.by_ip[entity]["hostname"] if entity in normalizer.by_ip else entity
-    events = [normalizer.parse(src, line) for src, line in sim.lines()]
+    events = normalizer.parse_many(sim.lines())
     mine = [ml_view(e) for e in events if e and (e["entity"] == entity or e["entity"] == f"mac:{entity}")]
     if not mine:
         return None

@@ -105,8 +105,8 @@ class BlueEngine:
         events, unparsed = [], 0
         for batch in batches:
             source_type = batch.get("source_type")
-            for line in batch.get("lines", []):
-                event = self.normalizer.parse(source_type, str(line))
+            parsed = self.normalizer.parse_many([(source_type, str(line)) for line in batch.get("lines", [])])
+            for event in parsed:
                 if event is None:
                     unparsed += 1
                     continue

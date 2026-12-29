@@ -2,13 +2,50 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, rust-core]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  core:
+    name: Rust core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Toolchain
+        run: rustup update stable && rustup default stable && rustup component add clippy
+      - name: Lint (warnings are errors, unsafe code is forbidden)
+        run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+      - name: Unit tests and in-process fuzzing (2 million inputs)
+        env:
+          MOBIUS_FUZZ_ITERS: "2000000"
+        run: cargo test --release --manifest-path core/Cargo.toml --target-dir core/target/test
+      - name: Build the core
+        run: cargo build --release --manifest-path core/Cargo.toml
+      - name: Differential fuzzing against the Python parsers and WAF (must be 0 mismatches)
+        run: python tools/core_diff.py --seeds 6 --mutants 200
+      - name: Benchmark
+        run: python tools/core_bench.py --lines 200000
+      - name: Full test suite with the Rust core switched on
+        shell: bash
+        env:
+          MOBIUS_NATIVE: "1"
+        run: |
+          set -o pipefail
+          python mobius.py test -v 2>&1 | tee test.log
+      - name: Show failed tests as annotations
+        if: failure()
+        run: python tools/ci_annotate.py tests test.log
+
   tests:
     name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

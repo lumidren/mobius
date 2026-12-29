@@ -13,4 +13,5 @@
 
 pub mod json;
 pub mod py;
+pub mod regex;
 pub mod sha256;

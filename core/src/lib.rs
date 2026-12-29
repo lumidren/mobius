@@ -14,6 +14,7 @@
 #![forbid(unsafe_code)]
 
 pub mod gateway;
+pub mod inflate;
 pub mod json;
 pub mod parse;
 pub mod proto;

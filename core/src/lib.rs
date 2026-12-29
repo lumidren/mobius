@@ -13,6 +13,7 @@
 
 pub mod json;
 pub mod parse;
+pub mod proto;
 pub mod py;
 pub mod regex;
 pub mod sha256;

@@ -35,6 +35,9 @@ def _serve(args) -> None:
     app = build_app()
     s = app.settings
     print(f"\n  Mobius 1.0  |  service: {s.service}  |  mode: {app.store.setting('mode', s.mode)}")
+    from mobius.core import native
+    core = native.status()
+    print(f"  Core        {core['version'] + (' (gateway on the console port)' if native.gateway_wanted() else '') if core['enabled'] else 'Python only (build core/ with cargo to switch on the Rust core)'}")
     if s.service != "lab":
         print(f"  Console     http://{'127.0.0.1' if s.bind == '0.0.0.0' else s.bind}:{s.port}")
     if app.lab:

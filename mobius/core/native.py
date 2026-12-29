@@ -9,8 +9,8 @@ it can never corrupt this process. Every answer is one of:
 
 so turning the core on can only change speed and hardening, never results.
 
-    MOBIUS_NATIVE=0      off (Python only, the default for now)
-    MOBIUS_NATIVE=auto   use the core when the binary exists
+    MOBIUS_NATIVE=0      off (Python only)
+    MOBIUS_NATIVE=auto   use the core when the binary exists (default)
     MOBIUS_NATIVE=1      require the core (fail loudly if it is missing)
     MOBIUS_CORE_BIN      path to the binary (default: core/target/release/mobius-core)
 """
@@ -29,8 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFER = object()
 NONE = None
 
-OP_PING, OP_PARSE, OP_PARSE_MANY, OP_SIGS, OP_PATCHES, OP_RULES = b"?", b"P", b"M", b"S", b"V", b"R"
-ST_OK, ST_NONE, ST_DEFER, ST_ERROR = 0, 1, 2, 3
+OP_PING, OP_PARSE, OP_PARSE_MANY, OP_SIGS, OP_PATCHES, OP_RULES, OP_PDF = b"?", b"P", b"M", b"S", b"V", b"R", b"D"
+ST_OK, ST_NONE, ST_DEFER, ST_ERROR, ST_REFUSED = 0, 1, 2, 3, 4
 
 
 def _default_binary() -> Path:
@@ -187,6 +187,18 @@ class Core:
         self.stats["handled"] += 1
         return json.loads(reply)
 
+    def pdf_pages(self, data: bytes):
+        """Text of each page (list), a refusal message (str: raise PDFError), or DEFER."""
+        status, body = self.call(OP_PDF, [bytes(data)])
+        if status == ST_OK:
+            self.stats["handled"] += 1
+            return json.loads(body)
+        if status == ST_REFUSED:
+            self.stats["handled"] += 1
+            return body.decode("utf-8", "replace")
+        self.stats["deferred"] += 1
+        return DEFER
+
     def waf_signature(self, values: list[str]):
         """First WAF signature id matching any value, NONE, or DEFER."""
         enc = [_b(v) for v in values]
@@ -222,7 +234,7 @@ def core() -> Core | None:
     with _init_lock:
         if _resolved:
             return _core
-        mode = os.environ.get("MOBIUS_NATIVE", "0").strip().lower()
+        mode = os.environ.get("MOBIUS_NATIVE", "auto").strip().lower()
         binary = Path(os.environ.get("MOBIUS_CORE_BIN") or _default_binary())
         if mode in ("0", "off", "false", "no"):
             _core = None

@@ -6,12 +6,14 @@
 //! * `regex`  - a linear-time regex engine with Python `re` semantics
 //! * `json`   - JSON that round-trips with Python's `json` module
 //! * `proto`  - the framed stdin/stdout protocol the Python bridge speaks
+//! * `gateway` - the HTTP front door: strict parsing, static files, API proxy
 //!
 //! The crate forbids `unsafe` code and has no dependencies. Anything outside
 //! the proven scope is answered with "defer", and Python handles it.
 
 #![forbid(unsafe_code)]
 
+pub mod gateway;
 pub mod json;
 pub mod parse;
 pub mod proto;

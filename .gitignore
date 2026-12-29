@@ -41,3 +41,6 @@ embeddings_cache/
 # Mobius runtime state (database, uploads, exports, keys)
 data/runtime/
 
+
+# Rust core build output
+core/target/

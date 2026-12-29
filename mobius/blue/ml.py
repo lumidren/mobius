@@ -48,18 +48,22 @@ def _static_normalizer() -> Normalizer:
     return n
 
 
-def sample_window(kind: str, variant: str, seed: int, normalizer: Normalizer, intensity: float = 1.0) -> dict | None:
-    """Generate one labelled window: raw vendor logs -> parser -> ml_view -> features."""
+def _simulate(kind: str, variant: str, seed: int, normalizer: Normalizer, intensity: float = 1.0) -> tuple[list, str, bool]:
+    """Raw vendor log lines of one scenario run, and the entity it is about."""
     sim = logsim.LogSim(seed)
     t0 = datetime(2026, 11, 1, 9, 0, tzinfo=timezone.utc) + timedelta(minutes=seed % 5000)
     malicious = kind in logsim.SCENARIOS
     entity = getattr(sim, kind)(t0, variant, intensity) if malicious else getattr(sim, kind)(t0)
     entity = normalizer.by_ip[entity]["hostname"] if entity in normalizer.by_ip else entity
-    events = normalizer.parse_many(sim.lines())
+    return sim.lines(), entity, malicious
+
+
+def _window(kind: str, variant: str, entity: str, malicious: bool, events: list) -> dict | None:
+    """Parsed events -> ml_view -> the same 5-minute window the live detector uses -> features."""
     mine = [ml_view(e) for e in events if e and (e["entity"] == entity or e["entity"] == f"mac:{entity}")]
     if not mine:
         return None
-    last = max(e["timestamp_utc"] for e in mine)                       # same 5-minute window the live detector uses
+    last = max(e["timestamp_utc"] for e in mine)
     floor = (datetime.strptime(last, "%Y-%m-%dT%H:%M:%S.%fZ") - timedelta(seconds=WINDOW_SEC)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     mine = [e for e in mine if e["timestamp_utc"] >= floor[:23] + "Z"]
     feats = window_features(mine)
@@ -67,20 +71,35 @@ def sample_window(kind: str, variant: str, seed: int, normalizer: Normalizer, in
             "platform": logsim.SCENARIOS[kind]["platform"] if malicious else logsim.BENIGN_PLATFORM[kind], "events": len(mine)}
 
 
+def sample_window(kind: str, variant: str, seed: int, normalizer: Normalizer, intensity: float = 1.0) -> dict | None:
+    """Generate one labelled window: raw vendor logs -> parser -> ml_view -> features."""
+    lines, entity, malicious = _simulate(kind, variant, seed, normalizer, intensity)
+    return _window(kind, variant, entity, malicious, normalizer.parse_many(lines))
+
+
+def sample_windows(specs: list[tuple], normalizer: Normalizer) -> list[dict | None]:
+    """sample_window() for many (kind, variant, seed, intensity) specs, parsed in one batch
+    (one round trip when the Rust core is on). Same rows, same order."""
+    runs = [_simulate(kind, variant, seed, normalizer, intensity) for kind, variant, seed, intensity in specs]
+    events = normalizer.parse_many([line for lines, _e, _m in runs for line in lines])
+    rows, at = [], 0
+    for (kind, variant, _seed, _i), (lines, entity, malicious) in zip(specs, runs):
+        rows.append(_window(kind, variant, entity, malicious, events[at:at + len(lines)]))
+        at += len(lines)
+    return rows
+
+
 def build_dataset(per_class: int = 720, seed: int = 418411419) -> list[dict]:
     """A balanced set: half benign windows, half attack windows across all eight scenarios."""
-    rng, normalizer, data = random.Random(seed), _static_normalizer(), []
+    rng, normalizer, specs = random.Random(seed), _static_normalizer(), []
     scenarios = list(logsim.SCENARIOS)
     for i in range(per_class):
         kind = scenarios[i % len(scenarios)]
         intensity = rng.choice([0.25, 0.4, 0.6, 0.8, 1.0, 1.0, 1.2])     # includes weak, hard-to-see attacks
-        row = sample_window(kind, "classic", rng.randrange(10 ** 9), normalizer, intensity)
-        if row:
-            data.append(row)
+        specs.append((kind, "classic", rng.randrange(10 ** 9), intensity))
     for i in range(per_class):
-        row = sample_window(logsim.BENIGN[i % len(logsim.BENIGN)], "classic", rng.randrange(10 ** 9), normalizer)
-        if row:
-            data.append(row)
+        specs.append((logsim.BENIGN[i % len(logsim.BENIGN)], "classic", rng.randrange(10 ** 9), 1.0))
+    data = [row for row in sample_windows(specs, normalizer) if row]
     rng.shuffle(data)
     return data
 

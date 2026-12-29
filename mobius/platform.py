@@ -14,7 +14,8 @@ it works against, and a lone GRC replays recorded peer data from mobius/fixtures
 from __future__ import annotations
 
 from .api import routes_bridge, routes_core, routes_red
-from .api.server import Router, start_server
+from .api.server import WEB, Router, start_server
+from .core import native
 from .app import App
 from .config import Settings
 
@@ -51,7 +52,13 @@ def build_app(settings: Settings | None = None, *, serve: bool = True, lab: bool
         routes_admin.register(router, app)
 
     if serve and s.service != "lab":
-        app.servers.append(start_server(app, router, s.bind, s.port))
+        if native.gateway_wanted():
+            # The Rust gateway takes the public port; the Python API moves to a private loopback port behind it.
+            inner = start_server(app, router, "127.0.0.1", 0)
+            app.servers.append(inner)
+            app.servers.insert(0, native.start_gateway(s.bind, s.port, inner.server_address[1], WEB))
+        else:
+            app.servers.append(start_server(app, router, s.bind, s.port))
     want_lab = s.start_lab if lab is None else lab
     alone = s.mode == "standalone" and s.service in ("red", "blue")    # a lone Red or Blue brings its own lab (A-04)
     if want_lab and (s.service in ("all", "lab") or alone):

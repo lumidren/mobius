@@ -237,6 +237,44 @@ def core() -> Core | None:
         return _core
 
 
+class Gateway:
+    """The Rust HTTP front door on the public port, with the Python API
+    server moved behind it on a private loopback port. Shaped like the
+    server objects App.shutdown() stops."""
+
+    def __init__(self, binary: Path, listen: str, upstream: str, web: Path) -> None:
+        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        self.proc = subprocess.Popen([str(binary), "gateway", "--listen", listen, "--upstream", upstream, "--web", str(web)],
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     creationflags=flags, text=True)
+        ready = self.proc.stdout.readline()
+        if "listening" not in ready:
+            err = self.proc.stderr.read() if self.proc.poll() is not None else ""
+            self.proc.kill()
+            raise RuntimeError(f"mobius-core gateway did not start on {listen}: {ready.strip()} {err.strip()}")
+        self.listen = listen
+        atexit.register(self.shutdown)
+
+    def shutdown(self) -> None:
+        if self.proc.poll() is None:
+            self.proc.kill()
+            self.proc.wait(timeout=5)
+
+    def server_close(self) -> None:
+        pass
+
+
+def gateway_wanted() -> bool:
+    """The gateway runs whenever the core is on, unless MOBIUS_GATEWAY=0."""
+    return core() is not None and os.environ.get("MOBIUS_GATEWAY", "1").strip().lower() not in ("0", "off", "false", "no")
+
+
+def start_gateway(listen_host: str, listen_port: int, upstream_port: int, web: Path) -> Gateway:
+    c = core()
+    host = f"[{listen_host}]" if ":" in listen_host else listen_host
+    return Gateway(c.binary, f"{host}:{listen_port}", f"127.0.0.1:{upstream_port}", web)
+
+
 def status() -> dict:
     c = core()
     if c is None:

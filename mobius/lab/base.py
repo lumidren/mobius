@@ -26,6 +26,8 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, unquote_plus, urlparse
 
+from ..core import native
+
 esc = html.escape
 
 
@@ -134,13 +136,18 @@ class Perimeter:
                 return Resp(503, b"Host is isolated from the network.", "text/plain", verdict="deny-isolated",
                             rule="host-isolation")
             decoded = [(k, unquote_plus(v)) for k, v in req.all_values] + [("__path", unquote_plus(req.path))]
-            for patch in self.virtual_patches.values():
-                if not re.search(patch["path"], req.path):
-                    continue
-                for name, value in decoded:
-                    if patch["param"] in ("*", name) and patch["compiled"].search(value):
-                        return Resp(403, b"Request blocked by virtual patch.", "text/plain",
-                                    [("X-WAF-Rule", patch["id"])], verdict="deny-waf", rule=patch["id"])
+            fast = native.core()
+            hit = fast.virtual_patch(req.path, decoded, list(self.virtual_patches.values())) if fast and self.virtual_patches else native.DEFER
+            if hit is native.DEFER:
+                hit = None
+                for patch in self.virtual_patches.values():
+                    if re.search(patch["path"], req.path) and any(
+                            patch["param"] in ("*", name) and patch["compiled"].search(value) for name, value in decoded):
+                        hit = patch["id"]
+                        break
+            if hit:
+                return Resp(403, b"Request blocked by virtual patch.", "text/plain",
+                            [("X-WAF-Rule", hit)], verdict="deny-waf", rule=hit)
             if self.waf_mode[app.name] and not req.path.startswith("/legacy"):
                 window = self.hits[req.src_ip]
                 now = time.monotonic()
@@ -149,11 +156,13 @@ class Perimeter:
                 if len(recent) > self.rate_limit:
                     return Resp(429, b"Too many requests.", "text/plain", [("Retry-After", "1"), ("X-WAF-Rule", "RATE-LIMIT")],
                                 verdict="deny-rate", rule="RATE-LIMIT")
-                for rule_id, _desc, pattern in WAF_SIGNATURES:
-                    for _name, value in decoded:
-                        if pattern.search(value):
-                            return Resp(403, b"Request blocked by web application firewall.", "text/plain",
-                                        [("X-WAF-Rule", rule_id)], verdict="deny-waf", rule=rule_id)
+                values = [value for _name, value in decoded]
+                rule_id = fast.waf_signature(values) if fast else native.DEFER
+                if rule_id is native.DEFER:
+                    rule_id = next((rid for rid, _desc, pattern in WAF_SIGNATURES for v in values if pattern.search(v)), None)
+                if rule_id:
+                    return Resp(403, b"Request blocked by web application firewall.", "text/plain",
+                                [("X-WAF-Rule", rule_id)], verdict="deny-waf", rule=rule_id)
         return None
 
     # -- vendor-format logs ------------------------------------------------

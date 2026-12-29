@@ -241,13 +241,13 @@ Every path that reads attacker-controlled input runs in [`core/`](core): safe, d
 |---|---|
 | Log lines fuzzed against the Python parsers | 528,027, 0 mismatches |
 | Rule windows (real and mutated) against the Python rules | 1,881, 0 mismatches |
-| PDFs (real files, mutants, zip bomb, deep trees) against the Python reader | 0 mismatches |
+| PDFs against the Python reader: 608 real files, their mutants, a zip bomb, deep page trees | 1,824 documents, 22,968 pages, 0 mismatches |
 | Detection model trained through the core | Same dataset hash, same F1 0.9785, precision 0.9956, recall 0.962, AUC 0.9925 |
 | Platform tests with the core and the gateway on | 147 of 147 |
 | In-core fuzzing (regex engines agree, no input can panic a parser, the HTTP reader, the PDF reader or the protocol) | 2 million inputs |
 | Miri (undefined-behaviour checker), clippy with warnings as errors, SBOM with 0 third-party components | clean |
 
-**Faster.** Log parsing about 1.2x end to end and 2 to 3.5x inside the core, model training 1.24x, PDF reading about 4x (`py tools/core_bench.py`).
+**Faster.** Log parsing about 1.2x end to end and 2 to 3.5x inside the core, model training 1.24x, PDF reading about 6x (`py tools/core_bench.py`, `tools/core_pdf_diff.py`).
 
 ```bash
 cargo build --release --manifest-path core/Cargo.toml     # then py mobius.py uses the core automatically

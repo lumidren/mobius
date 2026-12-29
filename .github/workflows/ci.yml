@@ -38,6 +38,8 @@ jobs:
         run: cargo build --release --manifest-path core/Cargo.toml
       - name: Differential fuzzing against the Python parsers and WAF (must be 0 mismatches)
         run: python tools/core_diff.py --seeds 6 --mutants 200
+      - name: Differential fuzzing of the PDF reader (real PDFs, mutants, zip bomb)
+        run: python tools/core_pdf_diff.py docs mobius/data --limit 50 --mutants 4
       - name: Benchmark
         run: python tools/core_bench.py --lines 200000
       - name: Full test suite with the Rust core switched on

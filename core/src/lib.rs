@@ -16,3 +16,4 @@ pub mod parse;
 pub mod py;
 pub mod regex;
 pub mod sha256;
+pub mod waf;

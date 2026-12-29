@@ -25,6 +25,11 @@ jobs:
         run: rustup update stable && rustup default stable && rustup component add clippy
       - name: Lint (warnings are errors, unsafe code is forbidden)
         run: cargo clippy --manifest-path core/Cargo.toml --all-targets -- -D warnings
+      - name: Supply chain (no third-party crates, SBOM up to date)
+        shell: bash
+        run: |
+          python tools/sbom.py --check
+          test "$(grep -c '^\[\[package\]\]' core/Cargo.lock)" = "1"
       - name: Unit tests and in-process fuzzing (2 million inputs)
         env:
           MOBIUS_FUZZ_ITERS: "2000000"
@@ -45,6 +50,19 @@ jobs:
       - name: Show failed tests as annotations
         if: failure()
         run: python tools/ci_annotate.py tests test.log
+
+  miri:
+    name: Rust core under Miri (undefined-behaviour checker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: rustup toolchain install nightly --component miri && cargo +nightly miri setup
+      - name: Unit tests and a short fuzz pass under Miri
+        env:
+          MIRIFLAGS: "-Zmiri-disable-isolation"
+          MOBIUS_FUZZ_ITERS: "300"
+        run: cargo +nightly miri test --manifest-path core/Cargo.toml
 
   tests:
     name: Tests (${{ matrix.os }})
